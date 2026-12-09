@@ -356,7 +356,10 @@ class PgVectorStore:
     def embedding(self, scene_id: str) -> np.ndarray | None:
         with self._connect() as conn:
             row = conn.execute("SELECT embedding FROM scenes WHERE scene_id = %s", [scene_id]).fetchone()
-        return np.asarray(row[0].to_numpy(), dtype=np.float32) if row else None
+        if row is None:
+            return None
+        vec = row[0]  # pgvector >= 0.4 decodes to Vector, older releases to ndarray
+        return np.asarray(vec.to_numpy() if hasattr(vec, "to_numpy") else vec, dtype=np.float32)
 
     def facets(self) -> dict:
         with self._connect() as conn:
