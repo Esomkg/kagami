@@ -91,3 +91,10 @@ def test_local_thumbnail_urls_are_escaped():
 
     assert _local_url("data/thumbnails/ep #1-abc_0001.jpg") == "/thumbnails/ep%20%231-abc_0001.jpg"
     assert _local_url("https://img.example/a.jpg") == "https://img.example/a.jpg"
+
+
+def test_image_search_rejects_oversized_dimensions(client, monkeypatch):
+    from kagami import api
+
+    monkeypatch.setattr(api.settings, "max_upload_pixels", 64 * 63)
+    assert client.post("/search/image", files={"file": ("a.png", _png((1, 2, 3)), "image/png")}).status_code == 413

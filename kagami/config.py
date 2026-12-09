@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     pg_dsn: str = "postgresql://kagami:kagami@localhost:5432/kagami"
     cors_origins: list[str] = ["http://localhost:3000"]
     max_upload_mb: int = 10
+    max_upload_pixels: int = 40_000_000
 
     @property
     def raw_dir(self) -> Path:

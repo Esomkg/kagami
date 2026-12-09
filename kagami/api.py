@@ -128,8 +128,11 @@ def create_app(store: VectorStore | None = None, embedder: Embedder | None = Non
         if len(data) > settings.max_upload_mb * 1024 * 1024:
             raise HTTPException(413, f"image larger than {settings.max_upload_mb} MB")
         try:
-            img = Image.open(io.BytesIO(data)).convert("RGB")
-        except (UnidentifiedImageError, OSError) as err:
+            img = Image.open(io.BytesIO(data))  # lazy: reads the header only
+            if img.width * img.height > settings.max_upload_pixels:
+                raise HTTPException(413, f"image larger than {settings.max_upload_pixels} pixels")
+            img = img.convert("RGB")
+        except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as err:
             raise HTTPException(400, "file is not a readable image") from err
         vec = e.embed_images([img])[0]
         return run_search(vec, None, "image", k, filters, per_anime)
