@@ -146,14 +146,12 @@ resource "aws_ecs_service" "api" {
     rollback = true
   }
 
-  # Roll back automatically if an alarm fires while a deployment is shifting traffic or baking.
-  dynamic "alarms" {
-    for_each = var.alb_enabled ? [1] : []
-    content {
-      alarm_names = [aws_cloudwatch_metric_alarm.api_5xx[0].alarm_name, aws_cloudwatch_metric_alarm.latency_p95[0].alarm_name]
-      enable      = true
-      rollback    = true
-    }
+  # Roll back automatically if an alarm fires while a deployment is shifting traffic or baking. The block stays
+  # (disabled) without the ALB: removing it makes the provider send an UpdateService that ECS rejects.
+  alarms {
+    alarm_names = var.alb_enabled ? concat(aws_cloudwatch_metric_alarm.api_5xx[*].alarm_name, aws_cloudwatch_metric_alarm.latency_p95[*].alarm_name) : local.rollback_alarm_names
+    enable      = var.alb_enabled
+    rollback    = var.alb_enabled
   }
 
   # CI deploys new task definition revisions; don't fight it on the next apply.
