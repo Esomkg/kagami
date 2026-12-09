@@ -149,6 +149,13 @@ def test_ab_report_without_a_difference_or_enough_data():
     assert small["verdict"].startswith("not enough data")
 
 
+def test_redelivered_events_count_once():
+    exposure = record("visitor-a", {"type": "recommend", "request_id": "r1", "anime_ids": [1, 2]}, "exp", "als")
+    click = record("visitor-a", {"type": "click", "surface": "for_you", "request_id": "r1", "position": 0})
+    v = experiments.per_visitor(_events([exposure, exposure, click, click]), "exp")
+    assert v.loc["visitor-a", ["exposures", "impressions", "clicks"]].tolist() == [1, 2, 1]
+
+
 def test_clicks_only_count_for_the_visitor_who_was_shown_the_row():
     rows = [
         record("visitor-a", {"type": "recommend", "request_id": "r1"}, "exp", "als"),

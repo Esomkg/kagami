@@ -40,13 +40,14 @@ def assign(visitor_id: str, experiment: str, treatment_share: float) -> str:
 def per_visitor(events: pd.DataFrame, experiment: str) -> pd.DataFrame:
     """One row per exposed visitor: arm, exposures, impressions (shows displayed), clicks on the rows they saw."""
     exp = events[(events["type"] == "recommend") & (events["experiment"] == experiment)]
+    exp = exp.drop_duplicates("request_id")  # Firehose delivers at least once
     arms = exp.groupby("visitor_id")["variant"].agg(lambda v: v.iloc[0] if v.nunique() == 1 else "mixed")
     exposures = exp.groupby("visitor_id").size()
     impressions = exp["anime_ids"].map(lambda ids: max(len(ids), 1)).groupby(exp["visitor_id"]).sum()
     shown = exp.set_index("request_id")["visitor_id"]
     clicks = events[
         (events["type"] == "click") & (events["surface"] == "for_you") & events["request_id"].isin(shown.index)
-    ]
+    ].drop_duplicates(["ts", "visitor_id", "request_id", "position"])
     # a click counts for the visitor whose exposure it answers, not whoever sent it
     clicks = clicks[clicks["visitor_id"].to_numpy() == shown.loc[clicks["request_id"]].to_numpy()]
     n_clicks = clicks.groupby("visitor_id").size()
