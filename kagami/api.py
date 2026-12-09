@@ -10,8 +10,9 @@ from typing import Annotated
 from urllib.parse import quote
 
 import numpy as np
-from fastapi import Depends, FastAPI, File, HTTPException, Query, UploadFile
+from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel
@@ -87,6 +88,18 @@ def _local_url(url: str) -> str:
 def create_app(store: VectorStore | None = None, embedder: Embedder | None = None) -> FastAPI:
     app = FastAPI(title="Kagami", version="0.1.0", description="Multimodal anime scene search")
     app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["GET", "POST"])
+
+    @app.middleware("http")
+    async def limit_upload_size(request: Request, call_next):
+        # Reject oversized uploads from Content-Length before the multipart body is spooled to disk.
+        # Chunked uploads without a length still hit the per-file check in search_image.
+        if request.method == "POST":
+            length = request.headers.get("content-length")
+            limit = settings.max_upload_mb * 1024 * 1024 + 64 * 1024  # file plus multipart framing
+            if length and length.isdigit() and int(length) > limit:
+                return JSONResponse({"detail": f"image larger than {settings.max_upload_mb} MB"}, status_code=413)
+        return await call_next(request)
+
     if settings.thumb_dir.is_dir():
         app.mount("/thumbnails", StaticFiles(directory=settings.thumb_dir), name="thumbnails")
 

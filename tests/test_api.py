@@ -98,3 +98,12 @@ def test_image_search_rejects_oversized_dimensions(client, monkeypatch):
 
     monkeypatch.setattr(api.settings, "max_upload_pixels", 64 * 63)
     assert client.post("/search/image", files={"file": ("a.png", _png((1, 2, 3)), "image/png")}).status_code == 413
+
+
+def test_upload_rejected_from_content_length_before_parsing(client, monkeypatch):
+    from kagami import api
+
+    monkeypatch.setattr(api.settings, "max_upload_mb", 1)
+    big = b"x" * (2 * 1024 * 1024)
+    resp = client.post("/search/image", files={"file": ("a.png", big, "image/png")})
+    assert resp.status_code == 413
