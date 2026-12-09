@@ -1,4 +1,5 @@
 import copy
+import json
 
 import httpx
 import pandas as pd
@@ -44,7 +45,8 @@ def test_paginates_until_limit(anilist_page):
     out = list(_client().iter_popular_anime(limit=3, page_size=2))
     assert [m["id"] for m in out] == [m["id"] for m in media]
     assert route.call_count == 2
-    assert route.calls[1].request.content.count(b'"page":2') == 1
+    second = json.loads(route.calls[1].request.content)["variables"]
+    assert second == {"page": 2, "perPage": 2}  # same perPage on the last page, so the offset stays aligned
 
 
 @respx.mock

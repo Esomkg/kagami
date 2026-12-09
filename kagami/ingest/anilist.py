@@ -92,7 +92,8 @@ class AniListClient:
         """Yield raw AniList media records, most popular first, skipping adult titles."""
         page, yielded = 1, 0
         while yielded < limit:
-            data = self._post(MEDIA_QUERY, {"page": page, "perPage": min(page_size, limit - yielded)})
+            # Keep perPage constant: AniList computes the offset as (page - 1) * perPage.
+            data = self._post(MEDIA_QUERY, {"page": page, "perPage": page_size})
             media = data["Page"]["media"]
             for item in media:
                 yield item
