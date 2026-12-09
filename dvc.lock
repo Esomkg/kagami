@@ -1,0 +1,26 @@
+schema: '2.0'
+stages:
+  ingest_anilist:
+    cmd: python -m kagami.ingest --limit 2000
+    deps:
+    - path: kagami/ingest
+      hash: md5
+      md5: 8e9ab1572731b417c615ca11ecf6f2f8.dir
+      size: 16528
+      nfiles: 8
+    - path: kagami/schemas.py
+      hash: md5
+      md5: d6428ae70c64c746621ea5586e584561
+      size: 2243
+    params:
+      params.yaml:
+        ingest.limit: 2000
+    outs:
+    - path: data/processed/anime.parquet
+      hash: md5
+      md5: e03c427b61526e5b52fdeb969c3f6f30
+      size: 1161820
+    - path: data/raw/anilist_anime.jsonl
+      hash: md5
+      md5: 76e55684ec8648a637848796a837a324
+      size: 5192150

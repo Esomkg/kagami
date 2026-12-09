@@ -1,0 +1,11 @@
+stages:
+  ingest_anilist:
+    cmd: python -m kagami.ingest --limit ${ingest.limit}
+    deps:
+      - kagami/ingest
+      - kagami/schemas.py
+    params:
+      - ingest.limit
+    outs:
+      - data/raw/anilist_anime.jsonl
+      - data/processed/anime.parquet
