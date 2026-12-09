@@ -5,9 +5,9 @@ stages:
     deps:
     - path: kagami/ingest
       hash: md5
-      md5: ec9c54182fea5afb4059f6727d676a02.dir
-      size: 17072
-      nfiles: 8
+      md5: 650e4e53c99f67c6a949696de98e7428.dir
+      size: 7955
+      nfiles: 4
     - path: kagami/schemas.py
       hash: md5
       md5: 9617049dc8246b68b1a376283f8239ae
