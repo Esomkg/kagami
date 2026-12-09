@@ -85,6 +85,13 @@ def test_schema_rejects_bad_rows(anilist_page):
     assert {"anime_id", "average_score", "cover_url"} <= failed
 
 
+def test_trailer_id_whitespace_is_stripped(anilist_page):
+    media = copy.deepcopy(anilist_page["data"]["Page"]["media"])
+    media[0]["trailer"] = {"id": "LHtdKWJdif4\t", "site": "youtube", "thumbnail": None}
+    df = AnimeSchema.validate(to_frame(media))
+    assert df.loc[0, "trailer_id"] == "LHtdKWJdif4"
+
+
 def test_duplicates_are_dropped(anilist_page):
     media = anilist_page["data"]["Page"]["media"]
     assert len(to_frame(media + media[:1])) == len(media)

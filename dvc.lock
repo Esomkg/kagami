@@ -5,21 +5,21 @@ stages:
     deps:
     - path: kagami/ingest
       hash: md5
-      md5: 8e9ab1572731b417c615ca11ecf6f2f8.dir
-      size: 16528
+      md5: 6bfb56f5595400daf56ecd896bf617a4.dir
+      size: 16574
       nfiles: 8
     - path: kagami/schemas.py
       hash: md5
-      md5: d6428ae70c64c746621ea5586e584561
-      size: 2243
+      md5: 9617049dc8246b68b1a376283f8239ae
+      size: 2276
     params:
       params.yaml:
         ingest.limit: 2000
     outs:
     - path: data/processed/anime.parquet
       hash: md5
-      md5: e03c427b61526e5b52fdeb969c3f6f30
-      size: 1161820
+      md5: 64942771ae84a632ab242913d0cca64a
+      size: 1161812
     - path: data/raw/anilist_anime.jsonl
       hash: md5
       md5: 76e55684ec8648a637848796a837a324

@@ -52,7 +52,7 @@ def to_row(media: dict, min_tag_rank: int = settings.min_tag_rank) -> dict:
         "cover_color": cover.get("color"),
         "banner_url": media.get("bannerImage"),
         "trailer_site": trailer.get("site"),
-        "trailer_id": trailer.get("id"),
+        "trailer_id": (trailer.get("id") or "").strip() or None,
         "studios": [s["name"] for s in studios],
         "site_url": media.get("siteUrl"),
     }

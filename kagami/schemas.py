@@ -29,7 +29,7 @@ class AnimeSchema(pa.DataFrameModel):
     cover_color: Series[str] = pa.Field(nullable=True, str_matches=r"^#[0-9a-fA-F]{6}$")
     banner_url: Series[str] = pa.Field(nullable=True, str_matches=URL_RE)
     trailer_site: Series[str] = pa.Field(nullable=True)
-    trailer_id: Series[str] = pa.Field(nullable=True)
+    trailer_id: Series[str] = pa.Field(nullable=True, str_matches=r"^[A-Za-z0-9_-]+$")
     studios: Series[object]
     site_url: Series[str] = pa.Field(nullable=True, str_matches=URL_RE)
 
