@@ -13,3 +13,5 @@ mlruns/
 *.tfstate*
 infra/terraform/backend.hcl
 infra/terraform/terraform.tfvars
+*.tfplan
+infra/terraform/tfplan
