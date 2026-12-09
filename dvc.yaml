@@ -10,3 +10,15 @@ stages:
     outs:
       - data/raw/anilist_anime.jsonl
       - data/processed/anime.parquet
+  index_scenes:
+    cmd: python -m kagami.index build --kinds ${index.kinds} --model ${index.model}
+    deps:
+      - data/processed/anime.parquet
+      - kagami/index.py
+      - kagami/embeddings.py
+      - kagami/scenes
+    params:
+      - index.kinds
+      - index.model
+    outs:
+      - data/index

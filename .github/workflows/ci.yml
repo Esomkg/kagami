@@ -18,6 +18,20 @@ env:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: kagami
+          POSTGRES_PASSWORD: kagami
+          POSTGRES_DB: kagami_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U kagami" --health-interval 2s --health-timeout 3s --health-retries 20
+    env:
+      # Runs the store tests against both the NumPy store and Postgres + pgvector.
+      KAGAMI_TEST_PG_DSN: postgresql://kagami:kagami@localhost:5432/kagami_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
