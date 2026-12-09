@@ -244,6 +244,11 @@ stages:
       md5: 56a918233851bd927d0c759ba7e2d174.dir
       size: 10660384
       nfiles: 3
+    - path: data/models/als
+      hash: md5
+      md5: a8c1d8091ce1a8df323afaaea523404f.dir
+      size: 508691
+      nfiles: 3
     - path: data/models/two_tower
       hash: md5
       md5: e699725538f1d8bfb74f8f2f7626b55a.dir
@@ -263,8 +268,8 @@ stages:
       size: 13048
     - path: kagami/recsys/hybrid.py
       hash: md5
-      md5: 02538f8d76694491ee7618699f0e4288
-      size: 25210
+      md5: 494d66b4cc6af9591970f0d0c209c7bf
+      size: 25309
     - path: kagami/recsys/two_tower.py
       hash: md5
       md5: f1d4e712ed28892bbd4a0eb2c43f00ea
@@ -308,8 +313,8 @@ stages:
     outs:
     - path: data/models/ranker
       hash: md5
-      md5: 0c735ffe2b736ade8d624acedbea4c21.dir
-      size: 1059882
+      md5: e26df78c93d1641c10a42fa0007fc27e.dir
+      size: 1059881
       nfiles: 2
     - path: metrics/hybrid.json
       hash: md5
