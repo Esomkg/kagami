@@ -122,13 +122,13 @@ model that can score any catalogue show and a ranker that combines both:
 | `train_two_tower` | Item tower: MLP over the content features. User tower: weighted mean of the item vectors of a list + residual MLP. Trained (PyTorch, CPU, ~4 min) to predict randomly masked list entries with a softmax over the whole catalogue → `data/models/two_tower`, saved as plain NumPy |
 | `train_ranker` | Retrains ALS and the two-tower model on an eval split, fits a LightGBM lambdarank model on the top-50 ALS ∪ top-50 two-tower candidates of 20k separate users, and evaluates everything → `data/models/ranker`, `metrics/hybrid.json` |
 
-The eval removes all ratings of 190 random rated shows ("cold", like a new release) and scores three views (nDCG@20,
-~20k test users):
+The eval removes all ratings of 190 random rated shows ("cold", like a new release); the 100 shows nobody rated join
+the cold pool as distractors. It scores three views (nDCG@20, ~20k test users):
 
 | View | Popularity | ALS | Two-tower | Hybrid | Hybrid + cold slots |
 |---|---|---|---|---|---|
 | warm: held-out likes among rated shows | 0.222 | 0.450 | 0.411 | **0.495** | – |
-| cold: ranking only the cold shows | 0.463 (AniList) | can't score | 0.401 | **0.496** | – |
+| cold: ranking only the cold shows | 0.463 (AniList) | can't score | 0.391 | **0.494** | – |
 | mixed: everything together | – | 0.346 | – | 0.396 | **0.427** |
 
 - The hybrid beats ALS by 10% on warm shows. The ranker leans mostly on ALS rank and two-tower rank (`feature_gain`
