@@ -264,7 +264,10 @@ def evaluate(
     inter = interactions(sp.train, features, als_p.weighting)
     log.info("training ALS and two-tower on %d ratings (%d cold shows held out)", len(sp.train), len(sp.cold))
     user_f, item_f = fit(inter.matrix, als_p)
-    scorer = Scorer(inter.matrix, user_f, item_f, train(inter.matrix, features, tt_p))
+    tt_matrix = (
+        inter.matrix if tt_p.weighting == als_p.weighting else interactions(sp.train, features, tt_p.weighting).matrix
+    )
+    scorer = Scorer(inter.matrix, user_f, item_f, train(tt_matrix, features, tt_p))
     stats = ItemStats.build(features, np.diff(inter.matrix.tocsc().indptr))
     everything = np.ones(len(ids), bool)
 
