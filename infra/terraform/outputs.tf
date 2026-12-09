@@ -36,7 +36,7 @@ output "ecs_service" {
 }
 
 output "events_s3_uri" {
-  description = "Where Firehose writes visitor events; KAGAMI_EVENTS_S3_URI for `python -m kagami.events export`"
+  description = "Where the API writes visitor events; KAGAMI_EVENTS_S3_URI for `python -m kagami.events export`"
   value       = "s3://${aws_s3_bucket.events.id}/events/"
 }
 

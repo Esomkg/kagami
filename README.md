@@ -170,7 +170,8 @@ Everything is in `infra/terraform` (eu-north-1, default VPC, no NAT gateway):
 - **CI deploy** (`deploy` job, `main` only, after every gate): pulls the artefacts, builds and pushes the image,
   deploys it to ECS, then syncs the frontend to S3 and invalidates CloudFront. GitHub reaches AWS through OIDC,
   so no AWS keys are stored in GitHub.
-- **Online loop**: Firehose writes events to an S3 bucket (kept 400 days); Feast's online store is an on-demand
+- **Online loop**: the API writes events to an S3 bucket once a minute (kept 400 days; Firehose's layout, as
+  this account's AWS organization denies Firehose); Feast's online store is an on-demand
   DynamoDB table and its registry sits in the same bucket. All three cost nothing while idle.
 - **Cost control**: `desired_count = 0` and `alb_enabled = false` by default. The site loads, but search is
   offline until you turn the API on.
@@ -198,7 +199,7 @@ terraform apply                                              # back to $0 comput
 ## Online loop
 
 ```
-frontend ──▶ /events ──▶ JSONL in data/events (local) │ Firehose ──▶ S3 events/dt=YYYY-MM-DD/ (AWS)
+frontend ──▶ /events ──▶ JSONL in data/events (local) │ gzipped JSONL ──▶ S3 events/dt=YYYY-MM-DD/ (AWS)
    │                └──▶ Feast online store: recent clicks/likes per visitor (SQLite │ DynamoDB)
    └──▶ /recommend {visitor_id} ──▶ A/B arm (ALS │ hybrid) + recent clicks as seeds ──▶ exposure event
 weekly retrain.yml: export events ─▶ drift check ─▶ A/B report ─▶ dvc repro ─▶ quality gates ─▶ commit + deploy
@@ -254,7 +255,7 @@ kagami/
   index.py           `python -m kagami.index build | load-pg`
   api.py             FastAPI app
   evaluate.py        offline search eval + CI gate
-  events.py          /events schema, local and Firehose sinks, `python -m kagami.events export`
+  events.py          /events schema, local, S3 and Firehose sinks, `python -m kagami.events export`
   experiments.py     A/B assignment and `python -m kagami.experiments report`
   online.py          Feast online features per visitor
   drift.py           Evidently drift checks
@@ -268,6 +269,6 @@ web/                 Next.js frontend
 evals/               search queries, thresholds and baselines for the search and recommender gates
 Dockerfile           API image: code + SigLIP + DVC serving artefacts
 infra/terraform/     AWS: ECS Fargate, ALB canary, CloudFront + S3 frontend, DVC remote, GitHub OIDC deploy role,
-                     Firehose + S3 events, DynamoDB online store
+                     S3 events bucket, DynamoDB online store
 .github/workflows/   ci.yml (tests + gates), deploy.yml (reusable), retrain.yml (weekly)
 ```

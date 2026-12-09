@@ -8,12 +8,15 @@ data/processed/events.parquet, the input of the retraining, A/B and drift jobs.
 from __future__ import annotations
 
 import argparse
+import atexit
 import gzip
 import json
 import logging
 import os
 import socket
 import threading
+import time
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Annotated, Literal, Protocol
@@ -130,7 +133,62 @@ class FirehoseSink:
         log.warning("dropped %d events after retries", len(pending))
 
 
+class S3Sink:
+    """Buffers records and writes them as gzipped JSON-lines objects under <prefix>dt=YYYY-MM-DD/, the layout
+    Firehose uses, every `flush_s` seconds or `max_records` records. For accounts where Firehose isn't allowed.
+    A crashed process loses at most its unflushed buffer; a normal shutdown flushes it."""
+
+    name = "s3"
+
+    def __init__(self, uri: str, client=None, flush_s: float = 60.0, max_records: int = 1000, start: bool = True):
+        if not uri.startswith("s3://"):
+            raise ValueError(f"S3 sink needs an s3:// URI, got {uri!r}")
+        self.bucket, _, prefix = uri[5:].partition("/")
+        self.prefix = prefix if not prefix or prefix.endswith("/") else prefix + "/"
+        if client is None:
+            import boto3
+
+            client = boto3.client("s3", region_name=settings.aws_region)
+        self.client, self.flush_s, self.max_records = client, flush_s, max_records
+        self.buffer: list[dict] = []
+        self.lock = threading.Lock()
+        self.host = f"{socket.gethostname()}-{os.getpid()}"
+        if start:
+            threading.Thread(target=self._loop, name="kagami-events-s3", daemon=True).start()
+            atexit.register(self.flush)
+
+    def write(self, records: list[dict]) -> None:
+        with self.lock:
+            self.buffer.extend(records)
+            full = len(self.buffer) >= self.max_records
+        if full:
+            self.flush()
+
+    def flush(self) -> None:
+        with self.lock:
+            records, self.buffer = self.buffer, []
+        by_day: dict[str, list[dict]] = {}
+        for r in records:
+            by_day.setdefault(r["ts"][:10], []).append(r)
+        for day, rows in by_day.items():
+            body = gzip.compress("".join(json.dumps(r, separators=(",", ":")) + "\n" for r in rows).encode())
+            key = f"{self.prefix}dt={day}/{self.host}-{uuid.uuid4().hex[:12]}.jsonl.gz"
+            try:
+                self.client.put_object(Bucket=self.bucket, Key=key, Body=body, ContentEncoding="gzip")
+            except Exception as err:  # noqa: BLE001 - never fail a request over analytics
+                log.warning("dropped %d events: %s", len(rows), err)
+
+    def _loop(self) -> None:
+        while True:
+            time.sleep(self.flush_s)
+            self.flush()
+
+
 def default_sink() -> EventSink:
+    if settings.events_sink == "s3":
+        if not settings.events_s3_uri:
+            raise ValueError("KAGAMI_EVENTS_SINK=s3 needs KAGAMI_EVENTS_S3_URI")
+        return S3Sink(settings.events_s3_uri)
     if settings.events_sink == "firehose":
         if not settings.events_stream:
             raise ValueError("KAGAMI_EVENTS_SINK=firehose needs KAGAMI_EVENTS_STREAM")

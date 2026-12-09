@@ -12,7 +12,7 @@ from kagami import experiments
 from kagami.api import EventsRateLimiter, _client_ip, create_app
 from kagami.config import settings
 from kagami.embeddings import FakeEmbedder
-from kagami.events import FirehoseSink, LocalSink, export, record, to_frame
+from kagami.events import FirehoseSink, LocalSink, S3Sink, export, record, to_frame
 from kagami.online import Activity, OnlineFeatures, build_frame
 from kagami.store import NumpyStore
 from tests.scene_fixtures import build_index
@@ -162,6 +162,25 @@ def test_firehose_sink_resends_only_failed_records():
     c = Client()
     FirehoseSink("stream", client=c).write([record(VISITOR, {"type": "search"}) for _ in range(3)])
     assert c.calls == [3, 1]
+
+
+def test_s3_sink_writes_firehose_layout_that_export_reads():
+    class Client:
+        objects: dict[str, bytes] = {}
+
+        def put_object(self, Bucket, Key, Body, **kw):
+            self.objects[f"{Bucket}/{Key}"] = Body
+
+    c = Client()
+    sink = S3Sink("s3://bucket/events", client=c, max_records=3, start=False)
+    sink.write([record(VISITOR, {"type": "search"}) for _ in range(2)])
+    assert not c.objects  # buffered
+    sink.write([record(VISITOR, {"type": "click", "anime_id": 5})])  # reaches max_records
+    sink.flush()  # nothing left: no empty object
+    [(key, body)] = c.objects.items()
+    assert key.startswith("bucket/events/dt=") and key.endswith(".jsonl.gz")
+    df = to_frame(gzip.decompress(body).decode().splitlines())
+    assert df["type"].tolist() == ["search", "search", "click"]
 
 
 def _events(rows: list[dict]) -> pd.DataFrame:

@@ -88,8 +88,8 @@ resource "aws_ecs_task_definition" "api" {
       # Same origin as the frontend through CloudFront; listed for direct calls to the ALB.
       { name = "KAGAMI_CORS_ORIGINS", value = jsonencode(["https://${aws_cloudfront_distribution.web.domain_name}"]) },
       { name = "KAGAMI_AWS_REGION", value = var.aws_region },
-      { name = "KAGAMI_EVENTS_SINK", value = "firehose" },
-      { name = "KAGAMI_EVENTS_STREAM", value = aws_kinesis_firehose_delivery_stream.events.name },
+      { name = "KAGAMI_EVENTS_SINK", value = "s3" },
+      { name = "KAGAMI_EVENTS_S3_URI", value = "s3://${aws_s3_bucket.events.id}/events/" },
       { name = "KAGAMI_TRUSTED_PROXIES", value = "2" }, # CloudFront + ALB
       { name = "KAGAMI_FEAST_YAML", value = "feature_store.aws.yaml" },
       { name = "KAGAMI_FEAST_REGISTRY", value = local.feast_registry_uri },

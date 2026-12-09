@@ -26,10 +26,10 @@ class Settings(BaseSettings):
     mlflow_tracking_uri: str = "sqlite:///mlflow.db"
 
     aws_region: str = "eu-north-1"
-    # where /events writes: local (JSONL under data/events) | firehose (to S3) | off
+    # where /events writes: local (JSONL under data/events) | s3 (gzipped JSONL, once a minute) | firehose | off
     events_sink: str = "local"
     events_stream: str = ""  # Firehose delivery stream name when events_sink=firehose
-    events_s3_uri: str = ""  # s3://bucket/prefix/ that Firehose writes to; `kagami.events export` reads it when set
+    events_s3_uri: str = ""  # s3://bucket/prefix/ for the s3 sink; `kagami.events export` reads it when set
     # rate limiting on public /events to curb forged visitor identities entering retraining
     trusted_proxies: int = 0  # hops in front of the API (2 behind CloudFront + ALB) for client IP extraction
     events_rate_limit: int = 60  # max /events requests per client IP per minute (0 disables)
