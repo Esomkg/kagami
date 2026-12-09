@@ -224,8 +224,9 @@ weekly retrain.yml: export events ─▶ drift check ─▶ A/B report ─▶ dv
   the same quality gates as CI, and only if the models changed and every gate passes, commits `dvc.lock` and the
   metrics to `main`, pushes the artefacts and deploys through `deploy.yml`.
 - **Simulated traffic**: `python -m kagami.simulate --api <url> --visitors 400` replays MyAnimeList users (like 5
-  of their shows, click recommendations among their other liked shows). Their ids start `sim-`, so retraining
-  leaves them out and the A/B report can exclude them (`--simulated exclude`).
+  of their shows, click recommendations among their other liked shows); start the local API with
+  `KAGAMI_EVENTS_RATE_LIMIT=0 KAGAMI_EVENTS_MAX_VISITORS_PER_IP=0` so `/events` does not rate-limit the replay. Their
+  ids start `sim-`, so retraining leaves them out and the A/B report can exclude them (`--simulated exclude`).
 
 ## Data
 

@@ -1,5 +1,6 @@
 """Replay MyAnimeList users against a running Kagami API to exercise events, the A/B test and online features.
 
+    KAGAMI_EVENTS_RATE_LIMIT=0 KAGAMI_EVENTS_MAX_VISITORS_PER_IP=0 uvicorn kagami.api:app --port 8080
     python -m kagami.simulate --api http://localhost:8080 --visitors 400
 
 Each simulated visitor is a MyAnimeList user with at least 15 liked shows. By default they are users the models
@@ -82,7 +83,13 @@ def run(
                         }
                     )
                     stats["clicks"] += 1
-            client.post("/events", json={"visitor_id": visitor, "events": events}).raise_for_status()
+            ev_resp = client.post("/events", json={"visitor_id": visitor, "events": events})
+            if ev_resp.status_code == 429:
+                raise RuntimeError(
+                    "/events rate-limited the simulator; start the local API with "
+                    "KAGAMI_EVENTS_RATE_LIMIT=0 KAGAMI_EVENTS_MAX_VISITORS_PER_IP=0"
+                )
+            ev_resp.raise_for_status()
             stats["visitors"] += 1
             arm = body.get("variant") or body["model"]
             stats["arms"][arm] = stats["arms"].get(arm, 0) + 1

@@ -33,7 +33,7 @@ class Settings(BaseSettings):
     # rate limiting on public /events to curb forged visitor identities entering retraining
     trusted_proxies: int = 0  # hops in front of the API (2 behind CloudFront + ALB) for client IP extraction
     events_rate_limit: int = 60  # max /events requests per client IP per minute (0 disables)
-    events_max_visitors_per_ip: int = 5  # max distinct visitor_ids per client IP per hour (0 disables)
+    events_max_visitors_per_ip: int = 20  # max distinct visitor_ids per client IP per hour (0 disables)
     # A/B test of the "For you" recommender: visitors are hashed into control (ALS) or treatment (hybrid)
     recs_experiment: str = "recs-hybrid-vs-als"  # "" switches the experiment off: everyone gets the served model
     recs_treatment_share: float = 0.5

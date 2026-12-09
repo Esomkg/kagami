@@ -187,7 +187,7 @@ class EventsRateLimiter:
         self,
         max_requests: int = 60,
         window_s: float = 60.0,
-        max_visitors: int = 5,
+        max_visitors: int = 20,
         visitor_window_s: float = 3600.0,
         max_clients: int = 10_000,
     ) -> None:

@@ -88,6 +88,21 @@ def test_events_rate_limiter_caps_requests_and_distinct_visitors(tmp_path, sink)
     df = export(sink.directory.parent / "events.parquet", str(sink.directory))
     assert list(df["visitor_id"]) == ["visitor-0001"]
 
+    # Disabling both limits (for isolated local simulation) lets many distinct visitors replay from one IP
+    sim_sink = LocalSink(tmp_path / "sim_events")
+    sim_client = TestClient(
+        create_app(
+            NumpyStore(build_index(tmp_path)),
+            FakeEmbedder(),
+            sink=sim_sink,
+            events_limiter=EventsRateLimiter(max_requests=0, max_visitors=0),
+        )
+    )
+    for i in range(25):
+        assert sim_client.post("/events", json={"visitor_id": f"sim-{i:08d}", "events": ev}).status_code == 202
+    sim_df = export(tmp_path / "sim.parquet", str(sim_sink.directory))
+    assert sim_df["visitor_id"].nunique() == 25
+
 
 def test_client_ip_respects_trusted_proxies(monkeypatch):
     class FakeReq:
