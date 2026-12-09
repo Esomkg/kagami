@@ -4,9 +4,9 @@ import { motion } from "framer-motion";
 import type { SceneHit } from "@/lib/api";
 import { imageUrl, KIND_LABEL } from "@/lib/api";
 
-type Props = { hit: SceneHit; index: number; onOpen: (hit: SceneHit) => void; onSimilar: (hit: SceneHit) => void };
+type Props = { hit: SceneHit; index: number; topScore: number; onOpen: (hit: SceneHit) => void; onSimilar: (hit: SceneHit) => void };
 
-export function SceneCard({ hit, index, onOpen, onSimilar }: Props) {
+export function SceneCard({ hit, index, topScore, onOpen, onSimilar }: Props) {
   const wide = hit.kind !== "cover";
   return (
     <motion.article
@@ -36,10 +36,10 @@ export function SceneCard({ hit, index, onOpen, onSimilar }: Props) {
             {hit.anime.format && <span className="text-moon/50">{hit.anime.format.replace("_", " ")}</span>}
           </div>
           <h3 className="line-clamp-2 font-semibold leading-snug">{hit.anime.title}</h3>
-          <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/10" title={`similarity ${hit.score.toFixed(3)}`}>
+          <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/10" title={`similarity ${hit.score.toFixed(3)} (bar is relative to the best match)`}>
             <div
               className="h-full rounded-full bg-gradient-to-r from-sakura-deep to-dusk"
-              style={{ width: `${Math.max(4, Math.min(100, hit.score * 100))}%` }}
+              style={{ width: `${Math.max(4, Math.min(100, (hit.score / (topScore || 1)) * 100))}%` }}
             />
           </div>
         </div>

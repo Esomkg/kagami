@@ -93,7 +93,7 @@ function Kagami() {
           className="group flex items-baseline gap-3"
         >
           <span
-            className={`font-jp font-black text-transparent [background:linear-gradient(160deg,#fff,var(--color-sakura)_55%,var(--color-dusk))] [-webkit-background-clip:text] ${
+            className={`bg-linear-160 from-white via-sakura to-dusk bg-clip-text font-jp font-black text-transparent ${
               hero ? "text-7xl sm:text-8xl" : "text-4xl"
             }`}
           >
@@ -140,7 +140,7 @@ function Kagami() {
         >
           <AnimatePresence mode="popLayout">
             {result.results.map((hit, i) => (
-              <SceneCard key={hit.scene_id} hit={hit} index={i} onOpen={setOpen} onSimilar={(h) => similar(h.scene_id, h.anime.title)} />
+              <SceneCard key={hit.scene_id} hit={hit} index={i} topScore={result.results[0]?.score ?? 1} onOpen={setOpen} onSimilar={(h) => similar(h.scene_id, h.anime.title)} />
             ))}
           </AnimatePresence>
         </motion.section>

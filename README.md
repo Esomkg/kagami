@@ -15,7 +15,7 @@ using poster art, synopsis text and viewing history together.
 | M0 | Data foundation: AniList ingestion, Pandera contracts, DVC pipeline, CI | ✅ |
 | M1 | Scene indexing + `/search` API (SigLIP embeddings, pgvector) | ✅ |
 | M2 | Search evaluation gate (precision@10, nDCG@10, hit@k, MRR in CI) | ✅ |
-| M3 | Frontend v1 (Next.js) | |
+| M3 | Frontend v1 (Next.js) | ✅ |
 | M4 | Recommender baseline (popularity, ALS) + MLflow | |
 | M5 | Multimodal two-tower recommender + LightGBM ranker, Feast | |
 | M6 | AWS deployment with Terraform, ECS canary | |
@@ -53,6 +53,16 @@ KAGAMI_STORE=pgvector uvicorn kagami.api:app --port 8080
 | Index artefact | `data/index/` = `scenes.parquet` + `embeddings.npy` + `anime.parquet` + `manifest.json` (model, counts, skipped images, hash of the input data). Built by the `index_scenes` DVC stage. |
 | Stores | `NumpyStore` (exact search in memory, default) or `PgVectorStore` (HNSW cosine index, iterative scans so filters still return k rows). Same `Hit` results from both; the store tests run against both in CI. |
 | API | `GET /search?q=` text search, `POST /search/image` screenshot search, `GET /anime/{id}`, `GET /health`. Filters: `genre` (any of), `year_min`, `year_max`, `format`, `kind` (cover/banner/trailer/video). `per_anime` caps scenes per show (default 2) so one show cannot fill the page. |
+
+## Frontend
+
+`web/` is a Next.js 15 + Tailwind CSS + Framer Motion app: text search, drag/paste/upload screenshot search,
+filters, a show drawer with every indexed scene, and "more like this" from any scene. See [web/README.md](web/README.md).
+
+```bash
+uvicorn kagami.api:app --port 8080 &
+cd web && npm ci && npm run dev   # http://localhost:3000
+```
 
 ## Search evaluation
 
@@ -96,5 +106,6 @@ kagami/
   evaluate.py        offline search eval + CI gate
 tests/               unit tests (no network, no model download; Postgres tests run when KAGAMI_TEST_PG_DSN is set)
 dvc.yaml             data pipeline: ingest_anilist -> index_scenes -> evaluate
+web/                 Next.js frontend
 evals/               search queries, thresholds and baseline for the quality gate
 ```
