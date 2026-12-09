@@ -20,8 +20,9 @@ def test_visitor_events_become_ratings():
             record("visitor-aaaa", {"type": "click", "anime_id": 10}),
             record("visitor-aaaa", {"type": "like", "anime_id": 10}),  # like beats click
             record("visitor-aaaa", {"type": "click", "anime_id": 11}),
+            record("visitor-aaaa", {"type": "click", "anime_id": 12}),
             record("visitor-aaaa", {"type": "like", "anime_id": 12}),
-            record("visitor-aaaa", {"type": "unlike", "anime_id": 12}),  # unliked: dropped
+            record("visitor-aaaa", {"type": "unlike", "anime_id": 12}),  # unliked: dropped, click included
             record("visitor-aaaa", {"type": "click", "anime_id": 999}),  # not in the catalogue
             record("visitor-bbbb", {"type": "like", "anime_id": 10}),  # only one interaction
             record("sim-000001", {"type": "like", "anime_id": 10}),

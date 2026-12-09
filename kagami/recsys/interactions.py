@@ -49,7 +49,8 @@ def visitor_ratings(
             clicked.add(key)
         else:
             liked[key] = kind == "like"
-    ratings = {key: click_rating for key in clicked}
+    # an unlike is the only negative signal we get: it drops the show, clicks included
+    ratings = {key: click_rating for key in clicked if liked.get(key, True)}
     ratings.update({key: like_rating for key, on in liked.items() if on})
     df = pd.DataFrame(
         [(v, a, r) for (v, a), r in ratings.items()], columns=["visitor_id", "anime_id", "rating"]
