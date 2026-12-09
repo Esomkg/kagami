@@ -208,11 +208,11 @@ def test_recommend_similar_endpoint(client):
     assert client.get("/recommend/similar/404").status_code == 404
 
 
-def test_recommend_without_model(tmp_path, monkeypatch):
+def test_recommend_without_model_then_after_training(tmp_path, monkeypatch, model):
     from kagami import api
 
     monkeypatch.setattr(api.settings, "data_dir", tmp_path)
-    api.default_recommender.cache_clear()
     c = TestClient(create_app(NumpyStore(build_index(tmp_path)), FakeEmbedder()))
     assert c.post("/recommend", json={"liked": [1]}).status_code == 503
-    api.default_recommender.cache_clear()
+    model.save(api.settings.recs_model_dir)
+    assert c.post("/recommend", json={"liked": [1]}).status_code == 200

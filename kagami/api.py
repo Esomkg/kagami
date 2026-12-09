@@ -6,6 +6,7 @@ uvicorn kagami.api:app --reload
 import io
 import logging
 from functools import lru_cache
+from pathlib import Path
 from typing import Annotated
 from urllib.parse import quote
 
@@ -80,10 +81,15 @@ def default_store() -> VectorStore:
     return NumpyStore(SceneIndex.load(settings.index_dir))
 
 
-@lru_cache
+@lru_cache(maxsize=1)
+def _load_recommender(path: Path, mtime: float) -> AlsModel:
+    return AlsModel.load(path)
+
+
 def default_recommender() -> AlsModel | None:
-    path = settings.recs_model_dir
-    return AlsModel.load(path) if (path / "manifest.json").exists() else None
+    """The trained model, picked up (or reloaded) whenever `train_als` writes a new manifest."""
+    manifest = settings.recs_model_dir / "manifest.json"
+    return _load_recommender(manifest.parent, manifest.stat().st_mtime) if manifest.exists() else None
 
 
 @lru_cache
