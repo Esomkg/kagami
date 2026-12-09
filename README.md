@@ -18,7 +18,7 @@ using poster art, synopsis text and viewing history together.
 | M3 | Frontend v1 (Next.js) | ✅ |
 | M4 | Recommender baseline (popularity, ALS) + MLflow | ✅ |
 | M5 | Multimodal two-tower recommender + LightGBM ranker, cold-start gate | ✅ |
-| M6 | AWS deployment with Terraform, ECS canary | |
+| M6 | AWS deployment with Terraform, ECS canary | ✅ |
 | M7 | Online loop: events, Feast online features, A/B tests, drift, scheduled retraining | |
 | M8 | LLM query rewrite and "why this?" explanations, cost control | |
 
@@ -147,6 +147,52 @@ alone otherwise. `/recommend` responses say which ranked them (`"model": "hybrid
 `/recommend/similar/{id}` uses ALS for rated shows and two-tower item vectors for unrated ones (`"model": "content"`),
 which the show drawer labels "Similar art & story".
 
+## Deployment (AWS)
+
+```
+browser ──HTTPS──▶ CloudFront ──▶ S3            static Next.js export (web/out)
+                       │
+                       └── /search* /recommend* /anime/* /facets /health
+                           ──▶ ALB (CloudFront only) ──▶ ECS Fargate: FastAPI + SigLIP + recommenders
+```
+
+Everything is in `infra/terraform` (eu-north-1, default VPC, no NAT gateway):
+
+- **API image** (`Dockerfile`): code, SigLIP weights and the DVC serving artefacts (catalogue, scene index, ALS,
+  two-tower, ranker, content features) baked in, so a task starts without network calls. 1 vCPU / 2 GB.
+- **Frontend**: `next build` writes a static export; CloudFront serves it from a private bucket and forwards API
+  paths to the ALB, so the browser calls the API on the same HTTPS origin.
+- **Canary deploys**: with `alb_enabled = true`, ECS sends 10% of traffic to a new revision, bakes for 5 minutes,
+  then shifts the rest. If the 5xx or p95-latency alarm fires during either bake, it shifts traffic back and
+  rolls the service back. The ALB only accepts CloudFront's origin ranges plus a secret header.
+- **DVC remote**: a versioned S3 bucket. CI pulls the exact artefacts `dvc.lock` pins, which are the ones the
+  quality gates checked.
+- **CI deploy** (`deploy` job, `main` only, after every gate): pulls the artefacts, builds and pushes the image,
+  deploys it to ECS, then syncs the frontend to S3 and invalidates CloudFront. GitHub reaches AWS through OIDC,
+  so no AWS keys are stored in GitHub.
+- **Cost control**: `desired_count = 0` and `alb_enabled = false` by default. The site loads, but search is
+  offline until you turn the API on.
+
+First-time setup:
+
+```bash
+cd infra/terraform
+cp backend.hcl.example backend.hcl && cp terraform.tfvars.example terraform.tfvars  # fill in the account id
+terraform init -backend-config=backend.hcl && terraform apply
+(cd ../.. && dvc remote add --local -d s3 "$(cd infra/terraform && terraform output -raw dvc_remote)" && dvc push)
+gh variable set DVC_REMOTE --body "$(terraform output -raw dvc_remote)"
+gh variable set AWS_DEPLOY_ROLE_ARN --body "$(terraform output -raw github_deploy_role_arn)"
+gh variable set WEB_BUCKET --body "$(terraform output -raw web_bucket)"
+gh variable set CLOUDFRONT_DISTRIBUTION_ID --body "$(terraform output -raw cloudfront_distribution_id)"
+```
+
+Demo, then scale back to zero:
+
+```bash
+terraform apply -var alb_enabled=true -var desired_count=1   # site_url output serves search and recommendations
+terraform apply                                              # back to $0 compute
+```
+
 ## Data
 
 | Dataset | Source | Contract |
@@ -178,4 +224,6 @@ tests/               unit tests (no network, no model download; Postgres tests r
 dvc.yaml             pipelines: ingest_anilist -> index_scenes -> evaluate; ingest_ratings -> train_als -> evaluate_recs
 web/                 Next.js frontend
 evals/               search queries, thresholds and baselines for the search and recommender gates
+Dockerfile           API image: code + SigLIP + DVC serving artefacts
+infra/terraform/     AWS: ECS Fargate, ALB canary, CloudFront + S3 frontend, DVC remote, GitHub OIDC deploy role
 ```

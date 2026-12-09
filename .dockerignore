@@ -1,0 +1,9 @@
+*
+!kagami/
+!requirements.txt
+!requirements-serve.txt
+!data/processed/anime.parquet
+!data/index/
+!data/models/
+!data/features/content/
+**/__pycache__

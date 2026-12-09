@@ -107,4 +107,100 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      # Production build: the static export CloudFront serves, calling the API on the same origin.
       - run: npm run build
+        env:
+          NEXT_PUBLIC_KAGAMI_API: ""
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web
+          path: web/out/
+
+  terraform:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra/terraform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false -input=false
+      - run: terraform validate
+
+  # Ships main once every gate passes: the API image (code + DVC serving artefacts + SigLIP) to ECS through a
+  # canary when the ALB is on, and the static frontend to S3/CloudFront. Runs only once Terraform has been
+  # applied and the repository variables are set (see infra/README.md).
+  deploy:
+    runs-on: ubuntu-latest
+    needs: [test, eval-search, eval-recs, eval-hybrid, web, terraform]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != ''
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: deploy-${{ github.ref }}
+      cancel-in-progress: false
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION || 'eu-north-1' }}
+      PROJECT: ${{ vars.KAGAMI_PROJECT || 'kagami' }} # Terraform's `project`
+    steps:
+      - uses: actions/checkout@v4
+      - name: Skip if a newer commit is on main
+        id: latest
+        run: |
+          head=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [ "$head" = "${{ github.sha }}" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "main is at $head; skipping"; fi
+      - if: steps.latest.outputs.ok == 'true'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - if: steps.latest.outputs.ok == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Pull serving artefacts (the ones the gates above checked, per dvc.lock)
+        if: steps.latest.outputs.ok == 'true'
+        run: |
+          pip install "dvc[s3]>=3.50,<4"
+          dvc remote add --local --force --default s3 "${{ vars.DVC_REMOTE }}"
+          dvc pull ingest_anilist index_scenes train_als content_features train_two_tower train_ranker
+      - if: steps.latest.outputs.ok == 'true'
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - name: Build and push image
+        if: steps.latest.outputs.ok == 'true'
+        id: image
+        run: |
+          IMAGE="${{ steps.ecr.outputs.registry }}/$PROJECT:${{ github.sha }}"
+          docker build -t "$IMAGE" .
+          docker push "$IMAGE"
+          echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
+      - if: steps.latest.outputs.ok == 'true'
+        run: aws ecs describe-task-definition --task-definition "$PROJECT" --query taskDefinition > taskdef.json
+      - if: steps.latest.outputs.ok == 'true'
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        id: render
+        with:
+          task-definition: taskdef.json
+          container-name: api
+          image: ${{ steps.image.outputs.image }}
+      # With the ALB on, ECS shifts 10% of traffic first and rolls back if the 5xx or latency alarm fires.
+      - if: steps.latest.outputs.ok == 'true'
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: ${{ steps.render.outputs.task-definition }}
+          cluster: ${{ env.PROJECT }}
+          service: ${{ env.PROJECT }}-api
+          wait-for-service-stability: true
+      - if: steps.latest.outputs.ok == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: web
+          path: web/out
+      - name: Publish frontend
+        if: steps.latest.outputs.ok == 'true'
+        run: |
+          aws s3 sync web/out "s3://${{ vars.WEB_BUCKET }}" --delete
+          aws cloudfront create-invalidation --distribution-id "${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}" --paths "/*"

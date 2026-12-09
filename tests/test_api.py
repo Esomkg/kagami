@@ -111,6 +111,25 @@ def test_upload_rejected_from_content_length_before_parsing(client, monkeypatch)
     assert resp.headers["access-control-allow-origin"] == "http://localhost:3000"  # browser can read the error
 
 
+def test_chunked_upload_without_length_is_capped(client, monkeypatch):
+    from kagami import api
+
+    monkeypatch.setattr(api.settings, "max_upload_mb", 1)
+    boundary = "kagamiboundary"
+    head = f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="a.png"\r\n\r\n'.encode()
+
+    def body():  # a generator body is sent chunked, with no Content-Length
+        yield head
+        for _ in range(64):
+            yield b"x" * 65536
+        yield f"\r\n--{boundary}--\r\n".encode()
+
+    headers = {"Content-Type": f"multipart/form-data; boundary={boundary}", "Origin": "http://localhost:3000"}
+    resp = client.post("/search/image", content=body(), headers=headers)
+    assert resp.status_code == 413
+    assert resp.headers["access-control-allow-origin"] == "http://localhost:3000"
+
+
 def test_facets_endpoint(client):
     body = client.get("/facets").json()
     assert body["year_min"] == 2010 and "Fantasy" in {g["value"] for g in body["genres"]}
