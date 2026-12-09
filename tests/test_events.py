@@ -200,16 +200,18 @@ def test_feast_online_store_roundtrip(feast_repo):
 def test_materialize_keeps_live_rows(feast_repo):
     from kagami.online import materialize
 
-    feast_repo.update("visitor-live", [{"type": "click", "anime_id": 3}])
+    store = OnlineFeatures(feast_repo, "feature_store.yaml")
+    store.apply()
+    store.update("visitor-live", [{"type": "click", "anime_id": 3}])
     events = _events(
         [
             record("visitor-live", {"type": "click", "anime_id": 1}),
             record("visitor-new1", {"type": "click", "anime_id": 2}),
         ]
     )
-    assert materialize(feast_repo, events) == 1
-    assert feast_repo.get("visitor-live").recent_clicks == [3]
-    assert feast_repo.get("visitor-new1").recent_clicks == [2]
+    assert materialize(store, events) == 1
+    assert store.get("visitor-live").recent_clicks == [3]
+    assert store.get("visitor-new1").recent_clicks == [2]
 
 
 def test_recent_clicks_shape_recommendations(tmp_path, sink, feast_repo):
