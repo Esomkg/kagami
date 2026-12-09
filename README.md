@@ -13,8 +13,8 @@ using poster art, synopsis text and viewing history together.
 | # | Milestone | Status |
 |---|---|---|
 | M0 | Data foundation: AniList ingestion, Pandera contracts, DVC pipeline, CI | ✅ |
-| M1 | Scene indexing + `/search` API (SigLIP embeddings, pgvector) | ⏳ |
-| M2 | Search evaluation gate (Recall@k, MRR, nDCG in CI) | |
+| M1 | Scene indexing + `/search` API (SigLIP embeddings, pgvector) | ✅ |
+| M2 | Search evaluation gate (precision@10, nDCG@10, hit@k, MRR in CI) | ✅ |
 | M3 | Frontend v1 (Next.js) | |
 | M4 | Recommender baseline (popularity, ALS) + MLflow | |
 | M5 | Multimodal two-tower recommender + LightGBM ranker, Feast | |
@@ -29,9 +29,44 @@ python -m venv .venv && . .venv/bin/activate
 pip install -r requirements-dev.txt
 pytest -q
 
-# Rebuild the dataset (≈2000 most popular non-adult anime from AniList, ~2 minutes at AniList's rate limit)
+# Rebuild the dataset and the scene index (≈2000 anime, ≈9k scene images; ~2 min ingest + ~12 min CPU embedding)
+pip install -r requirements-ml.txt --extra-index-url https://download.pytorch.org/whl/cpu
 dvc repro
+
+# Serve search from the local index (NumPy store)
+uvicorn kagami.api:app --port 8080
+curl "localhost:8080/search?q=girl+with+a+katana+under+cherry+blossoms&k=5"
+curl -F file=@screenshot.jpg "localhost:8080/search/image?k=5"
+
+# Or serve from Postgres + pgvector
+docker compose up -d
+python -m kagami.index load-pg
+KAGAMI_STORE=pgvector uvicorn kagami.api:app --port 8080
 ```
+
+## Scene search
+
+| Step | What happens |
+|---|---|
+| Scene catalogue | Per anime: AniList cover and banner art, plus YouTube's auto-generated frames of the official trailer at ~25/50/75% (`kagami/scenes/sources.py`). Local videos you own can be added with `--videos DIR`: PySceneDetect cuts them into shots and keeps one 480 px keyframe per shot. |
+| Embedding | SigLIP (`google/siglip-base-patch16-224`, 768-d) embeds images; the same model embeds text queries, so text finds images and images find images. Text is padded to 64 tokens, the length SigLIP was trained with. |
+| Index artefact | `data/index/` = `scenes.parquet` + `embeddings.npy` + `anime.parquet` + `manifest.json` (model, counts, skipped images, hash of the input data). Built by the `index_scenes` DVC stage. |
+| Stores | `NumpyStore` (exact search in memory, default) or `PgVectorStore` (HNSW cosine index, iterative scans so filters still return k rows). Same `Hit` results from both; the store tests run against both in CI. |
+| API | `GET /search?q=` text search, `POST /search/image` screenshot search, `GET /anime/{id}`, `GET /health`. Filters: `genre` (any of), `year_min`, `year_max`, `format`, `kind` (cover/banner/trailer/video). `per_anime` caps scenes per show (default 2) so one show cannot fill the page. |
+
+## Search evaluation
+
+`dvc repro` ends with the `evaluate` stage (`kagami/evaluate.py`), which scores the index at show level:
+
+| Task | How relevance is defined | Metrics | SigLIP-base |
+|---|---|---|---|
+| Text → show | 40 visual queries in `evals/search_queries.yaml`; a show is relevant if it carries the query's AniList tag or genre | precision@10, nDCG@10, lift@10 | 0.378, 0.408, 11.2× |
+| Image → show | 300 trailer frames, each removed from the index and used as the query; the show's other images must be found | hit@1, hit@10, MRR | 0.093, 0.203, 0.125 |
+
+`metrics/search.json` is committed. CI runs `python -m kagami.evaluate check`, which fails when the metrics were computed on a
+different index or query set than `dvc.lock` records, fall below `evals/thresholds.yaml`, or drop more than 0.03 below
+`evals/baseline.json`. The eval also compares query templates: wrapping queries as "an anime screenshot of …" lowered
+precision@10 from 0.378 to 0.328, so queries are embedded as typed.
 
 ## Data
 
@@ -53,6 +88,13 @@ kagami/
   config.py          settings (env prefix KAGAMI_)
   schemas.py         Pandera data contracts
   ingest/            AniList client, transforms, `python -m kagami.ingest`
-tests/               unit tests (AniList responses mocked with respx)
-dvc.yaml             data pipeline
+  scenes/            scene sources, image download cache, video shot detection
+  embeddings.py      SigLIP embedder (+ FakeEmbedder for tests)
+  store.py           index artefact, NumPy and pgvector stores
+  index.py           `python -m kagami.index build | load-pg`
+  api.py             FastAPI app
+  evaluate.py        offline search eval + CI gate
+tests/               unit tests (no network, no model download; Postgres tests run when KAGAMI_TEST_PG_DSN is set)
+dvc.yaml             data pipeline: ingest_anilist -> index_scenes -> evaluate
+evals/               search queries, thresholds and baseline for the quality gate
 ```

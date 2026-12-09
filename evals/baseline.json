@@ -1,0 +1,477 @@
+{
+  "text": {
+    "summary": {
+      "precision_at_10": 0.3775,
+      "ndcg_at_10": 0.4075,
+      "lift_at_10": 11.2
+    },
+    "per_query": {
+      "volleyball": {
+        "precision_at_10": 0.5,
+        "ndcg_at_10": 0.6489,
+        "lift_at_10": 90.91,
+        "n_relevant": 11,
+        "top": [
+          "Wotaku ni Koi wa Muzukashii OVA",
+          "HAIKYU!!: Lev Appears!",
+          "HAIKYU!! TO THE TOP Part 2"
+        ]
+      },
+      "basketball": {
+        "precision_at_10": 0.6,
+        "ndcg_at_10": 0.5806,
+        "lift_at_10": 120.0,
+        "n_relevant": 10,
+        "top": [
+          "SSSS.DYNAZENON",
+          "Kuroko's Basketball: Last Game",
+          "Ahiru no Sora"
+        ]
+      },
+      "baseball": {
+        "precision_at_10": 0.2,
+        "ndcg_at_10": 0.2011,
+        "lift_at_10": 57.14,
+        "n_relevant": 7,
+        "top": [
+          "Tsugumomo",
+          "Aoashi",
+          "Overlord II"
+        ]
+      },
+      "football": {
+        "precision_at_10": 0.4,
+        "ndcg_at_10": 0.575,
+        "lift_at_10": 88.89,
+        "n_relevant": 9,
+        "top": [
+          "BLUE LOCK Season 2",
+          "Aoashi",
+          "BLUE LOCK THE MOVIE -EPISODE NAGI-"
+        ]
+      },
+      "boxing": {
+        "precision_at_10": 0.5,
+        "ndcg_at_10": 0.5919,
+        "lift_at_10": 100.0,
+        "n_relevant": 10,
+        "top": [
+          "Tomorrow's Joe",
+          "Megalobox",
+          "BLEACH: Thousand-Year Blood War - The Separation"
+        ]
+      },
+      "swimming": {
+        "precision_at_10": 0.4,
+        "ndcg_at_10": 0.4946,
+        "lift_at_10": 80.0,
+        "n_relevant": 10,
+        "top": [
+          "Free! -Iwatobi Swim Club-",
+          "Free! -Eternal Summer-",
+          "Rent-a-Girlfriend Season 4"
+        ]
+      },
+      "mecha": {
+        "precision_at_10": 0.9,
+        "ndcg_at_10": 0.9216,
+        "lift_at_10": 26.47,
+        "n_relevant": 68,
+        "top": [
+          "Full Metal Panic! The Second Raid",
+          "ALDNOAH.ZERO",
+          "SSSS.GRIDMAN"
+        ]
+      },
+      "space": {
+        "precision_at_10": 0.3,
+        "ndcg_at_10": 0.2247,
+        "lift_at_10": 11.76,
+        "n_relevant": 51,
+        "top": [
+          "Boogiepop and Others",
+          "takt op.Destiny",
+          "THE GHOST IN THE SHELL"
+        ]
+      },
+      "cyberpunk": {
+        "precision_at_10": 0.2,
+        "ndcg_at_10": 0.224,
+        "lift_at_10": 10.81,
+        "n_relevant": 37,
+        "top": [
+          "Mob Psycho 100",
+          "DEMON LORD 2099",
+          "Apocalypse Hotel"
+        ]
+      },
+      "steampunk": {
+        "precision_at_10": 0.0,
+        "ndcg_at_10": 0.0,
+        "lift_at_10": 0.0,
+        "n_relevant": 34,
+        "top": [
+          "The Wind Rises",
+          "Porco Rosso",
+          "Granblue Fantasy: The Animation"
+        ]
+      },
+      "post_apocalyptic": {
+        "precision_at_10": 0.5,
+        "ndcg_at_10": 0.5479,
+        "lift_at_10": 9.62,
+        "n_relevant": 104,
+        "top": [
+          "Japan Sinks: 2020",
+          "ISHURA",
+          "Dorohedoro"
+        ]
+      },
+      "vampire": {
+        "precision_at_10": 0.1,
+        "ndcg_at_10": 0.2201,
+        "lift_at_10": 2.53,
+        "n_relevant": 79,
+        "top": [
+          "Dance in the Vampire Bund",
+          "The Summer Hikaru Died",
+          "Killing Bites"
+        ]
+      },
+      "zombie": {
+        "precision_at_10": 0.1,
+        "ndcg_at_10": 0.0948,
+        "lift_at_10": 7.41,
+        "n_relevant": 27,
+        "top": [
+          "Vinland Saga Season 2",
+          "PERSONA5 the Animation",
+          "Tokyo Magnitude 8.0"
+        ]
+      },
+      "dragons": {
+        "precision_at_10": 0.2,
+        "ndcg_at_10": 0.161,
+        "lift_at_10": 5.71,
+        "n_relevant": 70,
+        "top": [
+          "A Returner's Magic Should Be Special",
+          "Log Horizon 2",
+          "TRIGUN STAMPEDE"
+        ]
+      },
+      "ninja": {
+        "precision_at_10": 0.2,
+        "ndcg_at_10": 0.359,
+        "lift_at_10": 11.76,
+        "n_relevant": 34,
+        "top": [
+          "Ninja Kamui",
+          "Ninja Scroll",
+          "Ushio and Tora (TV)"
+        ]
+      },
+      "samurai": {
+        "precision_at_10": 0.3,
+        "ndcg_at_10": 0.2876,
+        "lift_at_10": 16.67,
+        "n_relevant": 36,
+        "top": [
+          "Ninja Scroll",
+          "Samurai Champloo",
+          "Bleach the Movie: Fade to Black"
+        ]
+      },
+      "pirates": {
+        "precision_at_10": 0.1,
+        "ndcg_at_10": 0.0851,
+        "lift_at_10": 11.76,
+        "n_relevant": 17,
+        "top": [
+          "Magi: Adventure of Sinbad",
+          "The Eccentric Family",
+          "JoJo's Bizarre Adventure: Stardust Crusaders"
+        ]
+      },
+      "idol": {
+        "precision_at_10": 0.1,
+        "ndcg_at_10": 0.2201,
+        "lift_at_10": 5.13,
+        "n_relevant": 39,
+        "top": [
+          "OSHI NO KO",
+          "BanG Dream!",
+          "Okami-san and Her Seven Companions"
+        ]
+      },
+      "band": {
+        "precision_at_10": 0.9,
+        "ndcg_at_10": 0.9364,
+        "lift_at_10": 54.55,
+        "n_relevant": 33,
+        "top": [
+          "given",
+          "Rock is a Lady’s Modesty",
+          "BOCCHI THE ROCK!"
+        ]
+      },
+      "food": {
+        "precision_at_10": 0.4,
+        "ndcg_at_10": 0.3418,
+        "lift_at_10": 9.76,
+        "n_relevant": 82,
+        "top": [
+          "Land of the Lustrous",
+          "Journal with Witch",
+          "Campfire Cooking in Another World with my Absurd Skill Season 2"
+        ]
+      },
+      "maids": {
+        "precision_at_10": 0.6,
+        "ndcg_at_10": 0.6212,
+        "lift_at_10": 22.22,
+        "n_relevant": 54,
+        "top": [
+          "Nekopara",
+          "Cells at Work!",
+          "Girlfriend, Girlfriend Season 2"
+        ]
+      },
+      "witch": {
+        "precision_at_10": 0.5,
+        "ndcg_at_10": 0.6173,
+        "lift_at_10": 14.29,
+        "n_relevant": 70,
+        "top": [
+          "KONOSUBA -An Explosion on This Wonderful World!",
+          "Wandering Witch: The Journey of Elaina",
+          "WorldEnd: What are you doing at the end of the world? Are you busy? Will you save us?"
+        ]
+      },
+      "kaiju": {
+        "precision_at_10": 0.4,
+        "ndcg_at_10": 0.3128,
+        "lift_at_10": 15.38,
+        "n_relevant": 52,
+        "top": [
+          "Chainsaw Man",
+          "Mob Psycho 100 II",
+          "Japan Sinks: 2020"
+        ]
+      },
+      "ghost": {
+        "precision_at_10": 0.2,
+        "ndcg_at_10": 0.2122,
+        "lift_at_10": 2.38,
+        "n_relevant": 168,
+        "top": [
+          "KOKKOKU",
+          "Killing Bites",
+          "Space Dandy 2"
+        ]
+      },
+      "military": {
+        "precision_at_10": 0.8,
+        "ndcg_at_10": 0.8358,
+        "lift_at_10": 10.13,
+        "n_relevant": 158,
+        "top": [
+          "Girls und Panzer",
+          "Mobile Suit GUNDAM Iron Blooded Orphans",
+          "Girls' Last Tour"
+        ]
+      },
+      "video_games": {
+        "precision_at_10": 0.3,
+        "ndcg_at_10": 0.2906,
+        "lift_at_10": 5.71,
+        "n_relevant": 105,
+        "top": [
+          "BNA",
+          "GAMERS!",
+          "Skull-face Bookseller Honda-san"
+        ]
+      },
+      "detective": {
+        "precision_at_10": 0.1,
+        "ndcg_at_10": 0.0784,
+        "lift_at_10": 2.25,
+        "n_relevant": 89,
+        "top": [
+          "Space Dandy 2",
+          "Angel Beats!: Another Epilogue",
+          "Dark Gathering"
+        ]
+      },
+      "trains": {
+        "precision_at_10": 0.1,
+        "ndcg_at_10": 0.0784,
+        "lift_at_10": 9.09,
+        "n_relevant": 22,
+        "top": [
+          "Non Non Biyori Repeat",
+          "Attack on Titan Final Season THE FINAL CHAPTERS Special 2",
+          "The Tale of The Princess Kaguya"
+        ]
+      },
+      "elf": {
+        "precision_at_10": 0.4,
+        "ndcg_at_10": 0.4937,
+        "lift_at_10": 11.59,
+        "n_relevant": 69,
+        "top": [
+          "My Status as an Assassin Obviously Exceeds the Hero’s",
+          "Chillin' in Another World with Level 2 Super Cheat Powers",
+          "Failure Frame: I Became the Strongest and Annihilated Everything with Low-Level Spells"
+        ]
+      },
+      "kemonomimi": {
+        "precision_at_10": 0.5,
+        "ndcg_at_10": 0.4858,
+        "lift_at_10": 11.9,
+        "n_relevant": 84,
+        "top": [
+          "Magical Girl Raising Project",
+          "Gushing Over Magical Girls",
+          "Omamori Himari"
+        ]
+      },
+      "archery": {
+        "precision_at_10": 0.0,
+        "ndcg_at_10": 0.0,
+        "lift_at_10": 0.0,
+        "n_relevant": 33,
+        "top": [
+          "High School of the Dead: Drifters of the Dead",
+          "BLEACH: Thousand-Year Blood War - The Conflict",
+          "Moribito: Guardian of the Spirit"
+        ]
+      },
+      "martial_arts": {
+        "precision_at_10": 0.1,
+        "ndcg_at_10": 0.0694,
+        "lift_at_10": 2.17,
+        "n_relevant": 92,
+        "top": [
+          "His and Her Circumstances",
+          "Tomorrow's Joe",
+          "100 METERS"
+        ]
+      },
+      "medieval": {
+        "precision_at_10": 0.4,
+        "ndcg_at_10": 0.3667,
+        "lift_at_10": 4.97,
+        "n_relevant": 161,
+        "top": [
+          "Handyman Saitou in Another World",
+          "Berserk: The Golden Age Arc I - The Egg of the King",
+          "Campfire Cooking in Another World with my Absurd Skill Season 2"
+        ]
+      },
+      "camping": {
+        "precision_at_10": 0.3,
+        "ndcg_at_10": 0.469,
+        "lift_at_10": 60.0,
+        "n_relevant": 10,
+        "top": [
+          "Laid-Back Camp The Movie",
+          "Laid-Back Camp Season 3",
+          "Laid-Back Camp"
+        ]
+      },
+      "rural": {
+        "precision_at_10": 0.4,
+        "ndcg_at_10": 0.5107,
+        "lift_at_10": 5.56,
+        "n_relevant": 144,
+        "top": [
+          "From the New World",
+          "Summer Pockets",
+          "Attack on Titan Final Season THE FINAL CHAPTERS Special 2"
+        ]
+      },
+      "music": {
+        "precision_at_10": 0.5,
+        "ndcg_at_10": 0.5239,
+        "lift_at_10": 17.54,
+        "n_relevant": 57,
+        "top": [
+          "Your lie in April",
+          "Welcome to Demon School! Iruma-kun Season 4",
+          "Josee, the Tiger and the Fish"
+        ]
+      },
+      "sports": {
+        "precision_at_10": 0.7,
+        "ndcg_at_10": 0.7606,
+        "lift_at_10": 17.5,
+        "n_relevant": 80,
+        "top": [
+          "100 METERS",
+          "Run with the Wind",
+          "HAIKYU!! The Dumpster Battle"
+        ]
+      },
+      "mahou_shoujo": {
+        "precision_at_10": 0.5,
+        "ndcg_at_10": 0.4011,
+        "lift_at_10": 7.75,
+        "n_relevant": 129,
+        "top": [
+          "ZOMBIE LAND SAGA",
+          "[C] - CONTROL - The Money and Soul of Possibility",
+          "Eromanga Sensei OVA"
+        ]
+      },
+      "horror": {
+        "precision_at_10": 0.4,
+        "ndcg_at_10": 0.4577,
+        "lift_at_10": 2.84,
+        "n_relevant": 282,
+        "top": [
+          "Deadman Wonderland",
+          "KOKKOKU",
+          "Dance in the Vampire Bund"
+        ]
+      },
+      "romance": {
+        "precision_at_10": 1.0,
+        "ndcg_at_10": 1.0,
+        "lift_at_10": 2.88,
+        "n_relevant": 695,
+        "top": [
+          "Tamako -love story-",
+          "Rascal Does Not Dream of a Knapsack Kid",
+          "Our Dating Story: The Experienced You and The Inexperienced Me"
+        ]
+      }
+    }
+  },
+  "text_templates": {
+    "plain": {
+      "precision_at_10": 0.3775,
+      "ndcg_at_10": 0.4075,
+      "lift_at_10": 11.2
+    },
+    "anime_screenshot": {
+      "precision_at_10": 0.3275,
+      "ndcg_at_10": 0.3476,
+      "lift_at_10": 8.39
+    }
+  },
+  "text_template": "plain",
+  "text_template_string": "{q}",
+  "image": {
+    "summary": {
+      "hit_at_1": 0.0933,
+      "hit_at_10": 0.2033,
+      "mrr": 0.1249
+    },
+    "n_queries": 300
+  },
+  "provenance": {
+    "model": "google/siglip-base-patch16-224",
+    "n_scenes": 8961
+  }
+}

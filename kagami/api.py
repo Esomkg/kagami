@@ -1,0 +1,168 @@
+"""Kagami search API.
+
+uvicorn kagami.api:app --reload
+"""
+
+import io
+import logging
+from functools import lru_cache
+from typing import Annotated
+from urllib.parse import quote
+
+import numpy as np
+from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+from PIL import Image, UnidentifiedImageError
+from pydantic import BaseModel
+
+from kagami.config import settings
+from kagami.embeddings import Embedder, get_embedder
+from kagami.store import NumpyStore, PgVectorStore, SceneIndex, SearchFilters, VectorStore
+
+log = logging.getLogger(__name__)
+
+
+class AnimeRef(BaseModel):
+    anime_id: int
+    title: str
+    title_romaji: str | None = None
+    format: str | None = None
+    season_year: int | None = None
+    genres: list[str] = []
+    cover_url: str | None = None
+    site_url: str | None = None
+
+
+class SceneHit(BaseModel):
+    scene_id: str
+    score: float
+    kind: str
+    image_url: str
+    video_url: str | None = None
+    position: float | None = None
+    start_s: float | None = None
+    end_s: float | None = None
+    anime: AnimeRef
+
+
+class SearchResponse(BaseModel):
+    query: str | None
+    mode: str
+    count: int
+    results: list[SceneHit]
+
+
+@lru_cache
+def default_store() -> VectorStore:
+    if settings.store == "pgvector":
+        return PgVectorStore(settings.pg_dsn)
+    return NumpyStore(SceneIndex.load(settings.index_dir))
+
+
+@lru_cache
+def default_embedder() -> Embedder:
+    # Queries must be embedded with the model that built the index, not whatever the setting says now.
+    model = default_store().manifest().get("model", settings.embed_model)
+    return get_embedder(model, settings.embed_batch_size)
+
+
+def filters_dep(
+    genre: Annotated[list[str], Query()] = [],  # noqa: B006
+    year_min: Annotated[int | None, Query(ge=1900, le=2100)] = None,
+    year_max: Annotated[int | None, Query(ge=1900, le=2100)] = None,
+    format: Annotated[list[str], Query()] = [],  # noqa: B006
+    kind: Annotated[list[str], Query()] = [],  # noqa: B006
+) -> SearchFilters:
+    return SearchFilters(genres=genre, year_min=year_min, year_max=year_max, formats=format, kinds=kind)
+
+
+def _local_url(url: str) -> str:
+    """Video keyframes are stored locally; expose them through the /thumbnails mount."""
+    if url.startswith(("http://", "https://")):
+        return url
+    return f"/thumbnails/{quote(url.rsplit('/', 1)[-1])}"
+
+
+def create_app(store: VectorStore | None = None, embedder: Embedder | None = None) -> FastAPI:
+    app = FastAPI(title="Kagami", version="0.1.0", description="Multimodal anime scene search")
+
+    @app.middleware("http")
+    async def limit_upload_size(request: Request, call_next):
+        # Reject oversized uploads from Content-Length before the multipart body is spooled to disk.
+        # Chunked uploads without a length still hit the per-file check in search_image.
+        if request.method == "POST":
+            length = request.headers.get("content-length")
+            limit = settings.max_upload_mb * 1024 * 1024 + 64 * 1024  # file plus multipart framing
+            if length and length.isdigit() and int(length) > limit:
+                return JSONResponse({"detail": f"image larger than {settings.max_upload_mb} MB"}, status_code=413)
+        return await call_next(request)
+
+    # Added last so it is the outermost middleware: even the 413 above carries CORS headers.
+    app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["GET", "POST"])
+
+    if settings.thumb_dir.is_dir():
+        app.mount("/thumbnails", StaticFiles(directory=settings.thumb_dir), name="thumbnails")
+
+    def get_store() -> VectorStore:
+        return store or default_store()
+
+    def get_embedder_() -> Embedder:
+        return embedder or default_embedder()
+
+    def run_search(vec: np.ndarray, query: str | None, mode: str, k: int, filters: SearchFilters, per_anime: int):
+        hits = get_store().search(vec, k=k, filters=filters, per_anime=per_anime)
+        results = [SceneHit(**{**h.to_dict(), "image_url": _local_url(h.image_url)}) for h in hits]
+        return SearchResponse(query=query, mode=mode, count=len(results), results=results)
+
+    @app.get("/health")
+    def health(s: Annotated[VectorStore, Depends(get_store)], e: Annotated[Embedder, Depends(get_embedder_)]):
+        return {"status": "ok", "store": s.name, "model": e.name, "scenes": s.count()}
+
+    @app.get("/search", response_model=SearchResponse)
+    def search_text(
+        q: Annotated[str, Query(min_length=1, max_length=300)],
+        filters: Annotated[SearchFilters, Depends(filters_dep)],
+        e: Annotated[Embedder, Depends(get_embedder_)],
+        k: Annotated[int, Query(ge=1, le=100)] = 24,
+        per_anime: Annotated[int, Query(ge=0, le=20, description="0 = no limit")] = 2,
+    ):
+        vec = e.embed_texts([settings.text_query_template.format(q=q.strip())])[0]
+        return run_search(vec, q, "text", k, filters, per_anime)
+
+    @app.post("/search/image", response_model=SearchResponse)
+    async def search_image(
+        file: Annotated[UploadFile, File(description="A screenshot or artwork (JPEG, PNG, WebP)")],
+        filters: Annotated[SearchFilters, Depends(filters_dep)],
+        e: Annotated[Embedder, Depends(get_embedder_)],
+        k: Annotated[int, Query(ge=1, le=100)] = 24,
+        per_anime: Annotated[int, Query(ge=0, le=20)] = 2,
+    ):
+        data = await file.read(settings.max_upload_mb * 1024 * 1024 + 1)
+        if len(data) > settings.max_upload_mb * 1024 * 1024:
+            raise HTTPException(413, f"image larger than {settings.max_upload_mb} MB")
+        try:
+            img = Image.open(io.BytesIO(data))  # lazy: reads the header only
+            if img.width * img.height > settings.max_upload_pixels:
+                raise HTTPException(413, f"image larger than {settings.max_upload_pixels} pixels")
+            img = img.convert("RGB")
+        except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as err:
+            raise HTTPException(400, "file is not a readable image") from err
+        vec = e.embed_images([img])[0]
+        return run_search(vec, None, "image", k, filters, per_anime)
+
+    @app.get("/anime/{anime_id}")
+    def get_anime(anime_id: int, s: Annotated[VectorStore, Depends(get_store)]):
+        anime = s.anime(anime_id)
+        if anime is None:
+            raise HTTPException(404, "anime not found")
+        scenes = s.scenes_for_anime(anime_id)
+        for sc in scenes:
+            sc["image_url"] = _local_url(sc["image_url"])
+        return {"anime": anime, "scenes": scenes}
+
+    return app
+
+
+app = create_app()

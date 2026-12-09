@@ -4,3 +4,6 @@ __pycache__/
 .env
 .pytest_cache/
 .ruff_cache/
+data/cache/
+data/thumbnails/
+evals/reports/
