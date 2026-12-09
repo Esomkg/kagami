@@ -84,3 +84,10 @@ def test_default_embedder_follows_index_manifest(tmp_path, monkeypatch):
         assert api.default_embedder().name == "fake"
     finally:
         api.default_embedder.cache_clear()
+
+
+def test_local_thumbnail_urls_are_escaped():
+    from kagami.api import _local_url
+
+    assert _local_url("data/thumbnails/ep #1-abc_0001.jpg") == "/thumbnails/ep%20%231-abc_0001.jpg"
+    assert _local_url("https://img.example/a.jpg") == "https://img.example/a.jpg"

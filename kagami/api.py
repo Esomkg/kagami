@@ -7,6 +7,7 @@ import io
 import logging
 from functools import lru_cache
 from typing import Annotated
+from urllib.parse import quote
 
 import numpy as np
 from fastapi import Depends, FastAPI, File, HTTPException, Query, UploadFile
@@ -80,7 +81,7 @@ def _local_url(url: str) -> str:
     """Video keyframes are stored locally; expose them through the /thumbnails mount."""
     if url.startswith(("http://", "https://")):
         return url
-    return f"/thumbnails/{url.rsplit('/', 1)[-1]}"
+    return f"/thumbnails/{quote(url.rsplit('/', 1)[-1])}"
 
 
 def create_app(store: VectorStore | None = None, embedder: Embedder | None = None) -> FastAPI:
