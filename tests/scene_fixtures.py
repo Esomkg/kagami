@@ -47,7 +47,7 @@ def build_index(tmp: Path, scenes_per_anime: int = 3) -> SceneIndex:
     for aid, *_, color in ANIME:
         for i in range(scenes_per_anime):
             path = tmp / f"{aid}_{i}.png"
-            shade = tuple(max(0, c - 15 * i) for c in COLORS[color])
+            shade = tuple(max(0, c - 15 * (i % 4)) for c in COLORS[color])
             Image.new("RGB", (160, 120), shade).save(path)
             rows.append(
                 {

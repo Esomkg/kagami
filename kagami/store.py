@@ -283,7 +283,8 @@ class PgVectorStore:
             where.append("a.genres && %s")
             params.append(filters.genres)
         clause = ("WHERE " + " AND ".join(where)) if where else ""
-        # Over-fetch so collapsing to `per_anime` scenes per show still leaves k results.
+        # Over-fetch so collapsing to `per_anime` scenes per show still leaves k results; widen the window
+        # when one show's shots fill it, until k results survive or the filtered rows run out.
         limit = k * 8 if per_anime else k
         sql = f"""
             SELECT s.scene_id, s.anime_id, s.kind, s.image_url, s.video_url, s.position, s.start_s, s.end_s,
@@ -297,11 +298,15 @@ class PgVectorStore:
         with self._connect() as conn:
             conn.execute(f"SET hnsw.ef_search = {int(self.ef_search)}")
             conn.execute("SET hnsw.iterative_scan = relaxed_order")
-            cur = conn.execute(sql, [vec, *params, vec, limit])
-            cols = [d.name for d in cur.description]
-            rows = [dict(zip(cols, r, strict=True)) for r in cur.fetchall()]
-        rows.sort(key=lambda r: -r["score"])
-        kept = collapse_per_anime([(r["score"], r) for r in rows], k, per_anime)
+            while True:
+                cur = conn.execute(sql, [vec, *params, vec, limit])
+                cols = [d.name for d in cur.description]
+                rows = [dict(zip(cols, r, strict=True)) for r in cur.fetchall()]
+                rows.sort(key=lambda r: -r["score"])
+                kept = collapse_per_anime([(r["score"], r) for r in rows], k, per_anime)
+                if len(kept) >= k or len(rows) < limit:
+                    break
+                limit *= 4
         return [_hit(s, r, r) for s, r in kept]
 
     def anime(self, anime_id: int) -> dict | None:

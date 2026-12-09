@@ -76,3 +76,11 @@ def test_mismatched_index_rejected(index):
     index.embeddings = index.embeddings[:-1]
     with pytest.raises(ValueError):
         NumpyStore(index)
+
+
+def test_per_anime_cap_still_returns_k_when_one_show_dominates(tmp_path):
+    index = build_index(tmp_path, scenes_per_anime=30)  # 30 red shots outrank everything for "red"
+    for store in _stores(index):
+        hits = store.search(q("red"), k=3, filters=SearchFilters(), per_anime=1)
+        assert len(hits) == 3, store.name
+        assert len({h.anime["anime_id"] for h in hits}) == 3, store.name
