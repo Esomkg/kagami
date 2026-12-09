@@ -43,3 +43,40 @@ def test_no_events_leaves_ratings_unchanged():
     ratings = pd.DataFrame({"user_id": [2, 1], "anime_id": [10, 11], "rating": [9, 6]})
     df = build(ratings, _events([]), np.array([10, 11]), **KW)
     pd.testing.assert_frame_equal(df, ratings.sort_values(["user_id", "anime_id"], ignore_index=True))
+
+
+def test_max_interactions_caps_each_visitor_to_most_recent():
+    ratings = pd.DataFrame({"user_id": [1], "anime_id": [10], "rating": [9]})
+    rows = []
+    for i, aid in enumerate([10, 11, 12, 13, 14]):
+        r = record("visitor-flood", {"type": "like", "anime_id": aid})
+        r["ts"] = f"2026-12-01T00:00:0{i}+00:00"
+        rows.append(r)
+    df = build(ratings, _events(rows), np.array([10, 11, 12, 13, 14]), max_interactions=3, **KW)
+    visitors = df[df["user_id"] >= VISITOR_ID_BASE]
+    assert sorted(visitors["anime_id"].tolist()) == [12, 13, 14]
+
+
+def test_max_visitor_share_caps_per_item_and_total_visitors():
+    # 20 MAL users rate anime 10 and 11; anime 12 has 0 MAL ratings (cold/obscure target for shilling)
+    ratings = pd.DataFrame(
+        [(u, a, 9) for u in range(1, 21) for a in (10, 11)],
+        columns=["user_id", "anime_id", "rating"],
+    )
+    rows = []
+    for i in range(10):
+        for a in (10, 11, 12):
+            r = record(f"visitor-{i:04d}", {"type": "like", "anime_id": a})
+            r["ts"] = f"2026-12-01T00:00:{i:02d}+00:00"
+            rows.append(r)
+    df = build(ratings, _events(rows), np.array([10, 11, 12]), max_visitor_share=0.1, **KW)
+    visitors = df[df["user_id"] >= VISITOR_ID_BASE]
+    # Unrated show 12 gets 0 visitor rows; shows 10 and 11 get at most floor(20 * 0.1) = 2 each; total <= 4
+    assert 12 not in set(visitors["anime_id"])
+    assert (visitors.groupby("anime_id").size() <= 2).all()
+    assert len(visitors) <= 4
+    # Most recent visitors (8 and 9) are kept
+    assert set(visitors["user_id"]) == {visitor_user_id("visitor-0008"), visitor_user_id("visitor-0009")}
+    # Zero share disables visitor rows completely
+    disabled = build(ratings, _events(rows), np.array([10, 11, 12]), max_visitor_share=0.0, **KW)
+    assert (disabled["user_id"] < VISITOR_ID_BASE).all()

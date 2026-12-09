@@ -54,7 +54,8 @@ stages:
   build_interactions:
     cmd: >-
       python -m kagami.recsys.interactions --like-rating ${events.like_rating} --click-rating ${events.click_rating}
-      --min-interactions ${events.min_interactions} --include-simulated ${events.include_simulated}
+      --min-interactions ${events.min_interactions} --max-interactions ${events.max_interactions}
+      --max-visitor-share ${events.max_visitor_share} --include-simulated ${events.include_simulated}
     deps:
       - data/processed/ratings.parquet
       - data/processed/events.parquet

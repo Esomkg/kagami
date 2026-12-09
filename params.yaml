@@ -11,6 +11,8 @@ events:
   like_rating: 10
   click_rating: 7
   min_interactions: 2
+  max_interactions: 50
+  max_visitor_share: 0.05
   include_simulated: false
 als:
   factors: 64

@@ -9,7 +9,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from kagami import experiments
-from kagami.api import create_app
+from kagami.api import EventsRateLimiter, _client_ip, create_app
+from kagami.config import settings
 from kagami.embeddings import FakeEmbedder
 from kagami.events import FirehoseSink, LocalSink, export, record, to_frame
 from kagami.online import Activity, OnlineFeatures, build_frame
@@ -57,6 +58,49 @@ def test_events_are_stored_with_the_visitor_arm(client, sink):
 )
 def test_invalid_event_batches_are_rejected(client, batch):
     assert client.post("/events", json=batch).status_code == 422
+
+
+def test_events_rate_limiter_caps_requests_and_distinct_visitors(tmp_path, sink):
+    lim = EventsRateLimiter(max_requests=3, window_s=60.0, max_visitors=2, visitor_window_s=3600.0)
+    assert lim.allow("1.2.3.4", "visitor-0001", now=0.0)
+    assert lim.allow("1.2.3.4", "visitor-0002", now=1.0)
+    # Third distinct visitor from the same IP is blocked, without consuming a request slot
+    assert not lim.allow("1.2.3.4", "visitor-0003", now=2.0)
+    # Existing visitor still works up to max_requests, then hits the request cap
+    assert lim.allow("1.2.3.4", "visitor-0001", now=3.0)
+    assert not lim.allow("1.2.3.4", "visitor-0001", now=4.0)
+    # Another IP is unaffected, and expiry opens the windows again
+    assert lim.allow("5.6.7.8", "visitor-0003", now=4.0)
+    assert lim.allow("1.2.3.4", "visitor-0001", now=65.0)
+    assert lim.allow("1.2.3.4", "visitor-0003", now=3700.0)
+
+    c = TestClient(
+        create_app(
+            NumpyStore(build_index(tmp_path)),
+            FakeEmbedder(),
+            sink=sink,
+            events_limiter=EventsRateLimiter(max_requests=10, max_visitors=1),
+        )
+    )
+    ev = [{"type": "like", "anime_id": 1}]
+    assert c.post("/events", json={"visitor_id": "visitor-0001", "events": ev}).status_code == 202
+    assert c.post("/events", json={"visitor_id": "visitor-0002", "events": ev}).status_code == 429
+    df = export(sink.directory.parent / "events.parquet", str(sink.directory))
+    assert list(df["visitor_id"]) == ["visitor-0001"]
+
+
+def test_client_ip_respects_trusted_proxies(monkeypatch):
+    class FakeReq:
+        def __init__(self, xff: str, host: str = "10.0.0.1"):
+            self.headers = {"x-forwarded-for": xff} if xff else {}
+            self.client = type("C", (), {"host": host})()
+
+    monkeypatch.setattr(settings, "trusted_proxies", 0)
+    assert _client_ip(FakeReq("9.9.9.9, 203.0.113.5, 198.51.100.1")) == "10.0.0.1"
+    monkeypatch.setattr(settings, "trusted_proxies", 2)
+    # CloudFront appends viewer IP, ALB appends CloudFront IP -> parts[-2] cannot be spoofed by leading entries
+    assert _client_ip(FakeReq("9.9.9.9, 203.0.113.5, 198.51.100.1")) == "203.0.113.5"
+    assert _client_ip(FakeReq("203.0.113.5, 198.51.100.1")) == "203.0.113.5"
 
 
 def test_assignment_is_sticky_and_balanced():

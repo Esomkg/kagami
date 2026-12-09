@@ -5,14 +5,17 @@ uvicorn kagami.api:app --reload
 
 import io
 import logging
+import threading
+import time
 import uuid
+from collections import deque
 from functools import lru_cache
 from pathlib import Path
 from typing import Annotated
 from urllib.parse import quote
 
 import numpy as np
-from fastapi import BackgroundTasks, Depends, FastAPI, File, HTTPException, Query, UploadFile
+from fastapi import BackgroundTasks, Depends, FastAPI, File, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -168,12 +171,80 @@ class LimitUploadSize:
         await self.app(scope, limited, send)
 
 
+def _client_ip(request: Request) -> str:
+    if settings.trusted_proxies > 0:
+        xff = request.headers.get("x-forwarded-for", "")
+        parts = [p.strip() for p in xff.split(",") if p.strip()]
+        if parts:
+            return parts[max(0, len(parts) - settings.trusted_proxies)]
+    return request.client.host if request.client else "unknown"
+
+
+class EventsRateLimiter:
+    """Bounds /events volume and distinct visitor_ids per client IP to limit forged training feedback."""
+
+    def __init__(
+        self,
+        max_requests: int = 60,
+        window_s: float = 60.0,
+        max_visitors: int = 5,
+        visitor_window_s: float = 3600.0,
+        max_clients: int = 10_000,
+    ) -> None:
+        self.max_requests = max_requests
+        self.window_s = window_s
+        self.max_visitors = max_visitors
+        self.visitor_window_s = visitor_window_s
+        self.max_clients = max_clients
+        self._lock = threading.Lock()
+        self._requests: dict[str, deque[float]] = {}
+        self._visitors: dict[str, dict[str, float]] = {}
+
+    def allow(self, client_ip: str, visitor_id: str, now: float | None = None) -> bool:
+        now = time.monotonic() if now is None else now
+        with self._lock:
+            if self.max_requests > 0:
+                if len(self._requests) >= self.max_clients and client_ip not in self._requests:
+                    cutoff = now - self.window_s
+                    self._requests = {ip: ts for ip, ts in self._requests.items() if ts and ts[-1] > cutoff}
+                    if len(self._requests) >= self.max_clients:
+                        self._requests.pop(next(iter(self._requests)))
+                hits = self._requests.setdefault(client_ip, deque())
+                cutoff = now - self.window_s
+                while hits and hits[0] <= cutoff:
+                    hits.popleft()
+                if len(hits) >= self.max_requests:
+                    return False
+
+            if self.max_visitors > 0:
+                if len(self._visitors) >= self.max_clients and client_ip not in self._visitors:
+                    vcutoff = now - self.visitor_window_s
+                    self._visitors = {
+                        ip: seen for ip, seen in self._visitors.items() if any(t > vcutoff for t in seen.values())
+                    }
+                    if len(self._visitors) >= self.max_clients:
+                        self._visitors.pop(next(iter(self._visitors)))
+                seen = self._visitors.setdefault(client_ip, {})
+                vcutoff = now - self.visitor_window_s
+                for vid in [vid for vid, t in seen.items() if t <= vcutoff]:
+                    del seen[vid]
+                if visitor_id not in seen and len(seen) >= self.max_visitors:
+                    return False
+
+            if self.max_requests > 0:
+                self._requests[client_ip].append(now)
+            if self.max_visitors > 0:
+                self._visitors[client_ip][visitor_id] = now
+            return True
+
+
 def create_app(
     store: VectorStore | None = None,
     embedder: Embedder | None = None,
     recommender: AlsModel | None = None,
     sink: EventSink | None = None,
     online: OnlineFeatures | None = None,
+    events_limiter: EventsRateLimiter | None = None,
 ) -> FastAPI:
     app = FastAPI(title="Kagami", version="0.1.0", description="Multimodal anime scene search")
 
@@ -197,6 +268,10 @@ def create_app(
         return model
 
     event_sink = sink or default_sink()
+    limiter = events_limiter or EventsRateLimiter(
+        max_requests=settings.events_rate_limit,
+        max_visitors=settings.events_max_visitors_per_ip,
+    )
 
     def get_online() -> OnlineFeatures | None:
         return online or default_online()
@@ -339,8 +414,10 @@ def create_app(
         )
 
     @app.post("/events", status_code=202)
-    def events(batch: EventBatch, tasks: BackgroundTasks):
+    def events(batch: EventBatch, request: Request, tasks: BackgroundTasks):
         """Searches, clicks and likes from the frontend. Stored for retraining, A/B analysis and drift checks."""
+        if not limiter.allow(_client_ip(request), batch.visitor_id):
+            raise HTTPException(429, "too many events")
         experiment, variant = None, None
         if settings.recs_experiment:
             experiment = settings.recs_experiment
