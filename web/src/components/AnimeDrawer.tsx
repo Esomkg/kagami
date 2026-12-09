@@ -2,27 +2,45 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
-import type { AnimeDetail, SceneHit } from "@/lib/api";
-import { getAnime, imageUrl, KIND_LABEL, sceneLink } from "@/lib/api";
+import type { AnimeDetail, AnimeSummary, Recommendation } from "@/lib/api";
+import { fansAlsoLiked, getAnime, imageUrl, KIND_LABEL, sceneLink } from "@/lib/api";
+import { PosterRow } from "./PosterRow";
 
-type Props = { hit: SceneHit | null; onClose: () => void; onSimilar: (sceneId: string, label: string) => void };
+/** The show to display, and the scene image that led to it (search results) if any. */
+export type DrawerTarget = { anime: AnimeSummary; image?: string };
 
-export function AnimeDrawer({ hit, onClose, onSimilar }: Props) {
+type Props = {
+  target: DrawerTarget | null;
+  onClose: () => void;
+  onSimilar: (sceneId: string, label: string) => void;
+  onOpenAnime: (anime: AnimeSummary) => void;
+  liked: boolean;
+  onToggleLike: (anime: AnimeSummary) => void;
+  isLiked: (id: number) => boolean;
+};
+
+export function AnimeDrawer({ target, onClose, onSimilar, onOpenAnime, liked, onToggleLike, isLiked }: Props) {
   const [detail, setDetail] = useState<AnimeDetail | null>(null);
+  const [fans, setFans] = useState<Recommendation[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const animeId = target?.anime.anime_id;
 
   useEffect(() => {
-    if (!hit) return;
+    if (animeId === undefined) return;
     let live = true;
     setDetail(null);
+    setFans(null);
     setError(null);
-    getAnime(hit.anime.anime_id)
+    getAnime(animeId)
       .then((d) => live && setDetail(d))
       .catch((e: Error) => live && setError(e.message));
+    fansAlsoLiked(animeId)
+      .then((r) => live && setFans(r))
+      .catch(() => live && setFans(null));
     return () => {
       live = false;
     };
-  }, [hit]);
+  }, [animeId]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -31,6 +49,8 @@ export function AnimeDrawer({ hit, onClose, onSimilar }: Props) {
   }, [onClose]);
 
   const a = detail?.anime;
+  const hit = target;
+  const hero = target?.image ? imageUrl(target.image) : (a?.banner_url ?? target?.anime.cover_url ?? null);
   return (
     <AnimatePresence>
       {hit && (
@@ -51,9 +71,9 @@ export function AnimeDrawer({ hit, onClose, onSimilar }: Props) {
             exit={{ x: "100%" }}
             transition={{ type: "spring", stiffness: 300, damping: 34 }}
           >
-            <div className="relative aspect-video w-full overflow-hidden">
+            <div className="relative aspect-video w-full overflow-hidden bg-white/5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={imageUrl(hit.image_url)} alt="" className="h-full w-full object-cover" />
+              {hero && <img src={hero} alt="" className="h-full w-full object-cover" />}
               <div className="absolute inset-0 bg-gradient-to-t from-ink-2 to-transparent" />
               <button
                 onClick={onClose}
@@ -79,6 +99,15 @@ export function AnimeDrawer({ hit, onClose, onSimilar }: Props) {
                     {[hit.anime.format?.replace("_", " "), hit.anime.season_year, a?.studios?.[0]].filter(Boolean).join(" · ")}
                     {a?.average_score != null && <span className="ml-2 text-sakura">★ {a.average_score}%</span>}
                   </p>
+                  <button
+                    onClick={() => onToggleLike(hit.anime)}
+                    aria-pressed={liked}
+                    className={`mt-2 rounded-full border px-3 py-1 text-xs transition ${
+                      liked ? "border-sakura bg-sakura/15 text-sakura" : "border-white/15 text-moon/70 hover:border-sakura/50 hover:text-sakura"
+                    }`}
+                  >
+                    {liked ? "♥ liked" : "♡ like"}
+                  </button>
                 </div>
               </div>
 
@@ -134,6 +163,17 @@ export function AnimeDrawer({ hit, onClose, onSimilar }: Props) {
                     })}
                   </div>
                 </section>
+              )}
+
+              {fans && fans.length > 0 && (
+                <PosterRow
+                  title="Fans also liked"
+                  subtitle="from 100k MyAnimeList lists"
+                  items={fans.map((r) => r.anime)}
+                  onOpen={onOpenAnime}
+                  isLiked={isLiked}
+                  compact
+                />
               )}
 
               {hit.anime.site_url && (

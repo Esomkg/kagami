@@ -49,3 +49,19 @@ class AnimeSchema(pa.DataFrameModel):
     class Config:
         strict = True
         coerce = False
+
+
+class RatingSchema(pa.DataFrameModel):
+    """One MyAnimeList list entry per (user, show), joined to AniList ids. rating 0 = on the list but unscored."""
+
+    user_id: Series[int] = pa.Field(gt=0)
+    anime_id: Series[int] = pa.Field(gt=0)
+    rating: Series[int] = pa.Field(ge=0, le=10)
+
+    @pa.dataframe_check
+    def one_rating_per_user_and_show(cls, df):  # noqa: N805
+        return ~df.duplicated(["user_id", "anime_id"])
+
+    class Config:
+        strict = True
+        coerce = False

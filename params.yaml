@@ -4,3 +4,19 @@ ingest:
 index:
   kinds: cover,banner,trailer
   model: google/siglip-base-patch16-224
+ratings:
+  users: 100000
+  min_ratings: 10
+als:
+  factors: 64
+  regularization: 0.05
+  alpha: 10.0
+  iterations: 15
+  weighting: rating
+  seed: 0
+recs_eval:
+  like_threshold: 8
+  test_frac: 0.2
+  min_liked: 5
+  max_test_users: 20000
+  seed: 0

@@ -3,13 +3,16 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import type { DrawerTarget } from "@/components/AnimeDrawer";
 import { AnimeDrawer } from "@/components/AnimeDrawer";
 import { FilterBar } from "@/components/FilterBar";
+import { ForYou } from "@/components/ForYou";
 import { Petals } from "@/components/Petals";
 import { SceneCard } from "@/components/SceneCard";
 import { SearchBar } from "@/components/SearchBar";
-import type { Facets, Filters, SceneHit, SearchInput, SearchResponse } from "@/lib/api";
+import type { AnimeSummary, Facets, Filters, SearchInput, SearchResponse } from "@/lib/api";
 import { getFacets, search } from "@/lib/api";
+import { useLikes } from "@/lib/likes";
 
 const FILTER_KEYS = ["genre", "format", "kind", "year_min", "year_max", "per_anime"] as const;
 const NUMERIC = new Set(["year_min", "year_max", "per_anime"]);
@@ -41,7 +44,9 @@ function Kagami() {
   const [facets, setFacets] = useState<Facets | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [open, setOpen] = useState<SceneHit | null>(null);
+  const [open, setOpen] = useState<DrawerTarget | null>(null);
+  const { likes, toggle, isLiked } = useLikes();
+  const openAnime = useCallback((anime: AnimeSummary) => setOpen({ anime }), []);
   const abort = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -147,19 +152,30 @@ function Kagami() {
         >
           <AnimatePresence mode="popLayout">
             {result.results.map((hit, i) => (
-              <SceneCard key={hit.scene_id} hit={hit} index={i} topScore={result.results[0]?.score ?? 1} onOpen={setOpen} onSimilar={(h) => similar(h.scene_id, h.anime.title)} />
+              <SceneCard key={hit.scene_id} hit={hit} index={i} topScore={result.results[0]?.score ?? 1} onOpen={(h) => setOpen({ anime: h.anime, image: h.image_url })} onSimilar={(h) => similar(h.scene_id, h.anime.title)} />
             ))}
           </AnimatePresence>
         </motion.section>
       )}
+      {hero && <ForYou likes={likes} onOpen={openAnime} isLiked={isLiked} />}
+
       {!hero && result?.count === 0 && !busy && (
         <p className="mt-16 text-center text-moon/50">Nothing matches those filters. Try clearing some.</p>
       )}
 
       <footer className="mt-auto pt-16 text-center text-xs text-moon/30">
-        Metadata and key art from AniList · trailer frames from YouTube · SigLIP embeddings
+        Metadata and key art from AniList · trailer frames from YouTube · SigLIP embeddings · ratings from the User
+        Animelist Dataset (CC BY 4.0)
       </footer>
-      <AnimeDrawer hit={open} onClose={() => setOpen(null)} onSimilar={similar} />
+      <AnimeDrawer
+        target={open}
+        onClose={() => setOpen(null)}
+        onSimilar={similar}
+        onOpenAnime={openAnime}
+        liked={open ? isLiked(open.anime.anime_id) : false}
+        onToggleLike={toggle}
+        isLiked={isLiked}
+      />
     </main>
   );
 }

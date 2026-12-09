@@ -60,6 +60,21 @@ jobs:
       - if: always()
         run: cat evals/reports/search.md >> "$GITHUB_STEP_SUMMARY"
 
+  # Recommender quality gate: ALS must clear its floors and beat popularity, on metrics fresh per dvc.lock.
+  eval-recs:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m kagami.recsys.evaluate check
+      - if: always()
+        run: cat evals/reports/recs.md >> "$GITHUB_STEP_SUMMARY"
+
   web:
     runs-on: ubuntu-latest
     defaults:

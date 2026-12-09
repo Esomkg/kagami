@@ -1,0 +1,9 @@
+# Recommender quality gate (`python -m kagami.recsys.evaluate check`, run in CI on the committed metrics/recs.json).
+# Floors sit a little under the first ALS run; lift is ALS nDCG@20 over the popularity baseline's.
+minimum:
+  als.recall_at_20: 0.48
+  als.ndcg_at_20: 0.40
+  lift.ndcg_at_20: 1.5
+# ALS metrics may also not drop more than this below evals/recs_baseline.json. Refresh it deliberately with
+# `python -m kagami.recsys.evaluate run --update-baseline` and commit it with the change that moved it.
+regression_tolerance: 0.02

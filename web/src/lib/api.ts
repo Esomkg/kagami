@@ -53,6 +53,15 @@ export type AnimeDetail = {
   scenes: Omit<SceneHit, "score" | "anime">[];
 };
 
+export type Recommendation = { score: number; anime: AnimeSummary };
+
+export type RecommendResponse = {
+  count: number;
+  known: number;
+  fallback: "popularity" | null;
+  results: Recommendation[];
+};
+
 export type Filters = {
   genre?: string;
   format?: string;
@@ -108,6 +117,25 @@ export async function getFacets(): Promise<Facets> {
 
 export async function getAnime(id: number): Promise<AnimeDetail> {
   return json(await fetch(`${API_BASE}/anime/${id}`));
+}
+
+/** Shows for someone who liked `liked`; the API falls back to the most popular shows when it knows none of them. */
+export async function recommend(liked: number[], k = 18, signal?: AbortSignal): Promise<RecommendResponse> {
+  return json(
+    await fetch(`${API_BASE}/recommend`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ liked, k }),
+      signal,
+    }),
+  );
+}
+
+/** "Fans also liked": null when nobody in the ratings data rated the show. */
+export async function fansAlsoLiked(id: number, k = 12): Promise<Recommendation[] | null> {
+  const res = await fetch(`${API_BASE}/recommend/similar/${id}?k=${k}`);
+  if (res.status === 404) return null;
+  return (await json<RecommendResponse>(res)).results;
 }
 
 /** Public link to the source video, jumping to the scene start when it is known. Local files are not linked. */

@@ -1,0 +1,37 @@
+{
+  "als": {
+    "recall_at_20": 0.546,
+    "ndcg_at_20": 0.458,
+    "hit_rate_at_20": 0.9284,
+    "coverage_at_20": 0.7811
+  },
+  "popularity": {
+    "recall_at_20": 0.285,
+    "ndcg_at_20": 0.2212,
+    "hit_rate_at_20": 0.7264,
+    "coverage_at_20": 0.0811
+  },
+  "provenance": {
+    "n_ratings": 8545724,
+    "n_users": 100000,
+    "n_shows": 1900,
+    "n_test_users": 20000,
+    "n_test_items": 202546,
+    "catalogue_reachable": 0.95
+  },
+  "params": {
+    "factors": 64,
+    "regularization": 0.05,
+    "alpha": 10.0,
+    "iterations": 15,
+    "weighting": "rating",
+    "seed": 0
+  },
+  "split": {
+    "like_threshold": 8,
+    "test_frac": 0.2,
+    "min_liked": 5,
+    "max_test_users": 20000,
+    "seed": 0
+  }
+}
