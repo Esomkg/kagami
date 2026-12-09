@@ -67,7 +67,10 @@ jobs:
           docker push "$IMAGE"
           echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
       - if: steps.latest.outputs.ok == 'true'
-        run: aws ecs describe-task-definition --task-definition "$PROJECT" --query taskDefinition > taskdef.json
+        # the image's CMD is the source of truth: drop any command a manual test registered on the latest revision
+        run: >-
+          aws ecs describe-task-definition --task-definition "$PROJECT" --query taskDefinition
+          | jq 'del(.containerDefinitions[].command, .containerDefinitions[].entryPoint)' > taskdef.json
       - if: steps.latest.outputs.ok == 'true'
         uses: aws-actions/amazon-ecs-render-task-definition@v1
         id: render
