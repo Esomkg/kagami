@@ -23,6 +23,7 @@ class SearchFilters:
     year_max: int | None = None
     formats: list[str] = field(default_factory=list)
     kinds: list[str] = field(default_factory=list)
+    exclude_scene_ids: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -53,6 +54,10 @@ class VectorStore(Protocol):
     def anime(self, anime_id: int) -> dict | None: ...
 
     def scenes_for_anime(self, anime_id: int) -> list[dict]: ...
+
+    def facets(self) -> dict: ...
+
+    def embedding(self, scene_id: str) -> np.ndarray | None: ...
 
 
 def _none(v):
@@ -165,6 +170,8 @@ class NumpyStore:
             mask &= np.isin(self._format, f.formats)
         if f.kinds:
             mask &= np.isin(self._kind, f.kinds)
+        if f.exclude_scene_ids:
+            mask &= ~np.isin(self.scenes["scene_id"].to_numpy(), f.exclude_scene_ids)
         if f.genres:
             wanted = set(f.genres)
             mask &= np.fromiter((bool(g & wanted) for g in self._genres), bool, len(self._genres))
@@ -188,6 +195,22 @@ class NumpyStore:
     def scenes_for_anime(self, anime_id: int) -> list[dict]:
         rows = self.scenes[self.scenes["anime_id"] == anime_id]
         return [{k: _none(v) for k, v in r.items()} for r in rows.to_dict("records")]
+
+    def embedding(self, scene_id: str) -> np.ndarray | None:
+        pos = np.flatnonzero(self.scenes["scene_id"].to_numpy() == scene_id)
+        return self.embeddings[pos[0]] if len(pos) else None
+
+    def facets(self) -> dict:
+        shows = self.anime_df[self.anime_df["anime_id"].isin(self.scenes["anime_id"])]
+        genres = pd.Series([g for gs in shows["genres"] for g in gs]).value_counts()
+        years = shows["season_year"].dropna()
+        return {
+            "genres": [{"value": g, "count": int(n)} for g, n in genres.items()],
+            "formats": sorted(shows["format"].dropna().unique().tolist()),
+            "kinds": sorted(self.scenes["kind"].unique().tolist()),
+            "year_min": int(years.min()) if len(years) else None,
+            "year_max": int(years.max()) if len(years) else None,
+        }
 
 
 # --------------------------------------------------------------------------- pgvector
@@ -293,6 +316,9 @@ class PgVectorStore:
         if filters.genres:
             where.append("a.genres && %s")
             params.append(filters.genres)
+        if filters.exclude_scene_ids:
+            where.append("NOT (s.scene_id = ANY(%s))")
+            params.append(filters.exclude_scene_ids)
         clause = ("WHERE " + " AND ".join(where)) if where else ""
         # Over-fetch so collapsing to `per_anime` scenes per show still leaves k results; widen the window
         # when one show's shots fill it, until k results survive or the filtered rows run out.
@@ -332,3 +358,35 @@ class PgVectorStore:
                 f"SELECT {', '.join(PG_SCENE_COLUMNS)} FROM scenes WHERE anime_id = %s ORDER BY scene_id", [anime_id]
             )
             return [dict(zip(PG_SCENE_COLUMNS, r, strict=True)) for r in cur.fetchall()]
+
+    def embedding(self, scene_id: str) -> np.ndarray | None:
+        with self._connect() as conn:
+            row = conn.execute("SELECT embedding FROM scenes WHERE scene_id = %s", [scene_id]).fetchone()
+        if row is None:
+            return None
+        vec = row[0]  # pgvector >= 0.4 decodes to Vector, older releases to ndarray
+        return np.asarray(vec.to_numpy() if hasattr(vec, "to_numpy") else vec, dtype=np.float32)
+
+    def facets(self) -> dict:
+        with self._connect() as conn:
+            genres = conn.execute(
+                "SELECT g, count(*) FROM anime a, unnest(a.genres) g"
+                " WHERE EXISTS (SELECT 1 FROM scenes s WHERE s.anime_id = a.anime_id)"
+                " GROUP BY g ORDER BY count(*) DESC, g"
+            ).fetchall()
+            formats = conn.execute(
+                "SELECT DISTINCT format FROM anime a WHERE format IS NOT NULL"
+                " AND EXISTS (SELECT 1 FROM scenes s WHERE s.anime_id = a.anime_id) ORDER BY format"
+            ).fetchall()
+            kinds = conn.execute("SELECT DISTINCT kind FROM scenes ORDER BY kind").fetchall()
+            years = conn.execute(
+                "SELECT min(season_year), max(season_year) FROM anime a"
+                " WHERE EXISTS (SELECT 1 FROM scenes s WHERE s.anime_id = a.anime_id)"
+            ).fetchone()
+        return {
+            "genres": [{"value": g, "count": int(n)} for g, n in genres],
+            "formats": [f for (f,) in formats],
+            "kinds": [k for (k,) in kinds],
+            "year_min": years[0],
+            "year_max": years[1],
+        }

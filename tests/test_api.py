@@ -109,3 +109,20 @@ def test_upload_rejected_from_content_length_before_parsing(client, monkeypatch)
     resp = client.post("/search/image", files={"file": ("a.png", big, "image/png")}, headers=origin)
     assert resp.status_code == 413
     assert resp.headers["access-control-allow-origin"] == "http://localhost:3000"  # browser can read the error
+
+
+def test_facets_endpoint(client):
+    body = client.get("/facets").json()
+    assert body["year_min"] == 2010 and "Fantasy" in {g["value"] for g in body["genres"]}
+
+
+def test_similar_scenes(client):
+    seed = client.get("/search", params={"q": "red", "k": 1}).json()["results"][0]
+    body = client.get(f"/search/similar/{seed['scene_id']}", params={"k": 3}).json()
+    assert body["mode"] == "similar" and body["count"] == 3
+    assert seed["scene_id"] not in {r["scene_id"] for r in body["results"]}
+    assert body["results"][0]["anime"]["anime_id"] == seed["anime"]["anime_id"]
+    assert client.get("/search/similar/nope").status_code == 404
+    # the seed doesn't count against its show's per_anime cap
+    capped = client.get(f"/search/similar/{seed['scene_id']}", params={"k": 5, "per_anime": 1}).json()
+    assert [r["anime"]["anime_id"] for r in capped["results"]].count(seed["anime"]["anime_id"]) == 1

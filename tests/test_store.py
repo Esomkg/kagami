@@ -85,3 +85,26 @@ def test_per_anime_cap_still_returns_k_when_one_show_dominates(tmp_path):
         hits = store.search(q("red"), k=3, filters=SearchFilters(), per_anime=1)
         assert len(hits) == 3, store.name
         assert len({h.anime["anime_id"] for h in hits}) == 3, store.name
+
+
+def test_facets(index):
+    for store in _stores(index):
+        f = store.facets()
+        assert f["genres"][0] == {"value": "Fantasy", "count": 2}, store.name
+        assert {g["value"] for g in f["genres"]} == {"Action", "Fantasy", "Slice of Life"}
+        assert f["formats"] == ["MOVIE", "TV"] and f["kinds"] == ["cover", "video"]
+        assert (f["year_min"], f["year_max"]) == (2010, 2020)
+
+
+def test_embedding_lookup(index):
+    sid = index.scenes["scene_id"].iloc[0]
+    for store in _stores(index):
+        np.testing.assert_allclose(store.embedding(sid), index.embeddings[0], atol=1e-5)
+        assert store.embedding("missing") is None
+
+
+def test_exclude_scene_ids(index):
+    sid = index.scenes["scene_id"].iloc[0]
+    for store in _stores(index):
+        hits = store.search(index.embeddings[0], k=20, filters=SearchFilters(exclude_scene_ids=[sid]), per_anime=0)
+        assert sid not in {h.scene_id for h in hits} and len(hits) == len(index.scenes) - 1, store.name
