@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-ink: #0b0a14;
+  --color-ink-2: #14121f;
+  --color-ink-3: #1d1a2c;
+  --color-sakura: #ff8fb8;
+  --color-sakura-deep: #e84a86;
+  --color-moon: #f4efe6;
+  --color-dusk: #8b7cf6;
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-jp: var(--font-noto-serif-jp);
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgb(139 124 246 / 0.18), transparent 60%),
+    radial-gradient(900px 500px at -10% 10%, rgb(255 143 184 / 0.14), transparent 60%),
+    var(--color-ink);
+  color: var(--color-moon);
+  min-height: 100dvh;
+}
+
+/* falling petals */
+@keyframes petal-fall {
+  0% { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: 0.9; }
+  100% { transform: translate3d(var(--drift), 110vh, 0) rotate(540deg); opacity: 0; }
+}
+
+.petal {
+  position: fixed;
+  top: 0;
+  width: 12px;
+  height: 9px;
+  border-radius: 12px 1px 12px 1px;
+  background: linear-gradient(135deg, #ffd1e1, var(--color-sakura));
+  pointer-events: none;
+  animation: petal-fall linear infinite;
+  z-index: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .petal { display: none; }
+}
+
+/* mirror sheen on cards */
+.sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 35%, rgb(255 255 255 / 0.18) 50%, transparent 65%);
+  transform: translateX(-120%);
+  transition: transform 0.7s ease;
+  pointer-events: none;
+}
+
+.sheen:hover::after {
+  transform: translateX(120%);
+}
+
+.scrollbar-none::-webkit-scrollbar { display: none; }
+.scrollbar-none { scrollbar-width: none; }
