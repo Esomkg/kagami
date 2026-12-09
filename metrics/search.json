@@ -461,6 +461,7 @@
     }
   },
   "text_template": "plain",
+  "text_template_string": "{q}",
   "image": {
     "summary": {
       "hit_at_1": 0.0933,
@@ -471,8 +472,6 @@
   },
   "provenance": {
     "model": "google/siglip-base-patch16-224",
-    "n_scenes": 8961,
-    "index_lock_md5": "41d5fd138f5768dd9063a9833341cce3.dir",
-    "queries_md5": "b4b12f1ecb9ef6db95bd7622cdd5a0c2"
+    "n_scenes": 8961
   }
 }

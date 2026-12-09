@@ -17,6 +17,7 @@ import argparse
 import hashlib
 import json
 import logging
+import math
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -42,12 +43,34 @@ def _md5(path: Path) -> str:
     return hashlib.md5(path.read_bytes()).hexdigest()
 
 
-def index_lock_md5(lock: Path = Path("dvc.lock")) -> str | None:
-    """md5 that dvc.lock records for data/index: ties the metrics to one exact index build."""
-    if not lock.exists():
-        return None
-    stage = yaml.safe_load(lock.read_text()).get("stages", {}).get("index_scenes", {})
-    return next((o["md5"] for o in stage.get("outs", []) if o["path"] == "data/index"), None)
+def _lock_md5s(lock: Path) -> dict[tuple[str, str, str], str]:
+    stages = yaml.safe_load(lock.read_text()).get("stages", {}) if lock.exists() else {}
+    return {
+        (stage, kind, entry["path"]): entry["md5"]
+        for stage, body in stages.items()
+        for kind in ("deps", "outs")
+        for entry in body.get(kind, [])
+    }
+
+
+def lock_failures(metrics_path: Path = METRICS, lock: Path = Path("dvc.lock")) -> list[str]:
+    """Use dvc.lock as proof of provenance: the metrics file must be the `evaluate` output DVC recorded, computed
+    from the index `index_scenes` recorded and from the current queries and eval code."""
+    md5s = _lock_md5s(lock)
+    rerun = "run `dvc repro evaluate` and commit dvc.lock with the metrics"
+    if ("evaluate", "outs", str(metrics_path)) not in md5s:
+        return [f"dvc.lock has no `evaluate` stage output for {metrics_path}: {rerun}"]
+    failures = []
+    if md5s[("evaluate", "outs", str(metrics_path))] != _md5(metrics_path):
+        failures.append(f"{metrics_path} is not the file `dvc repro evaluate` produced: {rerun}")
+    index = md5s.get(("index_scenes", "outs", "data/index"))
+    if index and md5s.get(("evaluate", "deps", "data/index")) != index:
+        failures.append(f"metrics were computed on a different index than `index_scenes` built: {rerun}")
+    for dep in (str(QUERIES), "kagami/evaluate.py"):
+        recorded = md5s.get(("evaluate", "deps", dep))
+        if recorded and Path(dep).exists() and recorded != _md5(Path(dep)):
+            failures.append(f"{dep} changed since the metrics were computed: {rerun}")
+    return failures
 
 
 @dataclass
@@ -138,18 +161,19 @@ def run(index_dir: Path, embedder: Embedder, queries_path: Path = QUERIES, image
     si = SceneIndex.load(index_dir)
     idx = EvalIndex(si.scenes.reset_index(drop=True), si.embeddings, si.anime.reset_index(drop=True))
     queries = yaml.safe_load(queries_path.read_text())["queries"]
-    text = {name: eval_text(idx, embedder, queries, t) for name, t in TEMPLATES.items()}
-    chosen = next(name for name, t in TEMPLATES.items() if t == settings.text_query_template)
+    templates = dict(TEMPLATES)
+    chosen = next((n for n, t in templates.items() if t == settings.text_query_template), "configured")
+    templates.setdefault(chosen, settings.text_query_template)
+    text = {name: eval_text(idx, embedder, queries, t) for name, t in templates.items()}
     return {
         "text": text[chosen],
         "text_templates": {name: r["summary"] for name, r in text.items()},
         "text_template": chosen,
+        "text_template_string": settings.text_query_template,
         "image": eval_image(idx, n=image_n),
         "provenance": {
             "model": si.manifest.get("model"),
             "n_scenes": len(si.scenes),
-            "index_lock_md5": index_lock_md5(),
-            "queries_md5": _md5(queries_path),
         },
     }
 
@@ -162,25 +186,28 @@ def gated(metrics: dict) -> dict[str, float]:
     }
 
 
-def check(metrics: dict, thresholds: dict, baseline: dict | None, queries_path: Path = QUERIES) -> list[str]:
-    failures = []
-    prov = metrics["provenance"]
-    if prov["queries_md5"] != _md5(queries_path):
-        failures.append(f"{queries_path} changed since the metrics were computed: run `dvc repro evaluate`")
-    lock_md5 = index_lock_md5()
-    if lock_md5 and prov["index_lock_md5"] != lock_md5:
-        failures.append("metrics were computed on a different index than dvc.lock records: run `dvc repro evaluate`")
+def check(metrics: dict, thresholds: dict, baseline: dict | None, provenance_failures: list[str]) -> list[str]:
+    failures = list(provenance_failures)
+    if metrics.get("text_template_string") != settings.text_query_template:
+        failures.append(
+            f"metrics score the text template {metrics.get('text_template_string')!r} but the API uses "
+            f"{settings.text_query_template!r}: rerun the eval"
+        )
     flat = gated(metrics)
     for name, minimum in thresholds["minimum"].items():
-        if flat[name] < minimum:
-            failures.append(f"{name} = {flat[name]} is below the threshold {minimum}")
+        value = flat.get(name)
+        if value is None or not math.isfinite(value):
+            failures.append(f"{name} is missing or not a number ({value})")
+        elif value < minimum:
+            failures.append(f"{name} = {value} is below the threshold {minimum}")
     if baseline:
         tol = thresholds["regression_tolerance"]
         old_flat = gated(baseline)
         for name in thresholds["minimum"]:
-            old = old_flat.get(name)
-            if old is not None and flat[name] < old - tol:
-                failures.append(f"{name} regressed: {flat[name]} vs baseline {old} (tolerance {tol})")
+            old, value = old_flat.get(name), flat.get(name)
+            # rounding guard so a drop of exactly `tol` is allowed despite float error
+            if old is not None and value is not None and round(old - value, 9) > tol:
+                failures.append(f"{name} regressed: {value} vs baseline {old} (tolerance {tol})")
     return failures
 
 
@@ -228,7 +255,7 @@ def main() -> None:
     else:
         metrics = json.loads(METRICS.read_text())
         baseline = json.loads(BASELINE.read_text()) if BASELINE.exists() else None
-        failures = check(metrics, thresholds, baseline)
+        failures = check(metrics, thresholds, baseline, lock_failures())
         text = report(metrics, baseline, failures)
         REPORT.parent.mkdir(parents=True, exist_ok=True)
         REPORT.write_text(text)
