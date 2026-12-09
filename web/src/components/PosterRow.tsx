@@ -18,7 +18,9 @@ export function PosterRow({ title, subtitle, items, onOpen, isLiked, compact }: 
   const scroller = useRef<HTMLDivElement>(null);
   const ids = items.map((a) => a.anime_id).join(",");
   // new results start from their top pick, not wherever the previous row was scrolled to
-  useEffect(() => scroller.current?.scrollTo({ left: 0 }), [ids]);
+  useEffect(() => {
+    scroller.current?.scrollTo({ left: 0 });
+  }, [ids]);
 
   if (!items.length) return null;
   return (
