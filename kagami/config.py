@@ -49,5 +49,13 @@ class Settings(BaseSettings):
     def recs_model_dir(self) -> Path:
         return self.data_dir / "models" / "als"
 
+    @property
+    def content_dir(self) -> Path:
+        return self.data_dir / "features" / "content"
+
+    @property
+    def hybrid_model_dir(self) -> Path:
+        return self.data_dir / "models" / "hybrid"
+
 
 settings = Settings()

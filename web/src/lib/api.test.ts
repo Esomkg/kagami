@@ -68,7 +68,7 @@ describe("recommend", () => {
     expect(JSON.parse(init.body)).toEqual({ liked: [1, 2], k: 5 });
 
     expect(await fansAlsoLiked(7)).toBeNull();
-    expect((await fansAlsoLiked(1, 3))?.[0].anime.anime_id).toBe(2);
+    expect((await fansAlsoLiked(1, 3))?.results[0].anime.anime_id).toBe(2);
     expect(fetchMock.mock.calls[2][0]).toBe(`${API_BASE}/recommend/similar/1?k=3`);
   });
 });

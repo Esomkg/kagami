@@ -145,8 +145,8 @@ stages:
       size: 7309
     - path: kagami/recsys/evaluate.py
       hash: md5
-      md5: 02aa561b0e6fe43d40cff935769a2965
-      size: 12726
+      md5: 196bcb14d84345466a5fd85f60b9de33
+      size: 13048
     params:
       params.yaml:
         als:
@@ -167,3 +167,146 @@ stages:
       hash: md5
       md5: 1f248d9e39710158c216da63bf246ea7
       size: 721
+  content_features:
+    cmd: python -m kagami.recsys.content --text-model 
+      sentence-transformers/all-MiniLM-L6-v2 --tags 150
+    deps:
+    - path: data/index
+      hash: md5
+      md5: 41d5fd138f5768dd9063a9833341cce3.dir
+      size: 28961405
+      nfiles: 4
+    - path: data/processed/anime.parquet
+      hash: md5
+      md5: 64942771ae84a632ab242913d0cca64a
+      size: 1161812
+    - path: kagami/recsys/content.py
+      hash: md5
+      md5: b4225b9016f98b9df60d2893e7339038
+      size: 6342
+    params:
+      params.yaml:
+        content:
+          text_model: sentence-transformers/all-MiniLM-L6-v2
+          tags: 150
+    outs:
+    - path: data/features/content
+      hash: md5
+      md5: 56a918233851bd927d0c759ba7e2d174.dir
+      size: 10660384
+      nfiles: 3
+  train_two_tower:
+    cmd: python -m kagami.recsys.two_tower --dim 128 --hidden 512 --epochs 6 
+      --batch 2048 --lr 0.002 --temperature 0.05 --dropout 0.2 --mask_frac 0.2 
+      --weighting rating --seed 0
+    deps:
+    - path: data/features/content
+      hash: md5
+      md5: 56a918233851bd927d0c759ba7e2d174.dir
+      size: 10660384
+      nfiles: 3
+    - path: data/processed/ratings.parquet
+      hash: md5
+      md5: 8518536b677980c3370042d535995d7a
+      size: 16857332
+    - path: kagami/recsys/als.py
+      hash: md5
+      md5: 402b8367688bfe78775d8ab11d48524a
+      size: 7309
+    - path: kagami/recsys/two_tower.py
+      hash: md5
+      md5: f1d4e712ed28892bbd4a0eb2c43f00ea
+      size: 7775
+    params:
+      params.yaml:
+        two_tower:
+          dim: 128
+          hidden: 512
+          epochs: 6
+          batch: 2048
+          lr: 0.002
+          temperature: 0.05
+          dropout: 0.2
+          mask_frac: 0.2
+          weighting: rating
+          seed: 0
+    outs:
+    - path: data/models/two_tower
+      hash: md5
+      md5: e699725538f1d8bfb74f8f2f7626b55a.dir
+      size: 1173786
+      nfiles: 2
+  train_ranker:
+    cmd: python -m kagami.recsys.hybrid run
+    deps:
+    - path: data/features/content
+      hash: md5
+      md5: 56a918233851bd927d0c759ba7e2d174.dir
+      size: 10660384
+      nfiles: 3
+    - path: data/processed/ratings.parquet
+      hash: md5
+      md5: 8518536b677980c3370042d535995d7a
+      size: 16857332
+    - path: kagami/recsys/als.py
+      hash: md5
+      md5: 402b8367688bfe78775d8ab11d48524a
+      size: 7309
+    - path: kagami/recsys/evaluate.py
+      hash: md5
+      md5: 196bcb14d84345466a5fd85f60b9de33
+      size: 13048
+    - path: kagami/recsys/hybrid.py
+      hash: md5
+      md5: 7880017f3124fca260d498a5da5cab80
+      size: 23818
+    - path: kagami/recsys/two_tower.py
+      hash: md5
+      md5: f1d4e712ed28892bbd4a0eb2c43f00ea
+      size: 7775
+    params:
+      params.yaml:
+        als:
+          factors: 64
+          regularization: 0.05
+          alpha: 10.0
+          iterations: 15
+          weighting: rating
+          seed: 0
+        ranker:
+          candidates: 50
+          n_estimators: 300
+          learning_rate: 0.05
+          num_leaves: 31
+          min_child_samples: 50
+          ranker_users: 20000
+          cold_frac: 0.1
+          cold_slots: 2
+          seed: 0
+        recs_eval:
+          like_threshold: 8
+          test_frac: 0.2
+          min_liked: 5
+          max_test_users: 20000
+          seed: 0
+        two_tower:
+          dim: 128
+          hidden: 512
+          epochs: 6
+          batch: 2048
+          lr: 0.002
+          temperature: 0.05
+          dropout: 0.2
+          mask_frac: 0.2
+          weighting: rating
+          seed: 0
+    outs:
+    - path: data/models/ranker
+      hash: md5
+      md5: 369a6ce4e9969fc76a39fc145f2ac614.dir
+      size: 1059882
+      nfiles: 2
+    - path: metrics/hybrid.json
+      hash: md5
+      md5: e4841184394fc1d35c74ecfa35a4bcb0
+      size: 2803

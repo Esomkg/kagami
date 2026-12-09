@@ -17,9 +17,9 @@ using poster art, synopsis text and viewing history together.
 | M2 | Search evaluation gate (precision@10, nDCG@10, hit@k, MRR in CI) | ✅ |
 | M3 | Frontend v1 (Next.js) | ✅ |
 | M4 | Recommender baseline (popularity, ALS) + MLflow | ✅ |
-| M5 | Multimodal two-tower recommender + LightGBM ranker, Feast | |
+| M5 | Multimodal two-tower recommender + LightGBM ranker, cold-start gate | ✅ |
 | M6 | AWS deployment with Terraform, ECS canary | |
-| M7 | Online loop: events, A/B tests, drift, scheduled retraining | |
+| M7 | Online loop: events, Feast online features, A/B tests, drift, scheduled retraining | |
 | M8 | LLM query rewrite and "why this?" explanations, cost control | |
 
 ## Quick start
@@ -111,6 +111,42 @@ curl "localhost:8080/recommend/similar/21?k=10"   # fans of ONE PIECE also liked
 known likes it returns the most popular shows (`"fallback": "popularity"`). The frontend keeps likes in
 localStorage and shows "For you" on the home page and "Fans also liked" in the show drawer.
 
+## Hybrid recommender
+
+ALS only knows shows that are in somebody's list, so it can never recommend a new release. M5 adds a content
+model that can score any catalogue show and a ranker that combines both:
+
+| Stage | What it does |
+|---|---|
+| `content_features` | Per show: mean SigLIP embedding of its indexed scenes (poster, banner, trailer frames), a MiniLM sentence embedding of title + genres + tags + synopsis, and genres/tags/format/year/AniList popularity → `data/features/content` |
+| `train_two_tower` | Item tower: MLP over the content features. User tower: weighted mean of the item vectors of a list + residual MLP. Trained (PyTorch, CPU, ~4 min) to predict randomly masked list entries with a softmax over the whole catalogue → `data/models/two_tower`, saved as plain NumPy |
+| `train_ranker` | Retrains ALS and the two-tower model on an eval split, fits a LightGBM lambdarank model on the top-50 ALS ∪ top-50 two-tower candidates of 20k separate users, and evaluates everything → `data/models/ranker`, `metrics/hybrid.json` |
+
+The eval removes all ratings of 190 random rated shows ("cold", like a new release) and scores three views (nDCG@20,
+~20k test users):
+
+| View | Popularity | ALS | Two-tower | Hybrid | Hybrid + cold slots |
+|---|---|---|---|---|---|
+| warm: held-out likes among rated shows | 0.222 | 0.450 | 0.411 | **0.495** | – |
+| cold: ranking only the cold shows | 0.463 (AniList) | can't score | 0.401 | **0.496** | – |
+| mixed: everything together | – | 0.346 | – | 0.396 | **0.427** |
+
+- The hybrid beats ALS by 10% on warm shows. The ranker leans mostly on ALS rank and two-tower rank (`feature_gain`
+  in the metrics).
+- On cold shows the two-tower model alone loses to AniList popularity. Combined with it in the ranker it wins by 7%.
+- Cold shows have no list popularity or co-occurrence, so no model ranks them into a top 20 on its own. The served
+  ranking reserves positions 5 and 10 (`ranker.cold_slots`) for the best cold shows, which is how the 100 catalogue
+  shows absent from the ratings data get recommended at all.
+
+CI runs `python -m kagami.recsys.hybrid check` with the same freshness rules as the ALS gate, the floors in
+`evals/hybrid_thresholds.yaml`, and three lifts: hybrid over ALS (warm), hybrid over AniList popularity (cold), and
+hybrid with cold slots over ALS (mixed).
+
+The API serves the hybrid model when `data/models/{als,two_tower,ranker}` and `data/features/content` exist, and ALS
+alone otherwise. `/recommend` responses say which ranked them (`"model": "hybrid" | "als" | "popularity"`).
+`/recommend/similar/{id}` uses ALS for rated shows and two-tower item vectors for unrated ones (`"model": "content"`),
+which the show drawer labels "Similar art & story".
+
 ## Data
 
 | Dataset | Source | Contract |
@@ -137,7 +173,7 @@ kagami/
   index.py           `python -m kagami.index build | load-pg`
   api.py             FastAPI app
   evaluate.py        offline search eval + CI gate
-  recsys/            ratings ingestion, ALS model, recommender eval + CI gate
+  recsys/            ratings ingestion, ALS, content features, two-tower, LightGBM hybrid, evals + CI gates
 tests/               unit tests (no network, no model download; Postgres tests run when KAGAMI_TEST_PG_DSN is set)
 dvc.yaml             pipelines: ingest_anilist -> index_scenes -> evaluate; ingest_ratings -> train_als -> evaluate_recs
 web/                 Next.js frontend

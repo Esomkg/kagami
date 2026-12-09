@@ -1,0 +1,18 @@
+# Hybrid recommender gate (`python -m kagami.recsys.hybrid check`, run in CI on the committed metrics/hybrid.json).
+# warm: held-out likes among shows with ratings. cold: shows whose ratings were all removed from training.
+# mixed: both together, ranked by the served model with cold slots.
+# Floors sit a little under the first run; the lifts require the hybrid to beat ALS on warm shows and AniList
+# popularity (the only signal a new show has) on cold ones, and the served ranking to beat ALS on both together.
+minimum:
+  warm.hybrid.recall_at_20: 0.54
+  warm.hybrid.ndcg_at_20: 0.47
+  cold.hybrid.recall_at_20: 0.62
+  cold.hybrid.ndcg_at_20: 0.46
+  cold.hybrid.coverage_at_20: 0.05
+  lift.warm.hybrid_vs_als.ndcg_at_20: 1.03
+  lift.cold.hybrid_vs_popularity.ndcg_at_20: 1.02
+  mixed.hybrid_slots.ndcg_at_20: 0.40
+  lift.mixed.hybrid_slots_vs_als.ndcg_at_20: 1.1
+# Hybrid metrics may also not drop more than this below evals/hybrid_baseline.json. Refresh it deliberately with
+# `python -m kagami.recsys.hybrid run --update-baseline` and commit it with the change that moved it.
+regression_tolerance: 0.02

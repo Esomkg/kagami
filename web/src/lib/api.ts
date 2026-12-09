@@ -59,6 +59,7 @@ export type RecommendResponse = {
   count: number;
   known: number;
   fallback: "popularity" | null;
+  model: "hybrid" | "als" | "content" | "popularity";
   results: Recommendation[];
 };
 
@@ -131,11 +132,12 @@ export async function recommend(liked: number[], k = 18, signal?: AbortSignal): 
   );
 }
 
-/** "Fans also liked": null when nobody in the ratings data rated the show. */
-export async function fansAlsoLiked(id: number, k = 12): Promise<Recommendation[] | null> {
+/** "Fans also liked" (model "als"), or shows with similar art and story when nobody has rated it yet
+ * (model "content"); null when the recommender doesn't know the show. */
+export async function fansAlsoLiked(id: number, k = 12): Promise<RecommendResponse | null> {
   const res = await fetch(`${API_BASE}/recommend/similar/${id}?k=${k}`);
   if (res.status === 404) return null;
-  return (await json<RecommendResponse>(res)).results;
+  return json<RecommendResponse>(res);
 }
 
 /** Public link to the source video, jumping to the scene start when it is known. Local files are not linked. */
