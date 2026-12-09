@@ -127,19 +127,35 @@ def gated(metrics: dict) -> dict[str, float]:
     return flat
 
 
+RECS_STAGES = ("ingest_ratings", "train_als", "evaluate_recs")
+
+
+def _flat(params: dict, prefix: str = "") -> dict:
+    """{"als": {"factors": 64}} and {"als.factors": 64} (both appear in dvc.lock) -> {"als.factors": 64}."""
+    out = {}
+    for key, value in params.items():
+        if isinstance(value, dict):
+            out.update(_flat(value, f"{prefix}{key}."))
+        else:
+            out[f"{prefix}{key}"] = value
+    return out
+
+
 def params_failures(metrics: dict, params_file: Path = PARAMS, lock: Path = Path("dvc.lock")) -> list[str]:
-    """The served model (`train_als`) must use the ALS params that were evaluated."""
-    configured = yaml.safe_load(params_file.read_text()).get("als", {})
+    """The metrics, the served model and the ratings they used must all come from params.yaml as it is now."""
+    configured = yaml.safe_load(params_file.read_text()) or {}
     failures = []
-    if {k: v for k, v in metrics.get("params", {}).items() if k in configured} != configured:
-        failures.append(
-            f"metrics were computed with ALS params {metrics.get('params')} but params.yaml has {configured}"
-        )
+    for section, key in (("als", "params"), ("recs_eval", "split")):
+        want = configured.get(section, {})
+        if {k: v for k, v in metrics.get(key, {}).items() if k in want} != want:
+            failures.append(f"metrics were computed with {section} {metrics.get(key)} but params.yaml has {want}")
+    current = _flat(configured)
     stages = yaml.safe_load(lock.read_text()).get("stages", {}) if lock.exists() else {}
-    trained = stages.get("train_als", {}).get("params", {}).get("params.yaml", {})
-    trained = {k.removeprefix("als."): v for k, v in trained.items() if k.startswith("als.")}
-    if trained and trained != configured:
-        failures.append(f"the served model was trained with {trained}, not params.yaml's {configured}: dvc repro")
+    for stage in RECS_STAGES:
+        recorded = _flat(stages.get(stage, {}).get("params", {}).get("params.yaml", {}))
+        stale = {k: v for k, v in recorded.items() if current.get(k) != v}
+        if stale:
+            failures.append(f"`{stage}` ran with {stale}, which params.yaml no longer has: run `dvc repro`")
     return failures
 
 

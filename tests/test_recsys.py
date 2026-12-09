@@ -156,12 +156,25 @@ def test_check():
 
 def test_params_failures(tmp_path):
     params, lock = tmp_path / "params.yaml", tmp_path / "dvc.lock"
-    params.write_text(yaml.safe_dump({"als": {"factors": 64}}))
-    lock.write_text(yaml.safe_dump({"stages": {"train_als": {"params": {"params.yaml": {"als.factors": 64}}}}}))
-    assert rec_eval.params_failures({"params": {"factors": 64, "seed": 0}}, params, lock) == []
-    assert rec_eval.params_failures({"params": {"factors": 32}}, params, lock)
-    lock.write_text(yaml.safe_dump({"stages": {"train_als": {"params": {"params.yaml": {"als.factors": 32}}}}}))
-    assert any("served model" in f for f in rec_eval.params_failures({"params": {"factors": 64}}, params, lock))
+    configured = {"ratings": {"users": 10}, "als": {"factors": 64}, "recs_eval": {"test_frac": 0.2}}
+    params.write_text(yaml.safe_dump(configured))
+    fresh = {"params": {"factors": 64, "seed": 0}, "split": {"test_frac": 0.2}}
+
+    def locked(ratings_users=10, factors=64):
+        stages = {
+            "ingest_ratings": {"params": {"params.yaml": {"ratings.users": ratings_users}}},  # dvc's dotted form
+            "train_als": {"params": {"params.yaml": {"als": {"factors": factors}}}},  # and its nested form
+        }
+        lock.write_text(yaml.safe_dump({"stages": stages}))
+
+    locked()
+    assert rec_eval.params_failures(fresh, params, lock) == []
+    assert rec_eval.params_failures({**fresh, "params": {"factors": 32}}, params, lock)
+    assert rec_eval.params_failures({**fresh, "split": {"test_frac": 0.5}}, params, lock)
+    locked(factors=32)
+    assert any("`train_als`" in f for f in rec_eval.params_failures(fresh, params, lock))
+    locked(ratings_users=5)
+    assert any("`ingest_ratings`" in f for f in rec_eval.params_failures(fresh, params, lock))
 
 
 def test_committed_metrics_pass_the_gate():

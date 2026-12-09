@@ -145,8 +145,8 @@ stages:
       size: 7309
     - path: kagami/recsys/evaluate.py
       hash: md5
-      md5: 9c78fcbd5a8002e884b92fde0e5c9678
-      size: 12181
+      md5: 02aa561b0e6fe43d40cff935769a2965
+      size: 12726
     params:
       params.yaml:
         als:
