@@ -71,7 +71,11 @@ function Kagami() {
     setError(null);
     search(input, filters, ctl.signal)
       .then(setResult)
-      .catch((e: Error) => e.name !== "AbortError" && setError(e.message))
+      .catch((e: Error) => {
+        if (e.name === "AbortError") return;
+        setResult(null); // don't show the previous search's scenes under the failed one
+        setError(e.message);
+      })
       .finally(() => ctl.signal.aborted || setBusy(false));
     return () => ctl.abort();
   }, [input, filters]);
