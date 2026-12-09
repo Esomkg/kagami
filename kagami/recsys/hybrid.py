@@ -405,8 +405,8 @@ def _ranker_parts(path: Path, als: AlsModel, tt: TwoTowerModel, content: Path):
     manifest = json.loads((path / "manifest.json").read_text())
     booster = lgb.Booster(model_file=str(path / "ranker.txt"))
     features = ContentFeatures.load(content)
-    if not np.array_equal(features.anime_ids, tt.anime_ids):
-        raise ValueError("content features and the two-tower model cover different catalogues: run `dvc repro`")
+    if not np.array_equal(features.anime_ids, tt.anime_ids) or not np.isin(als.anime_ids, tt.anime_ids).all():
+        raise ValueError("ALS, content features and the two-tower model cover different catalogues: run `dvc repro`")
     counts = np.zeros(len(tt.anime_ids))
     counts[np.searchsorted(tt.anime_ids, als.anime_ids)] = als.popularity
     return booster, ItemStats.build(features, counts), RankerParams(**manifest["params"])
@@ -477,6 +477,7 @@ def lock_failures(metrics_path: Path = METRICS, lock: Path = Path("dvc.lock")) -
         upstream={
             "data/processed/ratings.parquet": "ingest_ratings",
             "data/features/content": "content_features",
+            "data/models/als": "train_als",
             "data/models/two_tower": "train_two_tower",
         },
         code=[

@@ -171,6 +171,11 @@ def test_load_rejects_mismatched_catalogues(parts, model, tmp_path):
     ContentFeatures(cf.anime_ids[keep], cf.matrix[keep], cf.blocks, cf.manifest).save(stale / "features" / "content")
     with pytest.raises(ValueError, match="different catalogues"):
         hybrid.HybridModel.load(stale)
+    cf.save(stale / "features" / "content")
+    df = taste_groups()
+    AlsModel.train(pd.concat([df, df.head(3).assign(anime_id=555)]), ALS).save(stale / "models" / "als")
+    with pytest.raises(ValueError, match="different catalogues"):  # ALS knows a show the catalogue dropped
+        hybrid.HybridModel.load(stale)
 
 
 def test_api_serves_hybrid(model, tmp_path, monkeypatch):
