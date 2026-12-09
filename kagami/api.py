@@ -87,7 +87,6 @@ def _local_url(url: str) -> str:
 
 def create_app(store: VectorStore | None = None, embedder: Embedder | None = None) -> FastAPI:
     app = FastAPI(title="Kagami", version="0.1.0", description="Multimodal anime scene search")
-    app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["GET", "POST"])
 
     @app.middleware("http")
     async def limit_upload_size(request: Request, call_next):
@@ -99,6 +98,9 @@ def create_app(store: VectorStore | None = None, embedder: Embedder | None = Non
             if length and length.isdigit() and int(length) > limit:
                 return JSONResponse({"detail": f"image larger than {settings.max_upload_mb} MB"}, status_code=413)
         return await call_next(request)
+
+    # Added last so it is the outermost middleware: even the 413 above carries CORS headers.
+    app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["GET", "POST"])
 
     if settings.thumb_dir.is_dir():
         app.mount("/thumbnails", StaticFiles(directory=settings.thumb_dir), name="thumbnails")

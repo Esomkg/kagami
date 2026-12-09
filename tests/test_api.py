@@ -105,5 +105,7 @@ def test_upload_rejected_from_content_length_before_parsing(client, monkeypatch)
 
     monkeypatch.setattr(api.settings, "max_upload_mb", 1)
     big = b"x" * (2 * 1024 * 1024)
-    resp = client.post("/search/image", files={"file": ("a.png", big, "image/png")})
+    origin = {"Origin": "http://localhost:3000"}
+    resp = client.post("/search/image", files={"file": ("a.png", big, "image/png")}, headers=origin)
     assert resp.status_code == 413
+    assert resp.headers["access-control-allow-origin"] == "http://localhost:3000"  # browser can read the error
