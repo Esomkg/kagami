@@ -5,6 +5,7 @@ For videos you own or have a licence for. Only small keyframe thumbnails are wri
 
 from __future__ import annotations
 
+import hashlib
 from pathlib import Path
 
 import cv2
@@ -32,6 +33,8 @@ def detect_scenes(video_path: Path, threshold: float = 27.0, min_scene_len_s: fl
 def extract_keyframes(video_path: Path, thumb_dir: Path, anime_id: int, **detect_kwargs) -> pd.DataFrame:
     """Return scene rows for ``video_path`` and write one JPEG thumbnail per scene (middle frame)."""
     thumb_dir.mkdir(parents=True, exist_ok=True)
+    # Stem plus a hash of the full path, so ep01.mp4 and ep01.mkv (or same names in other folders) stay distinct.
+    key = f"{video_path.stem}-{hashlib.sha1(str(video_path.resolve()).encode()).hexdigest()[:8]}"
     cap = cv2.VideoCapture(str(video_path))
     rows = []
     try:
@@ -42,11 +45,11 @@ def extract_keyframes(video_path: Path, thumb_dir: Path, anime_id: int, **detect
                 continue
             h, w = frame.shape[:2]
             frame = cv2.resize(frame, (THUMB_WIDTH, int(h * THUMB_WIDTH / w)), interpolation=cv2.INTER_AREA)
-            thumb = thumb_dir / f"{video_path.stem}_{i:04d}.jpg"
+            thumb = thumb_dir / f"{key}_{i:04d}.jpg"
             cv2.imwrite(str(thumb), frame, [cv2.IMWRITE_JPEG_QUALITY, 85])
             rows.append(
                 {
-                    "scene_id": f"{anime_id}:video:{video_path.stem}:{i:04d}",
+                    "scene_id": f"{anime_id}:video:{key}:{i:04d}",
                     "anime_id": int(anime_id),
                     "kind": "video",
                     "image_url": thumb.as_posix(),

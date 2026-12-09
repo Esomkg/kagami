@@ -81,6 +81,12 @@ def test_video_scene_detection_keeps_one_keyframe_per_cut(tmp_path):
     for url in scenes["image_url"]:
         assert Path(url).exists()
         assert Image.open(url).width == 480
+    other = tmp_path / "other"
+    other.mkdir()
+    _write_video(other / "ep01.mp4", [(10, 10, 10), (240, 240, 240)])
+    again = extract_keyframes(other / "ep01.mp4", tmp_path / "thumbs", anime_id=5)
+    assert not set(again["scene_id"]) & set(scenes["scene_id"])
+    assert not set(again["image_url"]) & set(scenes["image_url"])
     last = np.asarray(Image.open(scenes["image_url"].iloc[2]).convert("RGB")).mean((0, 1))
     assert last[0] > 150 and last[2] < 60  # keyframe colour channels are converted correctly
 
