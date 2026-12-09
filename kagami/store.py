@@ -46,6 +46,8 @@ class VectorStore(Protocol):
 
     def count(self) -> int: ...
 
+    def manifest(self) -> dict: ...
+
     def search(self, query: np.ndarray, k: int, filters: SearchFilters, per_anime: int) -> list[Hit]: ...
 
     def anime(self, anime_id: int) -> dict | None: ...
@@ -145,9 +147,13 @@ class NumpyStore:
         self._genres = [set(g) for g in meta["genres"]]
         self._kind = self.scenes["kind"].to_numpy()
         self._rows = self.scenes.to_dict("records")
+        self._manifest = index.manifest
 
     def count(self) -> int:
         return len(self.scenes)
+
+    def manifest(self) -> dict:
+        return self._manifest
 
     def _mask(self, f: SearchFilters) -> np.ndarray:
         mask = np.ones(len(self.scenes), bool)
@@ -264,6 +270,11 @@ class PgVectorStore:
     def count(self) -> int:
         with self._connect() as conn:
             return conn.execute("SELECT count(*) FROM scenes").fetchone()[0]
+
+    def manifest(self) -> dict:
+        with self._connect() as conn:
+            row = conn.execute("SELECT manifest FROM index_manifest WHERE id = 1").fetchone()
+        return row[0] if row else {}
 
     def search(self, query: np.ndarray, k: int, filters: SearchFilters, per_anime: int) -> list[Hit]:
         where, params = [], []

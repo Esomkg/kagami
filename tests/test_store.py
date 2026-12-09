@@ -70,6 +70,7 @@ def test_anime_lookup(index):
         assert store.anime(999) is None
         assert len(store.scenes_for_anime(2)) == 3
         assert store.count() == 9
+        assert store.manifest()["model"] == "fake"
 
 
 def test_mismatched_index_rejected(index):

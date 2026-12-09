@@ -71,3 +71,16 @@ def test_anime_detail(client):
     body = client.get("/anime/1").json()
     assert body["anime"]["title"] == "Crimson Blade" and len(body["scenes"]) == 3
     assert client.get("/anime/404").status_code == 404
+
+
+def test_default_embedder_follows_index_manifest(tmp_path, monkeypatch):
+    from kagami import api
+
+    store = NumpyStore(build_index(tmp_path))
+    monkeypatch.setattr(api.settings, "embed_model", "google/siglip-something-else")
+    monkeypatch.setattr(api, "default_store", lambda: store)
+    api.default_embedder.cache_clear()
+    try:
+        assert api.default_embedder().name == "fake"
+    finally:
+        api.default_embedder.cache_clear()

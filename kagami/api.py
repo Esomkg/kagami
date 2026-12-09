@@ -61,7 +61,9 @@ def default_store() -> VectorStore:
 
 @lru_cache
 def default_embedder() -> Embedder:
-    return get_embedder(settings.embed_model, settings.embed_batch_size)
+    # Queries must be embedded with the model that built the index, not whatever the setting says now.
+    model = default_store().manifest().get("model", settings.embed_model)
+    return get_embedder(model, settings.embed_batch_size)
 
 
 def filters_dep(
