@@ -1,3 +1,6 @@
 ingest:
   limit: 2000
   min_tag_rank: 60
+index:
+  kinds: cover,banner,trailer
+  model: google/siglip-base-patch16-224

@@ -1,0 +1,73 @@
+import io
+
+import pytest
+from fastapi.testclient import TestClient
+from PIL import Image
+
+from kagami.api import create_app
+from kagami.embeddings import FakeEmbedder
+from kagami.store import NumpyStore
+from tests.scene_fixtures import build_index
+
+
+@pytest.fixture
+def client(tmp_path):
+    return TestClient(create_app(store=NumpyStore(build_index(tmp_path)), embedder=FakeEmbedder()))
+
+
+def _png(color) -> bytes:
+    buf = io.BytesIO()
+    Image.new("RGB", (64, 64), color).save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def test_health(client):
+    assert client.get("/health").json() == {"status": "ok", "store": "numpy", "model": "fake", "scenes": 9}
+
+
+def test_text_search(client):
+    body = client.get("/search", params={"q": "green forest", "k": 4}).json()
+    assert body["mode"] == "text" and body["count"] == len(body["results"]) <= 4
+    top = body["results"][0]
+    assert top["anime"]["title"] == "Forest Song"
+    # default per_anime=2 keeps at most two scenes of the same show
+    ids = [r["anime"]["anime_id"] for r in body["results"]]
+    assert max(ids.count(i) for i in set(ids)) <= 2
+    # local keyframes are exposed under /thumbnails
+    assert top["image_url"].startswith("/thumbnails/")
+
+
+def test_text_search_filters(client):
+    body = client.get("/search", params={"q": "red", "genre": ["Fantasy"], "per_anime": 0}).json()
+    assert {r["anime"]["anime_id"] for r in body["results"]} == {2, 3}
+    body = client.get("/search", params={"q": "red", "year_max": 2012, "format": "TV"}).json()
+    assert {r["anime"]["anime_id"] for r in body["results"]} == {1}
+
+
+def test_search_validation(client):
+    assert client.get("/search").status_code == 422
+    assert client.get("/search", params={"q": "x", "k": 0}).status_code == 422
+    assert client.get("/search", params={"q": "x" * 301}).status_code == 422
+
+
+def test_image_search(client):
+    resp = client.post("/search/image", files={"file": ("shot.png", _png((10, 10, 230)), "image/png")})
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["mode"] == "image" and body["query"] is None
+    assert body["results"][0]["anime"]["title"] == "Ocean Drift"
+
+
+def test_image_search_rejects_non_images_and_large_files(client, monkeypatch):
+    resp = client.post("/search/image", files={"file": ("x.txt", b"not an image", "text/plain")})
+    assert resp.status_code == 400
+    from kagami import api
+
+    monkeypatch.setattr(api.settings, "max_upload_mb", 0)
+    assert client.post("/search/image", files={"file": ("a.png", _png((1, 2, 3)), "image/png")}).status_code == 413
+
+
+def test_anime_detail(client):
+    body = client.get("/anime/1").json()
+    assert body["anime"]["title"] == "Crimson Blade" and len(body["scenes"]) == 3
+    assert client.get("/anime/404").status_code == 404
