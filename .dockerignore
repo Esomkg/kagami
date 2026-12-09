@@ -1,5 +1,6 @@
 *
 !kagami/
+!feature_repo/
 !requirements.txt
 !requirements-serve.txt
 !data/processed/anime.parquet

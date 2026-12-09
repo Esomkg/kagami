@@ -3,44 +3,49 @@
 import { useEffect, useState } from "react";
 import type { AnimeSummary, RecommendResponse } from "@/lib/api";
 import { recommend } from "@/lib/api";
+import { track, visitorId } from "@/lib/events";
 import { PosterRow } from "./PosterRow";
 
 type Props = {
   likes: AnimeSummary[];
   onOpen: (anime: AnimeSummary) => void;
   isLiked: (id: number) => boolean;
+  /** changes when the visitor may have clicked something, so the row picks up their online features */
+  refresh?: number;
 };
 
 /** Landing-page recommendations from the visitor's likes; "popular" until they like something the model knows. */
-export function ForYou({ likes, onOpen, isLiked }: Props) {
+export function ForYou({ likes, onOpen, isLiked, refresh = 0 }: Props) {
   const [recs, setRecs] = useState<RecommendResponse | null>(null);
   const ids = likes.map((a) => a.anime_id).join(",");
 
   useEffect(() => {
     const ctl = new AbortController();
-    recommend(ids ? ids.split(",").map(Number) : [], 18, ctl.signal)
+    recommend(ids ? ids.split(",").map(Number) : [], 18, ctl.signal, visitorId())
       .then(setRecs)
       .catch(() => ctl.signal.aborted || setRecs(null));
     return () => ctl.abort();
-  }, [ids]);
+  }, [ids, refresh]);
 
   const personal = recs?.fallback === null;
   const because = likes
     .slice(0, 3)
     .map((a) => a.title)
     .join(", ");
+  const reason = likes.length
+    ? `because you liked ${because}${likes.length > 3 ? "…" : ""}${recs?.from_clicks ? " and what you opened" : ""}`
+    : "because of what you opened recently";
   return (
     <div className="mx-auto mt-14 w-full max-w-5xl space-y-8 px-6">
       {recs && (
         <PosterRow
           title={personal ? "For you" : "Popular on Kagami"}
-          subtitle={
-            personal
-              ? `because you liked ${because}${likes.length > 3 ? "…" : ""}`
-              : "♥ shows to personalise this"
-          }
+          subtitle={personal ? reason : "♥ shows to personalise this"}
           items={recs.results.map((r) => r.anime)}
-          onOpen={onOpen}
+          onOpen={(anime, position) => {
+            track({ type: "click", surface: "for_you", anime_id: anime.anime_id, position, request_id: recs.request_id ?? undefined });
+            onOpen(anime);
+          }}
           isLiked={isLiked}
         />
       )}

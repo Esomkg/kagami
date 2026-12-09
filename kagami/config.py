@@ -25,6 +25,19 @@ class Settings(BaseSettings):
     # experiment tracking for offline evals and tuning (MLflow is optional: pip install -r requirements-ml.txt)
     mlflow_tracking_uri: str = "sqlite:///mlflow.db"
 
+    aws_region: str = "eu-north-1"
+    # where /events writes: local (JSONL under data/events) | firehose (to S3) | off
+    events_sink: str = "local"
+    events_stream: str = ""  # Firehose delivery stream name when events_sink=firehose
+    events_s3_uri: str = ""  # s3://bucket/prefix/ that Firehose writes to; `kagami.events export` reads it when set
+    # A/B test of the "For you" recommender: visitors are hashed into control (ALS) or treatment (hybrid)
+    recs_experiment: str = "recs-hybrid-vs-als"  # "" switches the experiment off: everyone gets the served model
+    recs_treatment_share: float = 0.5
+    # Feast online features (each visitor's recent clicks); off when the feature repo has not been applied
+    online_features: bool = True
+    feast_repo: Path = Path("feature_repo")
+    feast_yaml: str = "feature_store.yaml"
+
     @property
     def raw_dir(self) -> Path:
         return self.data_dir / "raw"
@@ -52,6 +65,10 @@ class Settings(BaseSettings):
     @property
     def content_dir(self) -> Path:
         return self.data_dir / "features" / "content"
+
+    @property
+    def events_dir(self) -> Path:
+        return self.data_dir / "events"
 
     @property
     def hybrid_model_dir(self) -> Path:

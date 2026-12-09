@@ -475,7 +475,7 @@ def lock_failures(metrics_path: Path = METRICS, lock: Path = Path("dvc.lock")) -
         "train_ranker",
         metrics_path,
         upstream={
-            "data/processed/ratings.parquet": "ingest_ratings",
+            "data/processed/interactions.parquet": "build_interactions",
             "data/features/content": "content_features",
             "data/models/als": "train_als",
             "data/models/two_tower": "train_two_tower",
@@ -497,7 +497,9 @@ def hybrid_params_failures(metrics: dict, params_file: Path = PARAMS, lock: Path
         "ranker": ("params", "ranker"),
         "recs_eval": ("split",),
     }
-    return params_failures(metrics, params_file, lock, sections, ("ingest_ratings", "train_als", *HYBRID_STAGES))
+    return params_failures(
+        metrics, params_file, lock, sections, ("ingest_ratings", "build_interactions", "train_als", *HYBRID_STAGES)
+    )
 
 
 def report(metrics: dict, baseline: dict | None, failures: list[str]) -> str:
@@ -551,7 +553,7 @@ def main() -> None:
         from kagami.recsys.evaluate import log_run
 
         als_p, tt_p, cfg, p = _params()
-        df = pd.read_parquet(settings.processed_dir / "ratings.parquet")
+        df = pd.read_parquet(settings.processed_dir / "interactions.parquet")
         metrics, booster = evaluate(df, ContentFeatures.load(settings.content_dir), als_p, tt_p, cfg, p)
         save_ranker(booster, p, settings.data_dir / "models" / "ranker")
         METRICS.parent.mkdir(parents=True, exist_ok=True)

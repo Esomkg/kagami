@@ -22,7 +22,13 @@ def _png(color) -> bytes:
 
 
 def test_health(client):
-    assert client.get("/health").json() == {"status": "ok", "store": "numpy", "model": "fake", "scenes": 9}
+    assert client.get("/health").json() == {
+        "status": "ok",
+        "store": "numpy",
+        "model": "fake",
+        "scenes": 9,
+        "events": "off",
+    }
 
 
 def test_text_search(client):

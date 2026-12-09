@@ -61,6 +61,10 @@ export type RecommendResponse = {
   fallback: "popularity" | null;
   model: "hybrid" | "als" | "content" | "popularity";
   results: Recommendation[];
+  request_id?: string | null;
+  experiment?: string | null;
+  variant?: "als" | "hybrid" | null;
+  from_clicks?: number;
 };
 
 export type Filters = {
@@ -120,13 +124,19 @@ export async function getAnime(id: number): Promise<AnimeDetail> {
   return json(await fetch(`${API_BASE}/anime/${id}`));
 }
 
-/** Shows for someone who liked `liked`; the API falls back to the most popular shows when it knows none of them. */
-export async function recommend(liked: number[], k = 18, signal?: AbortSignal): Promise<RecommendResponse> {
+/** Shows for someone who liked `liked`; the API falls back to the most popular shows when it knows none of them.
+ * With a `visitorId` the API also uses their recent clicks and assigns their A/B arm. */
+export async function recommend(
+  liked: number[],
+  k = 18,
+  signal?: AbortSignal,
+  visitorId?: string,
+): Promise<RecommendResponse> {
   return json(
     await fetch(`${API_BASE}/recommend`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ liked, k }),
+      body: JSON.stringify({ liked, k, visitor_id: visitorId }),
       signal,
     }),
   );

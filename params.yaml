@@ -7,6 +7,11 @@ index:
 ratings:
   users: 100000
   min_ratings: 10
+events:
+  like_rating: 10
+  click_rating: 7
+  min_interactions: 2
+  include_simulated: false
 als:
   factors: 64
   regularization: 0.05

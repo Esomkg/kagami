@@ -1,0 +1,12 @@
+# AWS: DynamoDB online store (on-demand table kagami.visitor_activity) and the registry in the DVC bucket.
+project: kagami
+registry: ${KAGAMI_FEAST_REGISTRY}
+provider: aws
+online_store:
+  type: dynamodb
+  region: ${KAGAMI_AWS_REGION}
+  # Terraform creates <project>.visitor_activity
+  table_name_template: ${KAGAMI_FEAST_TABLE_PREFIX}.{table_name}
+offline_store:
+  type: file
+entity_key_serialization_version: 3

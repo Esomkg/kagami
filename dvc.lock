@@ -105,14 +105,14 @@ stages:
     cmd: python -m kagami.recsys.als --factors 64 --regularization 0.05 --alpha 
       10.0 --iterations 15 --weighting rating --seed 0
     deps:
-    - path: data/processed/ratings.parquet
+    - path: data/processed/interactions.parquet
       hash: md5
       md5: 8518536b677980c3370042d535995d7a
       size: 16857332
     - path: kagami/recsys/als.py
       hash: md5
-      md5: 402b8367688bfe78775d8ab11d48524a
-      size: 7309
+      md5: 3abb644b4be0719765a12f6f7ccccf14
+      size: 7314
     params:
       params.yaml:
         als:
@@ -135,18 +135,18 @@ stages:
       hash: md5
       md5: 64942771ae84a632ab242913d0cca64a
       size: 1161812
-    - path: data/processed/ratings.parquet
+    - path: data/processed/interactions.parquet
       hash: md5
       md5: 8518536b677980c3370042d535995d7a
       size: 16857332
     - path: kagami/recsys/als.py
       hash: md5
-      md5: 402b8367688bfe78775d8ab11d48524a
-      size: 7309
+      md5: 3abb644b4be0719765a12f6f7ccccf14
+      size: 7314
     - path: kagami/recsys/evaluate.py
       hash: md5
-      md5: 196bcb14d84345466a5fd85f60b9de33
-      size: 13048
+      md5: 3033b83a08564797c326ef4bf2b8ce6e
+      size: 13084
     params:
       params.yaml:
         als:
@@ -205,18 +205,18 @@ stages:
       md5: 56a918233851bd927d0c759ba7e2d174.dir
       size: 10660384
       nfiles: 3
-    - path: data/processed/ratings.parquet
+    - path: data/processed/interactions.parquet
       hash: md5
       md5: 8518536b677980c3370042d535995d7a
       size: 16857332
     - path: kagami/recsys/als.py
       hash: md5
-      md5: 402b8367688bfe78775d8ab11d48524a
-      size: 7309
+      md5: 3abb644b4be0719765a12f6f7ccccf14
+      size: 7314
     - path: kagami/recsys/two_tower.py
       hash: md5
-      md5: f1d4e712ed28892bbd4a0eb2c43f00ea
-      size: 7775
+      md5: 54d3dadde361dd9d2ec200ec81a1b843
+      size: 7780
     params:
       params.yaml:
         two_tower:
@@ -254,26 +254,26 @@ stages:
       md5: e699725538f1d8bfb74f8f2f7626b55a.dir
       size: 1173786
       nfiles: 2
-    - path: data/processed/ratings.parquet
+    - path: data/processed/interactions.parquet
       hash: md5
       md5: 8518536b677980c3370042d535995d7a
       size: 16857332
     - path: kagami/recsys/als.py
       hash: md5
-      md5: 402b8367688bfe78775d8ab11d48524a
-      size: 7309
+      md5: 3abb644b4be0719765a12f6f7ccccf14
+      size: 7314
     - path: kagami/recsys/evaluate.py
       hash: md5
-      md5: 196bcb14d84345466a5fd85f60b9de33
-      size: 13048
+      md5: 3033b83a08564797c326ef4bf2b8ce6e
+      size: 13084
     - path: kagami/recsys/hybrid.py
       hash: md5
-      md5: 494d66b4cc6af9591970f0d0c209c7bf
-      size: 25309
+      md5: 028cdacc837b935cb6be3490352ea8db
+      size: 25359
     - path: kagami/recsys/two_tower.py
       hash: md5
-      md5: f1d4e712ed28892bbd4a0eb2c43f00ea
-      size: 7775
+      md5: 54d3dadde361dd9d2ec200ec81a1b843
+      size: 7780
     params:
       params.yaml:
         als:
@@ -313,10 +313,54 @@ stages:
     outs:
     - path: data/models/ranker
       hash: md5
-      md5: e26df78c93d1641c10a42fa0007fc27e.dir
-      size: 1059881
+      md5: c23637664ea94da55dfd0e72aea4d3b1.dir
+      size: 1059890
       nfiles: 2
     - path: metrics/hybrid.json
       hash: md5
       md5: b2d48e60b40e0fc281750f4b03b8e866
       size: 2828
+  export_events:
+    cmd: python -m kagami.events export
+    deps:
+    - path: kagami/events.py
+      hash: md5
+      md5: 1965f864c7bdbe86f09756774e170a4a
+      size: 7709
+    outs:
+    - path: data/processed/events.parquet
+      hash: md5
+      md5: 69586a8e8cc786e9cd94418a50747797
+      size: 6445
+  build_interactions:
+    cmd: python -m kagami.recsys.interactions --like-rating 10 --click-rating 7 
+      --min-interactions 2 --include-simulated false
+    deps:
+    - path: data/processed/anime.parquet
+      hash: md5
+      md5: 64942771ae84a632ab242913d0cca64a
+      size: 1161812
+    - path: data/processed/events.parquet
+      hash: md5
+      md5: 69586a8e8cc786e9cd94418a50747797
+      size: 6445
+    - path: data/processed/ratings.parquet
+      hash: md5
+      md5: 8518536b677980c3370042d535995d7a
+      size: 16857332
+    - path: kagami/recsys/interactions.py
+      hash: md5
+      md5: 3df69b237db762b612c6e023949d1ec1
+      size: 4076
+    params:
+      params.yaml:
+        events:
+          like_rating: 10
+          click_rating: 7
+          min_interactions: 2
+          include_simulated: false
+    outs:
+    - path: data/processed/interactions.parquet
+      hash: md5
+      md5: 8518536b677980c3370042d535995d7a
+      size: 16857332

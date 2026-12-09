@@ -18,7 +18,7 @@ resource "aws_iam_role_policy_attachment" "execution" {
   policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
 }
 
-# The API calls no AWS services yet; M7 adds event logging.
+# Its permissions (events, online features) are in events.tf.
 resource "aws_iam_role" "task" {
   name               = "${var.project}-ecs-task"
   assume_role_policy = data.aws_iam_policy_document.ecs_assume.json
@@ -93,9 +93,24 @@ data "aws_iam_policy_document" "github_deploy" {
     resources = [aws_iam_role.execution.arn, aws_iam_role.task.arn, aws_iam_role.ecs_infra.arn]
   }
   statement {
-    sid       = "DvcPull"
-    actions   = ["s3:GetObject", "s3:ListBucket"]
+    sid       = "DvcPullPush" # the weekly retrain pushes the models it trained
+    actions   = ["s3:GetObject", "s3:ListBucket", "s3:PutObject"]
     resources = [aws_s3_bucket.dvc.arn, "${aws_s3_bucket.dvc.arn}/*"]
+  }
+  statement {
+    sid       = "EventsRead"
+    actions   = ["s3:GetObject", "s3:ListBucket"]
+    resources = [aws_s3_bucket.events.arn, "${aws_s3_bucket.events.arn}/events/*"]
+  }
+  statement {
+    sid       = "FeastApply"
+    actions   = ["s3:GetObject", "s3:PutObject"]
+    resources = ["${aws_s3_bucket.events.arn}/${local.feast_registry_key}"]
+  }
+  statement {
+    sid       = "FeastTable"
+    actions   = ["dynamodb:DescribeTable"]
+    resources = [aws_dynamodb_table.visitor_activity.arn]
   }
   statement {
     sid       = "WebSync"

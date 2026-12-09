@@ -5,13 +5,14 @@ uvicorn kagami.api:app --reload
 
 import io
 import logging
+import uuid
 from functools import lru_cache
 from pathlib import Path
 from typing import Annotated
 from urllib.parse import quote
 
 import numpy as np
-from fastapi import Depends, FastAPI, File, HTTPException, Query, UploadFile
+from fastapi import BackgroundTasks, Depends, FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -21,6 +22,9 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from kagami.config import settings
 from kagami.embeddings import Embedder, get_embedder
+from kagami.events import VISITOR_ID, EventBatch, EventSink, default_sink, record
+from kagami.experiments import CONTROL, assign
+from kagami.online import OnlineFeatures, default_online
 from kagami.recsys.als import AlsModel
 from kagami.recsys.hybrid import HybridModel
 from kagami.store import NumpyStore, PgVectorStore, SceneIndex, SearchFilters, VectorStore
@@ -62,6 +66,8 @@ class RecommendRequest(BaseModel):
     liked: list[Annotated[int, Field(gt=0)]] = Field(default=[], max_length=500)
     exclude: list[Annotated[int, Field(gt=0)]] = Field(default=[], max_length=500)
     k: int = Field(default=20, ge=1, le=100)
+    # anonymous id the frontend keeps in localStorage: picks the A/B arm and the visitor's online features
+    visitor_id: Annotated[str, Field(pattern=VISITOR_ID)] | None = None
 
 
 class Recommendation(BaseModel):
@@ -75,6 +81,10 @@ class RecommendResponse(BaseModel):
     fallback: str | None  # "popularity" when none of the liked shows are known
     model: str  # what ranked the results: hybrid | als | content | popularity
     results: list[Recommendation]
+    request_id: str | None = None  # echo it with clicks on these results
+    experiment: str | None = None
+    variant: str | None = None  # the visitor's A/B arm: als | hybrid
+    from_clicks: int = 0  # recently clicked shows (online features) used alongside the likes
 
 
 Recommender = AlsModel | HybridModel
@@ -159,7 +169,11 @@ class LimitUploadSize:
 
 
 def create_app(
-    store: VectorStore | None = None, embedder: Embedder | None = None, recommender: AlsModel | None = None
+    store: VectorStore | None = None,
+    embedder: Embedder | None = None,
+    recommender: AlsModel | None = None,
+    sink: EventSink | None = None,
+    online: OnlineFeatures | None = None,
 ) -> FastAPI:
     app = FastAPI(title="Kagami", version="0.1.0", description="Multimodal anime scene search")
 
@@ -182,6 +196,32 @@ def create_app(
             raise HTTPException(503, "no recommender model: run `dvc repro train_als`")
         return model
 
+    event_sink = sink or default_sink()
+
+    def get_online() -> OnlineFeatures | None:
+        return online or default_online()
+
+    def log_events(records: list[dict]) -> None:
+        try:
+            event_sink.write(records)
+        except Exception:  # events are best-effort: never fail the visitor's request over them
+            log.exception("could not write %d events", len(records))
+
+    def update_online(visitor_id: str, events: list[dict]) -> None:
+        store_ = get_online()
+        if store_ is None:
+            return
+        try:
+            store_.update(visitor_id, events)
+        except Exception:
+            log.exception("could not update online features")
+
+    def arm(visitor_id: str | None, m: Recommender) -> tuple[str | None, str | None]:
+        """The visitor's experiment arm; only while both arms exist (a hybrid model with its ALS inside)."""
+        if not visitor_id or not settings.recs_experiment or not isinstance(m, HybridModel):
+            return None, None
+        return settings.recs_experiment, assign(visitor_id, settings.recs_experiment, settings.recs_treatment_share)
+
     def recommendations(s: VectorStore, ranked: list[tuple[int, float]], k: int) -> list[Recommendation]:
         out = []
         for anime_id, score in ranked:
@@ -199,7 +239,7 @@ def create_app(
 
     @app.get("/health")
     def health(s: Annotated[VectorStore, Depends(get_store)], e: Annotated[Embedder, Depends(get_embedder_)]):
-        return {"status": "ok", "store": s.name, "model": e.name, "scenes": s.count()}
+        return {"status": "ok", "store": s.name, "model": e.name, "scenes": s.count(), "events": event_sink.name}
 
     @app.get("/search", response_model=SearchResponse)
     def search_text(
@@ -259,18 +299,56 @@ def create_app(
         req: RecommendRequest,
         s: Annotated[VectorStore, Depends(get_store)],
         m: Annotated[Recommender, Depends(get_recommender)],
+        tasks: BackgroundTasks,
     ):
-        """Shows for a visitor who liked `liked`; the most popular shows when it knows none of them."""
-        ranked, known = m.recommend(req.liked, req.k + 10, req.exclude)
+        """Shows for a visitor who liked `liked` (plus what they clicked recently, when online features are on);
+        the most popular shows when it knows none of them. With a `visitor_id`, the A/B arm picks the model."""
+        experiment, variant = arm(req.visitor_id, m)
+        model = m.als if variant == CONTROL else m
+        activity = None
+        if req.visitor_id and (store_ := get_online()) is not None:
+            try:
+                activity = store_.get(req.visitor_id)
+            except Exception:
+                log.exception("could not read online features")
+        clicked = [a for a in activity.recent_clicks[:10] if a not in req.liked] if activity else []
+        ranked, known = model.recommend(req.liked + clicked, req.k + 10, req.exclude)
         results = recommendations(s, ranked, req.k)
-        name = "hybrid" if isinstance(m, HybridModel) else "als"
+        name = ("hybrid" if isinstance(model, HybridModel) else "als") if known else "popularity"
+        request_id = uuid.uuid4().hex
+        if req.visitor_id:
+            shown = [r.anime.anime_id for r in results]
+            exposure = {
+                "type": "recommend",
+                "surface": "for_you",
+                "anime_ids": shown,
+                "request_id": request_id,
+                "model": name,
+            }
+            tasks.add_task(log_events, [record(req.visitor_id, exposure, experiment, variant)])
         return RecommendResponse(
             count=len(results),
             known=known,
             fallback=None if known else "popularity",
-            model=name if known else "popularity",
+            model=name,
             results=results,
+            request_id=request_id,
+            experiment=experiment,
+            variant=variant,
+            from_clicks=len(clicked),
         )
+
+    @app.post("/events", status_code=202)
+    def events(batch: EventBatch, tasks: BackgroundTasks):
+        """Searches, clicks and likes from the frontend. Stored for retraining, A/B analysis and drift checks."""
+        experiment, variant = None, None
+        if settings.recs_experiment:
+            experiment = settings.recs_experiment
+            variant = assign(batch.visitor_id, experiment, settings.recs_treatment_share)
+        raw = [e.model_dump() for e in batch.events]
+        tasks.add_task(log_events, [record(batch.visitor_id, e, experiment, variant) for e in raw])
+        tasks.add_task(update_online, batch.visitor_id, raw)
+        return {"accepted": len(raw)}
 
     @app.get("/recommend/similar/{anime_id}", response_model=RecommendResponse)
     def recommend_similar(

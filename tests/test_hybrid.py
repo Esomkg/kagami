@@ -191,6 +191,27 @@ def test_api_serves_hybrid(model, tmp_path, monkeypatch):
     assert c.get("/recommend/similar/777").status_code == 404
 
 
+def test_ab_test_serves_each_arm_its_model(model, tmp_path, monkeypatch):
+    from kagami import api
+    from kagami.events import LocalSink, export
+    from kagami.experiments import assign
+
+    root, _ = model
+    monkeypatch.setattr(api.settings, "data_dir", root)
+    sink = LocalSink(tmp_path / "events")
+    c = TestClient(create_app(NumpyStore(build_index(tmp_path)), FakeEmbedder(), sink=sink))
+    visitors = {assign(f"visitor-{i:04d}", "recs-hybrid-vs-als", 0.5): f"visitor-{i:04d}" for i in range(20)}
+    for arm, visitor in visitors.items():
+        body = c.post("/recommend", json={"liked": [1], "k": 2, "visitor_id": visitor}).json()
+        assert body["variant"] == arm and body["model"] == arm and body["experiment"] == "recs-hybrid-vs-als"
+    # no visitor id: no experiment, the served model
+    assert c.post("/recommend", json={"liked": [1], "k": 2}).json()["variant"] is None
+    monkeypatch.setattr(api.settings, "recs_experiment", "")
+    assert c.post("/recommend", json={"liked": [1], "k": 2, "visitor_id": visitors["als"]}).json()["model"] == "hybrid"
+    df = export(tmp_path / "e.parquet", str(sink.directory))
+    assert sorted(df["variant"].dropna()) == ["als", "hybrid"]
+
+
 def test_content_features_must_match_the_index(tmp_path):
     def lock(content_index: str) -> object:
         stages = {

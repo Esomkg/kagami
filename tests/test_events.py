@@ -1,0 +1,211 @@
+import gzip
+import json
+import shutil
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+from fastapi.testclient import TestClient
+
+from kagami import experiments
+from kagami.api import create_app
+from kagami.embeddings import FakeEmbedder
+from kagami.events import FirehoseSink, LocalSink, export, record, to_frame
+from kagami.online import Activity, OnlineFeatures, build_frame
+from kagami.store import NumpyStore
+from tests.scene_fixtures import build_index
+
+VISITOR = "visitor-0001"
+
+
+@pytest.fixture
+def sink(tmp_path):
+    return LocalSink(tmp_path / "events")
+
+
+@pytest.fixture
+def client(tmp_path, sink):
+    return TestClient(create_app(NumpyStore(build_index(tmp_path)), FakeEmbedder(), sink=sink))
+
+
+def test_events_are_stored_with_the_visitor_arm(client, sink):
+    batch = {
+        "visitor_id": VISITOR,
+        "events": [
+            {"type": "search", "surface": "search", "query": "rainy rooftop", "mode": "text", "results": 24},
+            {"type": "click", "surface": "for_you", "anime_id": 2, "position": 0, "request_id": "abc"},
+        ],
+    }
+    assert client.post("/events", json=batch).json() == {"accepted": 2}
+    df = export(sink.directory.parent / "events.parquet", str(sink.directory))
+    assert list(df["type"]) == ["search", "click"]
+    assert set(df["variant"]) == {experiments.assign(VISITOR, "recs-hybrid-vs-als", 0.5)}
+    assert df.loc[1, "anime_id"] == 2 and df.loc[0, "query"] == "rainy rooftop"
+
+
+@pytest.mark.parametrize(
+    "batch",
+    [
+        {"visitor_id": "x", "events": [{"type": "search"}]},  # id too short
+        {"visitor_id": VISITOR, "events": []},
+        {"visitor_id": VISITOR, "events": [{"type": "search"}] * 51},
+        {"visitor_id": VISITOR, "events": [{"type": "purchase"}]},
+        {"visitor_id": VISITOR, "events": [{"type": "click", "anime_id": -1}]},
+    ],
+)
+def test_invalid_event_batches_are_rejected(client, batch):
+    assert client.post("/events", json=batch).status_code == 422
+
+
+def test_assignment_is_sticky_and_balanced():
+    ids = [f"visitor-{i:05d}" for i in range(4000)]
+    arms = [experiments.assign(v, "exp", 0.5) for v in ids]
+    assert arms == [experiments.assign(v, "exp", 0.5) for v in ids]
+    assert 0.46 < arms.count("hybrid") / len(arms) < 0.54
+    assert {experiments.assign(v, "exp", 0.0) for v in ids} == {"als"}
+    # a different experiment reshuffles visitors
+    assert arms != [experiments.assign(v, "other", 0.5) for v in ids]
+
+
+def test_export_reads_local_and_gzipped_firehose_files(tmp_path):
+    rows = [
+        record(VISITOR, {"type": "like", "anime_id": 3}),
+        record(VISITOR, {"type": "recommend", "anime_ids": [1, 2]}),
+    ]
+    (tmp_path / "dt=2026-12-01").mkdir()
+    (tmp_path / "dt=2026-12-01" / "a.jsonl").write_text(json.dumps(rows[0]) + "\nnot json\n")
+    with gzip.open(tmp_path / "dt=2026-12-01" / "b.gz", "wt") as f:
+        f.write(json.dumps(rows[1]) + "\n")
+    df = export(tmp_path / "out.parquet", str(tmp_path))
+    assert sorted(df["type"]) == ["like", "recommend"]
+    assert df.set_index("type").loc["recommend", "anime_ids"] == [1, 2]
+    assert pd.read_parquet(tmp_path / "out.parquet").shape == df.shape
+
+
+def test_empty_export_keeps_the_schema(tmp_path):
+    df = export(tmp_path / "out.parquet", str(tmp_path / "missing"))
+    assert df.empty and "variant" in df.columns and str(df["ts"].dtype) == "datetime64[ns, UTC]"
+
+
+def test_firehose_sink_resends_only_failed_records():
+    class Client:
+        def __init__(self):
+            self.calls = []
+
+        def put_record_batch(self, DeliveryStreamName, Records):  # noqa: N803
+            self.calls.append(len(Records))
+            if len(self.calls) == 1:
+                return {"FailedPutCount": 1, "RequestResponses": [{}, {"ErrorCode": "Throttled"}, {}]}
+            return {"FailedPutCount": 0, "RequestResponses": [{}] * len(Records)}
+
+    c = Client()
+    FirehoseSink("stream", client=c).write([record(VISITOR, {"type": "search"}) for _ in range(3)])
+    assert c.calls == [3, 1]
+
+
+def _events(rows: list[dict]) -> pd.DataFrame:
+    return to_frame(json.dumps(r) for r in rows)
+
+
+def _simulated_test(n: int, ctr: dict[str, float], seed: int = 0) -> pd.DataFrame:
+    rng = np.random.default_rng(seed)
+    rows = []
+    for i in range(n):
+        v = f"visitor-{i:05d}"
+        arm = experiments.assign(v, "exp", 0.5)
+        rid = f"r{i}"
+        rows.append(
+            record(
+                v,
+                {"type": "recommend", "surface": "for_you", "request_id": rid, "anime_ids": list(range(1, 11))},
+                "exp",
+                arm,
+            )
+        )
+        for pos in range(10):
+            if rng.random() < ctr[arm]:
+                rows.append(record(v, {"type": "click", "surface": "for_you", "request_id": rid, "position": pos}))
+    return _events(rows)
+
+
+def test_ab_report_finds_a_real_difference():
+    visitors = experiments.per_visitor(_simulated_test(1000, {"als": 0.05, "hybrid": 0.10}), "exp")
+    result = experiments.analyse(visitors, 0.5)
+    assert result["verdict"] == "hybrid wins on CTR"
+    lo, hi = result["ctr_diff"]["ci95"]
+    assert lo < 0.05 < hi and lo > 0
+    assert result["srm_p_value"] > 0.001
+    assert "Verdict: hybrid wins on CTR" in experiments.report(result, "exp")
+
+
+def test_ab_report_without_a_difference_or_enough_data():
+    same = experiments.analyse(
+        experiments.per_visitor(_simulated_test(1000, {"als": 0.08, "hybrid": 0.08}), "exp"), 0.5
+    )
+    assert same["verdict"] == "no significant difference in CTR"
+    small = experiments.analyse(experiments.per_visitor(_simulated_test(50, {"als": 0.05, "hybrid": 0.5}), "exp"), 0.5)
+    assert small["verdict"].startswith("not enough data")
+
+
+def test_clicks_only_count_for_the_visitor_who_was_shown_the_row():
+    rows = [
+        record("visitor-a", {"type": "recommend", "request_id": "r1"}, "exp", "als"),
+        record("visitor-b", {"type": "click", "surface": "for_you", "request_id": "r1"}),
+        record("visitor-a", {"type": "click", "surface": "drawer", "request_id": "r1"}),
+    ]
+    v = experiments.per_visitor(_events(rows), "exp")
+    assert v.loc["visitor-a", "clicks"] == 0 and "visitor-b" not in v.index
+
+
+def test_activity_from_events():
+    rows = [
+        record(VISITOR, {"type": "click", "anime_id": 1}),
+        record(VISITOR, {"type": "like", "anime_id": 2}),
+        record(VISITOR, {"type": "click", "anime_id": 3}),
+        record(VISITOR, {"type": "click", "anime_id": 1}),
+        record(VISITOR, {"type": "unlike", "anime_id": 2}),
+        record(VISITOR, {"type": "search"}),
+    ]
+    frame = build_frame(_events(rows))
+    row = frame.iloc[0]
+    assert row["recent_clicks"] == [1, 3] and row["recent_likes"] == [] and row["clicks"] == 3 and row["searches"] == 1
+
+
+@pytest.fixture
+def feast_repo(tmp_path):
+    repo = tmp_path / "feature_repo"
+    shutil.copytree(Path("feature_repo"), repo, ignore=shutil.ignore_patterns("__pycache__"))
+    return repo
+
+
+def test_feast_online_store_roundtrip(feast_repo):
+    store = OnlineFeatures(feast_repo, "feature_store.yaml")
+    assert not store.is_ready()
+    store.apply()
+    assert store.is_ready() and store.get(VISITOR) is None
+    store.update(VISITOR, [{"type": "click", "anime_id": 5}, {"type": "like", "anime_id": 7}])
+    assert store.update(VISITOR, [{"type": "click", "anime_id": 9}]) == Activity([9, 5], [7], 2, 0)
+    assert store.get(VISITOR) == Activity([9, 5], [7], 2, 0)
+
+
+def test_recent_clicks_shape_recommendations(tmp_path, sink, feast_repo):
+    from kagami.recsys.als import AlsModel
+    from tests.test_recsys import PARAMS
+
+    rows = [(u, a, 9) for u in range(1, 41) for a in ((1, 2) if u % 2 else (3,))] + [(u, 3, 6) for u in (1, 3)]
+    model = AlsModel.train(pd.DataFrame(rows, columns=["user_id", "anime_id", "rating"]), PARAMS)
+    store = OnlineFeatures(feast_repo, "feature_store.yaml")
+    store.apply()
+    c = TestClient(create_app(NumpyStore(build_index(tmp_path)), FakeEmbedder(), model, sink=sink, online=store))
+    before = c.post("/recommend", json={"liked": [], "k": 3, "visitor_id": VISITOR}).json()
+    assert before["from_clicks"] == 0 and before["model"] == "popularity"
+    c.post("/events", json={"visitor_id": VISITOR, "events": [{"type": "click", "surface": "drawer", "anime_id": 1}]})
+    after = c.post("/recommend", json={"liked": [], "k": 3, "visitor_id": VISITOR}).json()
+    assert after["from_clicks"] == 1 and after["model"] == "als" and after["known"] == 1
+    assert 1 not in [r["anime"]["anime_id"] for r in after["results"]]
+    # each /recommend with a visitor id logs its exposure
+    df = export(tmp_path / "e.parquet", str(sink.directory))
+    exposures = df[df["type"] == "recommend"]
+    assert list(exposures["request_id"]) == [before["request_id"], after["request_id"]]
+    assert exposures["variant"].isna().all()  # no experiment without a hybrid model to compare against

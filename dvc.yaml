@@ -42,12 +42,34 @@ stages:
       - ratings.min_ratings
     outs:
       - data/processed/ratings.parquet
+  export_events:
+    # Re-reads every visitor event (S3 when KAGAMI_EVENTS_S3_URI is set, else data/events) on each repro; stages
+    # downstream only rerun when the export actually changed.
+    cmd: python -m kagami.events export
+    always_changed: true
+    deps:
+      - kagami/events.py
+    outs:
+      - data/processed/events.parquet
+  build_interactions:
+    cmd: >-
+      python -m kagami.recsys.interactions --like-rating ${events.like_rating} --click-rating ${events.click_rating}
+      --min-interactions ${events.min_interactions} --include-simulated ${events.include_simulated}
+    deps:
+      - data/processed/ratings.parquet
+      - data/processed/events.parquet
+      - data/processed/anime.parquet
+      - kagami/recsys/interactions.py
+    params:
+      - events
+    outs:
+      - data/processed/interactions.parquet
   train_als:
     cmd: >-
       python -m kagami.recsys.als --factors ${als.factors} --regularization ${als.regularization}
       --alpha ${als.alpha} --iterations ${als.iterations} --weighting ${als.weighting} --seed ${als.seed}
     deps:
-      - data/processed/ratings.parquet
+      - data/processed/interactions.parquet
       - kagami/recsys/als.py
     params:
       - als
@@ -56,7 +78,7 @@ stages:
   evaluate_recs:
     cmd: python -m kagami.recsys.evaluate run
     deps:
-      - data/processed/ratings.parquet
+      - data/processed/interactions.parquet
       - data/processed/anime.parquet
       - kagami/recsys/als.py
       - kagami/recsys/evaluate.py
@@ -83,7 +105,7 @@ stages:
       --temperature ${two_tower.temperature} --dropout ${two_tower.dropout} --mask_frac ${two_tower.mask_frac}
       --weighting ${two_tower.weighting} --seed ${two_tower.seed}
     deps:
-      - data/processed/ratings.parquet
+      - data/processed/interactions.parquet
       - data/features/content
       - kagami/recsys/two_tower.py
       - kagami/recsys/als.py
@@ -94,7 +116,7 @@ stages:
   train_ranker:
     cmd: python -m kagami.recsys.hybrid run
     deps:
-      - data/processed/ratings.parquet
+      - data/processed/interactions.parquet
       - data/features/content
       # Not read by the eval, but served with the ranker: this keeps them on the same catalogue.
       - data/models/als

@@ -18,6 +18,7 @@ RUN python -c "from transformers import AutoModel, AutoProcessor as P; m='${EMBE
 ENV HF_HUB_OFFLINE=1
 
 COPY kagami ./kagami
+COPY feature_repo ./feature_repo
 # Serving artefacts from the DVC pipeline (`dvc pull` them first): catalogue, scene index, recommenders.
 COPY data/processed/anime.parquet ./data/processed/
 COPY data/index ./data/index

@@ -173,7 +173,7 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     p = TwoTowerParams(**{k: getattr(args, k) for k in asdict(TwoTowerParams())})
     features = ContentFeatures.load(settings.content_dir)
-    df = pd.read_parquet(settings.processed_dir / "ratings.parquet")
+    df = pd.read_parquet(settings.processed_dir / "interactions.parquet")
     model = train(interactions(df, features, p.weighting).matrix, features, p)
     model.save(settings.data_dir / "models" / "two_tower")
     log.info("trained two-tower on %d ratings over %d shows: %s", len(df), len(model.anime_ids), p)

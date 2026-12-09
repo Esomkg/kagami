@@ -164,7 +164,7 @@ def main() -> None:
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     p = AlsParams(**{k: getattr(args, k) for k in asdict(AlsParams())})
-    df = pd.read_parquet(settings.processed_dir / "ratings.parquet")
+    df = pd.read_parquet(settings.processed_dir / "interactions.parquet")
     model = AlsModel.train(df, p)
     model.save(settings.recs_model_dir)
     log.info("trained ALS on %d ratings, %d shows: %s", len(df), len(model.anime_ids), p)

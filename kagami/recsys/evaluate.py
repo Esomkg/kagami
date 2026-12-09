@@ -127,7 +127,7 @@ def gated(metrics: dict) -> dict[str, float]:
     return flat
 
 
-RECS_STAGES = ("ingest_ratings", "train_als", "evaluate_recs")
+RECS_STAGES = ("ingest_ratings", "build_interactions", "train_als", "evaluate_recs")
 
 
 def _flat(params: dict, prefix: str = "") -> dict:
@@ -194,7 +194,7 @@ def lock_failures(metrics_path: Path = METRICS, lock: Path = Path("dvc.lock")) -
     return stage_failures(
         "evaluate_recs",
         metrics_path,
-        upstream={"data/processed/ratings.parquet": "ingest_ratings"},
+        upstream={"data/processed/interactions.parquet": "build_interactions"},
         code=["kagami/recsys/evaluate.py", "kagami/recsys/als.py"],
         lock=lock,
     )
@@ -263,7 +263,7 @@ def main() -> None:
 
     if args.cmd in ("run", "tune"):
         p, cfg = _params()
-        df = pd.read_parquet(settings.processed_dir / "ratings.parquet")
+        df = pd.read_parquet(settings.processed_dir / "interactions.parquet")
         if args.cmd == "tune":
             print(tune(df, p, cfg, json.loads(args.grid)).to_markdown(index=False))
             return
