@@ -1,0 +1,580 @@
+{
+ "data": {
+  "Page": {
+   "pageInfo": {
+    "hasNextPage": true,
+    "currentPage": 1
+   },
+   "media": [
+    {
+     "id": 16498,
+     "idMal": 16498,
+     "title": {
+      "romaji": "Shingeki no Kyojin",
+      "english": "Attack on Titan",
+      "native": "進撃の巨人"
+     },
+     "description": "Several hundred years ago, humans were nearly exterminated by titans. Titans are typically several stories tall, seem to have no intelligence, devour human beings and, worst of all, seem to do it for the pleasure rather than as a food source. A small percentage of humanity survived by walling themselves in a city protected by extremely high walls, even taller than the biggest of titans.<br><br>\r\nFlash forward to the present and the city has not seen a titan in over 100 years. Teenage boy Eren and his foster sister Mikasa witness something horrific as the city walls are destroyed by a colossal titan that appears out of thin air. As the smaller titans flood the city, the two kids watch in horror as their mother is eaten alive. Eren vows that he will murder every single titan and take revenge for all of mankind.<br><br>\r\n(Source: MangaHelpers)",
+     "format": "TV",
+     "status": "FINISHED",
+     "episodes": 25,
+     "duration": 24,
+     "season": "SPRING",
+     "seasonYear": 2013,
+     "genres": [
+      "Action",
+      "Drama",
+      "Fantasy",
+      "Mystery"
+     ],
+     "tags": [
+      {
+       "name": "Revenge",
+       "rank": 93,
+       "isAdult": false
+      },
+      {
+       "name": "Kaiju",
+       "rank": 93,
+       "isAdult": false
+      },
+      {
+       "name": "Tragedy",
+       "rank": 89,
+       "isAdult": false
+      },
+      {
+       "name": "Military",
+       "rank": 88,
+       "isAdult": false
+      },
+      {
+       "name": "Henshin",
+       "rank": 88,
+       "isAdult": false
+      },
+      {
+       "name": "Male Protagonist",
+       "rank": 86,
+       "isAdult": false
+      },
+      {
+       "name": "Primarily Teen Cast",
+       "rank": 85,
+       "isAdult": false
+      },
+      {
+       "name": "Post-Apocalyptic",
+       "rank": 84,
+       "isAdult": false
+      },
+      {
+       "name": "Super Power",
+       "rank": 81,
+       "isAdult": false
+      },
+      {
+       "name": "Survival",
+       "rank": 80,
+       "isAdult": false
+      },
+      {
+       "name": "Gore",
+       "rank": 77,
+       "isAdult": false
+      },
+      {
+       "name": "Steampunk",
+       "rank": 77,
+       "isAdult": false
+      },
+      {
+       "name": "Dystopian",
+       "rank": 77,
+       "isAdult": false
+      },
+      {
+       "name": "Memory Manipulation",
+       "rank": 77,
+       "isAdult": false
+      },
+      {
+       "name": "Swordplay",
+       "rank": 74,
+       "isAdult": false
+      },
+      {
+       "name": "Ensemble Cast",
+       "rank": 74,
+       "isAdult": false
+      },
+      {
+       "name": "Cannibalism",
+       "rank": 69,
+       "isAdult": false
+      },
+      {
+       "name": "Espionage",
+       "rank": 68,
+       "isAdult": false
+      },
+      {
+       "name": "Orphan",
+       "rank": 67,
+       "isAdult": false
+      },
+      {
+       "name": "Shounen",
+       "rank": 63,
+       "isAdult": false
+      },
+      {
+       "name": "Kuudere",
+       "rank": 62,
+       "isAdult": false
+      },
+      {
+       "name": "Coming of Age",
+       "rank": 60,
+       "isAdult": false
+      },
+      {
+       "name": "Time Skip",
+       "rank": 60,
+       "isAdult": false
+      },
+      {
+       "name": "Amnesia",
+       "rank": 60,
+       "isAdult": false
+      },
+      {
+       "name": "Medieval",
+       "rank": 60,
+       "isAdult": false
+      },
+      {
+       "name": "Suicide",
+       "rank": 55,
+       "isAdult": false
+      },
+      {
+       "name": "Rural",
+       "rank": 50,
+       "isAdult": false
+      },
+      {
+       "name": "Primarily Male Cast",
+       "rank": 33,
+       "isAdult": false
+      },
+      {
+       "name": "Adoption",
+       "rank": 31,
+       "isAdult": false
+      }
+     ],
+     "averageScore": 85,
+     "popularity": 1087887,
+     "favourites": 81480,
+     "coverImage": {
+      "extraLarge": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx16498-buvcRTBx4NSm.jpg",
+      "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx16498-buvcRTBx4NSm.jpg",
+      "color": "#f1a143"
+     },
+     "bannerImage": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/16498-8jpFCOcDmneX.jpg",
+     "trailer": {
+      "id": "LHtdKWJdif4\t",
+      "site": "youtube",
+      "thumbnail": "https://i.ytimg.com/vi/LHtdKWJdif4\t/hqdefault.jpg"
+     },
+     "studios": {
+      "nodes": [
+       {
+        "name": "WIT STUDIO"
+       }
+      ]
+     },
+     "siteUrl": "https://anilist.co/anime/16498"
+    },
+    {
+     "id": 101922,
+     "idMal": 38000,
+     "title": {
+      "romaji": "Kimetsu no Yaiba",
+      "english": "Demon Slayer: Kimetsu no Yaiba",
+      "native": "鬼滅の刃"
+     },
+     "description": "It is the Taisho Period in Japan. Tanjiro, a kindhearted boy who sells charcoal for a living, finds his family slaughtered by a demon. To make matters worse, his younger sister Nezuko, the sole survivor, has been transformed into a demon herself. Though devastated by this grim reality, Tanjiro resolves to become a “demon slayer” so that he can turn his sister back into a human, and kill the demon that massacred his family.<br>\n<br>\n(Source: Crunchyroll)",
+     "format": "TV",
+     "status": "FINISHED",
+     "episodes": 26,
+     "duration": 24,
+     "season": "SPRING",
+     "seasonYear": 2019,
+     "genres": [
+      "Action",
+      "Adventure",
+      "Drama",
+      "Fantasy",
+      "Supernatural"
+     ],
+     "tags": [
+      {
+       "name": "Demons",
+       "rank": 96,
+       "isAdult": false
+      },
+      {
+       "name": "Shounen",
+       "rank": 92,
+       "isAdult": false
+      },
+      {
+       "name": "Vampire",
+       "rank": 92,
+       "isAdult": false
+      },
+      {
+       "name": "Swordplay",
+       "rank": 88,
+       "isAdult": false
+      },
+      {
+       "name": "Male Protagonist",
+       "rank": 82,
+       "isAdult": false
+      },
+      {
+       "name": "Tragedy",
+       "rank": 78,
+       "isAdult": false
+      },
+      {
+       "name": "Primarily Teen Cast",
+       "rank": 76,
+       "isAdult": false
+      },
+      {
+       "name": "Travel",
+       "rank": 76,
+       "isAdult": false
+      },
+      {
+       "name": "Revenge",
+       "rank": 74,
+       "isAdult": false
+      },
+      {
+       "name": "Monster Girl",
+       "rank": 74,
+       "isAdult": false
+      },
+      {
+       "name": "Orphan",
+       "rank": 70,
+       "isAdult": false
+      },
+      {
+       "name": "Gore",
+       "rank": 67,
+       "isAdult": false
+      },
+      {
+       "name": "CGI",
+       "rank": 66,
+       "isAdult": false
+      },
+      {
+       "name": "Mythology",
+       "rank": 65,
+       "isAdult": false
+      },
+      {
+       "name": "Primarily Male Cast",
+       "rank": 64,
+       "isAdult": false
+      },
+      {
+       "name": "Rural",
+       "rank": 60,
+       "isAdult": false
+      },
+      {
+       "name": "Historical",
+       "rank": 58,
+       "isAdult": false
+      },
+      {
+       "name": "Super Power",
+       "rank": 56,
+       "isAdult": false
+      },
+      {
+       "name": "Rotoscoping",
+       "rank": 56,
+       "isAdult": false
+      },
+      {
+       "name": "Body Horror",
+       "rank": 55,
+       "isAdult": false
+      },
+      {
+       "name": "Curses",
+       "rank": 50,
+       "isAdult": false
+      },
+      {
+       "name": "Chibi",
+       "rank": 49,
+       "isAdult": false
+      },
+      {
+       "name": "Time Skip",
+       "rank": 41,
+       "isAdult": false
+      },
+      {
+       "name": "Animals",
+       "rank": 20,
+       "isAdult": false
+      },
+      {
+       "name": "Food",
+       "rank": 15,
+       "isAdult": false
+      }
+     ],
+     "averageScore": 82,
+     "popularity": 1022543,
+     "favourites": 55290,
+     "coverImage": {
+      "extraLarge": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx101922-WBsBl0ClmgYL.jpg",
+      "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101922-WBsBl0ClmgYL.jpg",
+      "color": "#f1c9ae"
+     },
+     "bannerImage": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/101922-33MtJGsUSxga.jpg",
+     "trailer": {
+      "id": "6vMuWuWlW4I",
+      "site": "youtube",
+      "thumbnail": "https://i.ytimg.com/vi/6vMuWuWlW4I/hqdefault.jpg"
+     },
+     "studios": {
+      "nodes": [
+       {
+        "name": "ufotable"
+       }
+      ]
+     },
+     "siteUrl": "https://anilist.co/anime/101922"
+    },
+    {
+     "id": 113415,
+     "idMal": 40748,
+     "title": {
+      "romaji": "Jujutsu Kaisen",
+      "english": "JUJUTSU KAISEN",
+      "native": "呪術廻戦"
+     },
+     "description": "A boy fights... for \"the right death.\"<br>\n<br>\nHardship, regret, shame: the negative feelings that humans feel become Curses that lurk in our everyday lives. The Curses run rampant throughout the world, capable of leading people to terrible misfortune and even death. What's more, the Curses can only be exorcised by another Curse.<br>\n<br>\nItadori Yuji is a boy with tremendous physical strength, though he lives a completely ordinary high school life. One day, to save a friend who has been attacked by Curses, he eats the finger of the Double-Faced Specter, taking the Curse into his own soul. From then on, he shares one body with the Double-Faced Specter. Guided by the most powerful of sorcerers, Gojou Satoru, Itadori is admitted to the Tokyo Metropolitan Technical High School of Sorcery, an organization that fights the Curses... and thus begins the heroic tale of a boy who became a Curse to exorcise a Curse, a life from which he could never turn back.\n<br><br>\n(Source: Crunchyroll)<br>\n<br>\n<i>Note: The first episode received an early web premiere on September 19th, 2020. The regular TV broadcast started on October 3rd, 2020.</i>",
+     "format": "TV",
+     "status": "FINISHED",
+     "episodes": 24,
+     "duration": 24,
+     "season": "FALL",
+     "seasonYear": 2020,
+     "genres": [
+      "Action",
+      "Drama",
+      "Supernatural"
+     ],
+     "tags": [
+      {
+       "name": "Urban Fantasy",
+       "rank": 93,
+       "isAdult": false
+      },
+      {
+       "name": "Shounen",
+       "rank": 92,
+       "isAdult": false
+      },
+      {
+       "name": "Curses",
+       "rank": 90,
+       "isAdult": false
+      },
+      {
+       "name": "Super Power",
+       "rank": 88,
+       "isAdult": false
+      },
+      {
+       "name": "Youkai",
+       "rank": 87,
+       "isAdult": false
+      },
+      {
+       "name": "Male Protagonist",
+       "rank": 85,
+       "isAdult": false
+      },
+      {
+       "name": "Exorcism",
+       "rank": 85,
+       "isAdult": false
+      },
+      {
+       "name": "Primarily Teen Cast",
+       "rank": 84,
+       "isAdult": false
+      },
+      {
+       "name": "Dissociative Identities",
+       "rank": 81,
+       "isAdult": false
+      },
+      {
+       "name": "Demons",
+       "rank": 80,
+       "isAdult": false
+      },
+      {
+       "name": "Orphan",
+       "rank": 80,
+       "isAdult": false
+      },
+      {
+       "name": "Urban",
+       "rank": 79,
+       "isAdult": false
+      },
+      {
+       "name": "Body Horror",
+       "rank": 75,
+       "isAdult": false
+      },
+      {
+       "name": "Magic",
+       "rank": 72,
+       "isAdult": false
+      },
+      {
+       "name": "Primarily Male Cast",
+       "rank": 72,
+       "isAdult": false
+      },
+      {
+       "name": "Martial Arts",
+       "rank": 71,
+       "isAdult": false
+      },
+      {
+       "name": "Ensemble Cast",
+       "rank": 68,
+       "isAdult": false
+      },
+      {
+       "name": "Shapeshifting",
+       "rank": 67,
+       "isAdult": false
+      },
+      {
+       "name": "Gore",
+       "rank": 64,
+       "isAdult": false
+      },
+      {
+       "name": "Tragedy",
+       "rank": 63,
+       "isAdult": false
+      },
+      {
+       "name": "School",
+       "rank": 60,
+       "isAdult": false
+      },
+      {
+       "name": "Anthropomorphism",
+       "rank": 60,
+       "isAdult": false
+      },
+      {
+       "name": "Swordplay",
+       "rank": 59,
+       "isAdult": false
+      },
+      {
+       "name": "Boarding School",
+       "rank": 56,
+       "isAdult": false
+      },
+      {
+       "name": "Rotoscoping",
+       "rank": 54,
+       "isAdult": false
+      },
+      {
+       "name": "Twins",
+       "rank": 53,
+       "isAdult": false
+      },
+      {
+       "name": "Slapstick",
+       "rank": 51,
+       "isAdult": false
+      },
+      {
+       "name": "Mythology",
+       "rank": 50,
+       "isAdult": false
+      },
+      {
+       "name": "Archery",
+       "rank": 50,
+       "isAdult": false
+      },
+      {
+       "name": "Surreal Comedy",
+       "rank": 50,
+       "isAdult": false
+      },
+      {
+       "name": "Baseball",
+       "rank": 38,
+       "isAdult": false
+      },
+      {
+       "name": "Animals",
+       "rank": 20,
+       "isAdult": false
+      }
+     ],
+     "averageScore": 84,
+     "popularity": 1005572,
+     "favourites": 65212,
+     "coverImage": {
+      "extraLarge": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx113415-LHBAeoZDIsnF.jpg",
+      "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx113415-LHBAeoZDIsnF.jpg",
+      "color": "#e45d5d"
+     },
+     "bannerImage": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/113415-jQBSkxWAAk83.jpg",
+     "trailer": {
+      "id": "RIyb52EMx8c",
+      "site": "youtube",
+      "thumbnail": "https://i.ytimg.com/vi/RIyb52EMx8c/hqdefault.jpg"
+     },
+     "studios": {
+      "nodes": [
+       {
+        "name": "MAPPA"
+       }
+      ]
+     },
+     "siteUrl": "https://anilist.co/anime/113415"
+    }
+   ]
+  }
+ }
+}

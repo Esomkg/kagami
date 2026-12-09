@@ -1,0 +1,12 @@
+stages:
+  ingest_anilist:
+    cmd: python -m kagami.ingest --limit ${ingest.limit} --min-tag-rank ${ingest.min_tag_rank}
+    deps:
+      - kagami/ingest
+      - kagami/schemas.py
+    params:
+      - ingest.limit
+      - ingest.min_tag_rank
+    outs:
+      - data/raw/anilist_anime.jsonl
+      - data/processed/anime.parquet

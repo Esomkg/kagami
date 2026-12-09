@@ -1,0 +1,19 @@
+[project]
+name = "kagami"
+version = "0.1.0"
+description = "Multimodal anime scene search and recommendation platform with evaluation-gated MLOps"
+requires-python = ">=3.10"
+
+[tool.setuptools.packages.find]
+include = ["kagami*"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
