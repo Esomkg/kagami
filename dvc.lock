@@ -325,16 +325,16 @@ stages:
     deps:
     - path: kagami/events.py
       hash: md5
-      md5: 1965f864c7bdbe86f09756774e170a4a
-      size: 7709
+      md5: 878b2a2c0662572fc4ef7ae3f16a1b09
+      size: 7719
     outs:
     - path: data/processed/events.parquet
       hash: md5
       md5: 69586a8e8cc786e9cd94418a50747797
       size: 6445
   build_interactions:
-    cmd: python -m kagami.recsys.interactions --like-rating 10 --click-rating 7
-      --min-interactions 2 --max-interactions 50 --max-visitor-share 0.05
+    cmd: python -m kagami.recsys.interactions --like-rating 10 --click-rating 7 
+      --min-interactions 2 --max-interactions 50 --max-visitor-share 0.05 
       --include-simulated false
     deps:
     - path: data/processed/anime.parquet
@@ -351,8 +351,8 @@ stages:
       size: 16857332
     - path: kagami/recsys/interactions.py
       hash: md5
-      md5: 1ae770a1d5f90d4e8a67b34bdbf6e969
-      size: 6724
+      md5: c5ccb58cc5710b4e204167f13efca572
+      size: 7045
     params:
       params.yaml:
         events:

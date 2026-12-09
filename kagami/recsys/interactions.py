@@ -25,6 +25,9 @@ log = logging.getLogger("kagami.recsys.interactions")
 VISITOR_ID_BASE = 1 << 40  # above every MyAnimeList user id
 
 
+MIN_ITEM_CAP = 20  # visitor rows always allowed per show, whatever its MAL rating count
+
+
 def visitor_user_id(visitor_id: str) -> int:
     return VISITOR_ID_BASE + int.from_bytes(hashlib.sha256(visitor_id.encode()).digest()[:5], "big")
 
@@ -99,6 +102,7 @@ def _cap_visitor_share(
     ratings: pd.DataFrame,
     max_visitor_share: float,
     min_interactions: int,
+    min_item_cap: int = MIN_ITEM_CAP,
 ) -> pd.DataFrame:
     if visitors.empty:
         return visitors
@@ -107,7 +111,10 @@ def _cap_visitor_share(
     ordered = visitors.sort_values(["ts", "user_id", "anime_id"], ascending=[False, True, True], kind="stable")
     # Cap per-anime visitor rows to a share of its curated MAL ratings (limits targeted shilling on obscure shows)
     mal_per_item = ratings.groupby("anime_id").size()
-    item_cap = (ordered["anime_id"].map(mal_per_item).fillna(0) * max_visitor_share).astype("int64")
+    # with a floor, so shows with few or no MAL ratings (cold start) can still learn from visitors
+    item_cap = (
+        (ordered["anime_id"].map(mal_per_item).fillna(0) * max_visitor_share).astype("int64").clip(lower=min_item_cap)
+    )
     item_rank = ordered.groupby("anime_id", sort=False).cumcount()
     capped = ordered[item_rank < item_cap]
     # Cap total visitor rows to a share of the curated MAL dataset (limits bulk Sybil floods)
@@ -122,11 +129,12 @@ def build(
     catalogue: np.ndarray,
     *,
     max_visitor_share: float | None = None,
+    min_item_cap: int = MIN_ITEM_CAP,
     **kwargs,
 ) -> pd.DataFrame:
     visitors = _visitor_ratings_with_ts(events, catalogue, **kwargs)
     if max_visitor_share is not None:
-        visitors = _cap_visitor_share(visitors, ratings, max_visitor_share, kwargs["min_interactions"])
+        visitors = _cap_visitor_share(visitors, ratings, max_visitor_share, kwargs["min_interactions"], min_item_cap)
     df = pd.concat([ratings, visitors[["user_id", "anime_id", "rating"]]], ignore_index=True)
     return RatingSchema.validate(df.sort_values(["user_id", "anime_id"], ignore_index=True))
 

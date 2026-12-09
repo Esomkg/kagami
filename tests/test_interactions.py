@@ -69,7 +69,7 @@ def test_max_visitor_share_caps_per_item_and_total_visitors():
             r = record(f"visitor-{i:04d}", {"type": "like", "anime_id": a})
             r["ts"] = f"2026-12-01T00:00:{i:02d}+00:00"
             rows.append(r)
-    df = build(ratings, _events(rows), np.array([10, 11, 12]), max_visitor_share=0.1, **KW)
+    df = build(ratings, _events(rows), np.array([10, 11, 12]), max_visitor_share=0.1, min_item_cap=0, **KW)
     visitors = df[df["user_id"] >= VISITOR_ID_BASE]
     # Unrated show 12 gets 0 visitor rows; shows 10 and 11 get at most floor(20 * 0.1) = 2 each; total <= 4
     assert 12 not in set(visitors["anime_id"])
@@ -78,5 +78,15 @@ def test_max_visitor_share_caps_per_item_and_total_visitors():
     # Most recent visitors (8 and 9) are kept
     assert set(visitors["user_id"]) == {visitor_user_id("visitor-0008"), visitor_user_id("visitor-0009")}
     # Zero share disables visitor rows completely
-    disabled = build(ratings, _events(rows), np.array([10, 11, 12]), max_visitor_share=0.0, **KW)
+    disabled = build(ratings, _events(rows), np.array([10, 11, 12]), max_visitor_share=0.0, min_item_cap=0, **KW)
     assert (disabled["user_id"] < VISITOR_ID_BASE).all()
+
+
+def test_visitor_likes_on_unrated_shows_survive_the_share_cap():
+    ratings = pd.DataFrame(
+        [(u, a, 9) for u in range(1, 51) for a in (10, 11)], columns=["user_id", "anime_id", "rating"]
+    )
+    events = _events([record("visitor-aaaa", {"type": "like", "anime_id": a}) for a in (10, 12)])  # 12: no MAL ratings
+    df = build(ratings, events, np.array([10, 11, 12]), max_visitor_share=0.05, **KW)
+    visitors = df[df["user_id"] == visitor_user_id("visitor-aaaa")]
+    assert set(visitors["anime_id"]) == {10, 12}
