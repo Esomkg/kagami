@@ -5,6 +5,7 @@ provider: aws
 online_store:
   type: dynamodb
   region: ${KAGAMI_AWS_REGION}
+  consistent_reads: true # updates are read-modify-write: a stale read would drop the previous click
   # Terraform creates <project>.visitor_activity
   table_name_template: ${KAGAMI_FEAST_TABLE_PREFIX}.{table_name}
 offline_store:
