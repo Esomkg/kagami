@@ -60,8 +60,11 @@ function Kagami() {
   }, [input, filters, pathname, router]);
 
   useEffect(() => {
-    if (!input) return;
     abort.current?.abort();
+    if (!input) {
+      setBusy(false);
+      return;
+    }
     const ctl = new AbortController();
     abort.current = ctl;
     setBusy(true);
