@@ -1,0 +1,10 @@
+# Search quality gate (`python -m kagami.evaluate check`, run in CI on the committed metrics/search.json).
+# Floors sit a little under the first SigLIP-base run so that only real regressions fail.
+minimum:
+  text.precision_at_10: 0.33   # share of a text query's top-10 shows that carry the query's tag/genre
+  text.ndcg_at_10: 0.36
+  image.hit_at_10: 0.17        # leave-one-out: a trailer frame finds its own show in the top 10
+  image.mrr: 0.10
+# A metric may also not drop more than this below evals/baseline.json. Refresh the baseline deliberately
+# with `python -m kagami.evaluate run --update-baseline` and commit it with the change that moved it.
+regression_tolerance: 0.03

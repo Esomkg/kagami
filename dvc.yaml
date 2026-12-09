@@ -22,3 +22,12 @@ stages:
       - index.model
     outs:
       - data/index
+  evaluate:
+    cmd: python -m kagami.evaluate run
+    deps:
+      - data/index
+      - evals/search_queries.yaml
+      - kagami/evaluate.py
+    metrics:
+      - metrics/search.json:
+          cache: false

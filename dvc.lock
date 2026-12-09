@@ -56,3 +56,24 @@ stages:
       md5: 41d5fd138f5768dd9063a9833341cce3.dir
       size: 28961405
       nfiles: 4
+  evaluate:
+    cmd: python -m kagami.evaluate run
+    deps:
+    - path: data/index
+      hash: md5
+      md5: 41d5fd138f5768dd9063a9833341cce3.dir
+      size: 28961405
+      nfiles: 4
+    - path: evals/search_queries.yaml
+      hash: md5
+      md5: b4b12f1ecb9ef6db95bd7622cdd5a0c2
+      size: 3459
+    - path: kagami/evaluate.py
+      hash: md5
+      md5: 6d95ad31588ccd5bf801c6a1cb09ded1
+      size: 10595
+    outs:
+    - path: metrics/search.json
+      hash: md5
+      md5: a9006eab2ea325476d1cde82cd5e8b79
+      size: 12178

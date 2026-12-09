@@ -1,0 +1,43 @@
+# Text queries for the search eval. A show counts as relevant when it carries any listed AniList tag
+# (rank >= ingest.min_tag_rank) or genre. Tags were picked because they are visible in key art and trailers.
+queries:
+  - {id: volleyball, q: "a volleyball match in a school gym", tags: [Volleyball]}
+  - {id: basketball, q: "players dunking on a basketball court", tags: [Basketball]}
+  - {id: baseball, q: "a pitcher throwing on a baseball field", tags: [Baseball]}
+  - {id: football, q: "a soccer match in a stadium", tags: [Football]}
+  - {id: boxing, q: "two boxers fighting in a ring", tags: [Boxing]}
+  - {id: swimming, q: "swimmers racing in a pool", tags: [Swimming]}
+  - {id: mecha, q: "a giant robot fighting", tags: [Real Robot, Super Robot], genres: [Mecha]}
+  - {id: space, q: "a spaceship flying among the stars", tags: [Space, Space Opera]}
+  - {id: cyberpunk, q: "a neon-lit futuristic city at night", tags: [Cyberpunk]}
+  - {id: steampunk, q: "steampunk machines, gears and airships", tags: [Steampunk]}
+  - {id: post_apocalyptic, q: "ruins of a destroyed city after the apocalypse", tags: [Post-Apocalyptic]}
+  - {id: vampire, q: "a pale vampire with red eyes and fangs", tags: [Vampire]}
+  - {id: zombie, q: "a horde of zombies attacking", tags: [Zombie]}
+  - {id: dragons, q: "a huge dragon breathing fire", tags: [Dragons]}
+  - {id: ninja, q: "a ninja throwing kunai", tags: [Ninja]}
+  - {id: samurai, q: "a samurai with a katana in feudal Japan", tags: [Samurai]}
+  - {id: pirates, q: "pirates on a sailing ship", tags: [Pirates]}
+  - {id: idol, q: "idol girls singing and dancing on stage", tags: [Idol]}
+  - {id: band, q: "a rock band playing guitars and drums", tags: [Band]}
+  - {id: food, q: "a delicious bowl of food being cooked", tags: [Food]}
+  - {id: maids, q: "a girl in a maid outfit", tags: [Maids]}
+  - {id: witch, q: "a witch with a pointed hat and a broom", tags: [Witch]}
+  - {id: kaiju, q: "a giant monster destroying a city", tags: [Kaiju]}
+  - {id: ghost, q: "a ghost haunting a dark house", tags: [Ghost], genres: [Horror]}
+  - {id: military, q: "soldiers with rifles and tanks on a battlefield", tags: [Military]}
+  - {id: video_games, q: "characters inside a video game world with health bars", tags: [Video Games, Virtual World]}
+  - {id: detective, q: "a detective investigating a crime scene", tags: [Detective]}
+  - {id: trains, q: "a train passing through the countryside", tags: [Trains]}
+  - {id: elf, q: "an elf with long pointed ears in a fantasy forest", tags: [Elf]}
+  - {id: kemonomimi, q: "a girl with cat ears and a tail", tags: [Kemonomimi]}
+  - {id: archery, q: "an archer drawing a bow", tags: [Archery]}
+  - {id: martial_arts, q: "a martial artist kicking an opponent", tags: [Martial Arts]}
+  - {id: medieval, q: "knights and castles in a medieval kingdom", tags: [Medieval]}
+  - {id: camping, q: "friends camping with a tent and a campfire", tags: [Camping]}
+  - {id: rural, q: "a quiet village surrounded by rice fields", tags: [Rural, Agriculture]}
+  - {id: music, q: "a pianist performing at a concert", genres: [Music]}
+  - {id: sports, q: "athletes competing in a sports tournament", genres: [Sports]}
+  - {id: mahou_shoujo, q: "a magical girl transforming in a sparkly costume", genres: [Mahou Shoujo], tags: [Henshin]}
+  - {id: horror, q: "a terrifying bloody horror scene", genres: [Horror], tags: [Gore]}
+  - {id: romance, q: "a couple blushing and holding hands", genres: [Romance]}

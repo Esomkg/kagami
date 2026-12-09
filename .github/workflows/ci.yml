@@ -43,3 +43,19 @@ jobs:
       - run: pytest -q
       # The DVC pipeline definition must stay valid (no network: only checks the DAG).
       - run: dvc dag
+
+  # Search quality gate. The eval itself needs the index and SigLIP, so it runs locally as the DVC stage
+  # `evaluate`; CI checks the committed metrics are fresh (same index and queries as dvc.lock) and pass.
+  eval-search:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m kagami.evaluate check
+      - if: always()
+        run: cat evals/reports/search.md >> "$GITHUB_STEP_SUMMARY"
