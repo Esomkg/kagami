@@ -173,6 +173,19 @@ def test_api_serves_hybrid(model, tmp_path, monkeypatch):
     assert c.get("/recommend/similar/777").status_code == 404
 
 
+def test_content_features_must_match_the_index(tmp_path):
+    def lock(content_index: str) -> object:
+        stages = {
+            "index_scenes": {"outs": [{"path": "data/index", "md5": "new.dir"}]},
+            "content_features": {"deps": [{"path": "data/index", "md5": content_index}]},
+        }
+        (tmp_path / "dvc.lock").write_text(yaml.safe_dump({"stages": stages}))
+        return tmp_path / "dvc.lock"
+
+    assert hybrid.content_failures(lock("new.dir")) == []
+    assert "different data/index" in hybrid.content_failures(lock("old.dir"))[0]
+
+
 def test_committed_metrics_pass_the_gate():
     metrics = json.loads(hybrid.METRICS.read_text())
     baseline = json.loads(hybrid.BASELINE.read_text())

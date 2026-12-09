@@ -32,7 +32,7 @@ import yaml
 from scipy import sparse
 
 from kagami.config import settings
-from kagami.evaluate import stage_failures
+from kagami.evaluate import _lock_md5s, stage_failures
 from kagami.recsys.als import AlsModel, AlsParams, fit, weights
 from kagami.recsys.content import ContentFeatures
 from kagami.recsys.evaluate import K, SplitConfig, params_failures, ranking_metrics, split
@@ -453,8 +453,22 @@ def check(metrics: dict, thresholds: dict, baseline: dict | None, provenance_fai
     return failures
 
 
+def content_failures(lock: Path = Path("dvc.lock")) -> list[str]:
+    """The content features the ranker used must come from the current scene index and catalogue."""
+    md5s = _lock_md5s(lock)
+    failures = []
+    for dep, producer in {"data/index": "index_scenes", "data/processed/anime.parquet": "ingest_anilist"}.items():
+        built = md5s.get((producer, "outs", dep))
+        if built and md5s.get(("content_features", "deps", dep)) != built:
+            failures.append(
+                f"content features were built from a different {dep} than `{producer}` built: "
+                "run `dvc repro train_ranker` and commit dvc.lock with the metrics"
+            )
+    return failures
+
+
 def lock_failures(metrics_path: Path = METRICS, lock: Path = Path("dvc.lock")) -> list[str]:
-    return stage_failures(
+    return content_failures(lock) + stage_failures(
         "train_ranker",
         metrics_path,
         upstream={"data/processed/ratings.parquet": "ingest_ratings", "data/features/content": "content_features"},
