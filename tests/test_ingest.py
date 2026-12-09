@@ -108,3 +108,19 @@ def test_cli_writes_validated_parquet(anilist_page, tmp_path, monkeypatch):
     assert len(df) == 3
     assert (tmp_path / "raw" / "anilist_anime.jsonl").read_text().count("\n") == 3
     AnimeSchema.validate(df)
+
+
+@respx.mock
+def test_cli_keeps_previous_snapshot_when_validation_fails(anilist_page, tmp_path, monkeypatch):
+    monkeypatch.setattr(settings, "data_dir", tmp_path)
+    raw = tmp_path / "raw" / "anilist_anime.jsonl"
+    raw.parent.mkdir(parents=True)
+    raw.write_text("previous snapshot\n")
+    bad = copy.deepcopy(anilist_page)
+    for m in bad["data"]["Page"]["media"]:
+        m["averageScore"] = 150
+    respx.post(URL).mock(return_value=httpx.Response(200, json=bad))
+    with pytest.raises(pandera.errors.SchemaErrors):
+        ingest_cli.run(limit=3, client=_client())
+    assert raw.read_text() == "previous snapshot\n"
+    assert not (tmp_path / "processed" / "anime.parquet").exists()

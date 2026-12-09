@@ -22,13 +22,14 @@ log = logging.getLogger("kagami.ingest")
 def run(limit: int, client: AniListClient | None = None) -> pd.DataFrame:
     client = client or AniListClient()
     records = list(client.iter_popular_anime(limit))
+    # Validate before writing anything, so a rejected refresh leaves the previous raw + processed pair intact.
+    df = AnimeSchema.validate(to_frame(records), lazy=True)
     settings.raw_dir.mkdir(parents=True, exist_ok=True)
     settings.processed_dir.mkdir(parents=True, exist_ok=True)
     raw_path = settings.raw_dir / "anilist_anime.jsonl"
     with raw_path.open("w", encoding="utf-8") as f:
         for r in records:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
-    df = AnimeSchema.validate(to_frame(records), lazy=True)
     out = settings.processed_dir / "anime.parquet"
     df.to_parquet(out, index=False)
     log.info("wrote %d anime to %s", len(df), out)
