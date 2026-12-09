@@ -33,7 +33,7 @@ class ClientEvent(BaseModel):
 
     type: Literal["search", "click", "like", "unlike"]
     surface: Literal["search", "for_you", "drawer"] | None = None
-    anime_id: Annotated[int, Field(gt=0)] | None = None
+    anime_id: Annotated[int, Field(gt=0, lt=2**31)] | None = None
     position: Annotated[int, Field(ge=0, le=500)] | None = None
     query: Annotated[str, Field(max_length=300)] | None = None
     mode: Literal["text", "image", "similar"] | None = None

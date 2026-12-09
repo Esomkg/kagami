@@ -52,6 +52,7 @@ def test_events_are_stored_with_the_visitor_arm(client, sink):
         {"visitor_id": VISITOR, "events": [{"type": "search"}] * 51},
         {"visitor_id": VISITOR, "events": [{"type": "purchase"}]},
         {"visitor_id": VISITOR, "events": [{"type": "click", "anime_id": -1}]},
+        {"visitor_id": VISITOR, "events": [{"type": "click", "anime_id": 2**63}]},  # would break the Int64 export
     ],
 )
 def test_invalid_event_batches_are_rejected(client, batch):
