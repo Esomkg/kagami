@@ -160,6 +160,19 @@ def test_hybrid_model_recommends_and_falls_back(model):
     assert m.similar(12345, 3) is None
 
 
+def test_load_rejects_mismatched_catalogues(parts, model, tmp_path):
+    import shutil
+
+    root, _ = model
+    stale = tmp_path / "data"
+    shutil.copytree(root, stale)
+    cf = parts[1]
+    keep = cf.anime_ids != 101
+    ContentFeatures(cf.anime_ids[keep], cf.matrix[keep], cf.blocks, cf.manifest).save(stale / "features" / "content")
+    with pytest.raises(ValueError, match="different catalogues"):
+        hybrid.HybridModel.load(stale)
+
+
 def test_api_serves_hybrid(model, tmp_path, monkeypatch):
     from kagami import api
 

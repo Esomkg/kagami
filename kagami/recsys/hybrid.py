@@ -404,9 +404,12 @@ def _ranker_parts(path: Path, als: AlsModel, tt: TwoTowerModel, content: Path):
 
     manifest = json.loads((path / "manifest.json").read_text())
     booster = lgb.Booster(model_file=str(path / "ranker.txt"))
+    features = ContentFeatures.load(content)
+    if not np.array_equal(features.anime_ids, tt.anime_ids):
+        raise ValueError("content features and the two-tower model cover different catalogues: run `dvc repro`")
     counts = np.zeros(len(tt.anime_ids))
     counts[np.searchsorted(tt.anime_ids, als.anime_ids)] = als.popularity
-    return booster, ItemStats.build(ContentFeatures.load(content), counts), RankerParams(**manifest["params"])
+    return booster, ItemStats.build(features, counts), RankerParams(**manifest["params"])
 
 
 def save_ranker(booster, p: RankerParams, out: Path) -> None:
@@ -471,7 +474,11 @@ def lock_failures(metrics_path: Path = METRICS, lock: Path = Path("dvc.lock")) -
     return content_failures(lock) + stage_failures(
         "train_ranker",
         metrics_path,
-        upstream={"data/processed/ratings.parquet": "ingest_ratings", "data/features/content": "content_features"},
+        upstream={
+            "data/processed/ratings.parquet": "ingest_ratings",
+            "data/features/content": "content_features",
+            "data/models/two_tower": "train_two_tower",
+        },
         code=[
             "kagami/recsys/hybrid.py",
             "kagami/recsys/two_tower.py",

@@ -96,6 +96,8 @@ stages:
     deps:
       - data/processed/ratings.parquet
       - data/features/content
+      # Not read by the eval, but served with the ranker: this keeps them on the same catalogue.
+      - data/models/two_tower
       - kagami/recsys/hybrid.py
       - kagami/recsys/two_tower.py
       - kagami/recsys/als.py
