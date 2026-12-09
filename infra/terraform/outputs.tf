@@ -8,7 +8,7 @@ output "ecr_repository_url" {
 }
 
 output "dvc_remote" {
-  description = "dvc remote add -d s3 <this>"
+  description = "Set as the DVC_REMOTE repository variable in GitHub; locally: dvc remote add -d s3 <this>"
   value       = "s3://${aws_s3_bucket.dvc.id}"
 }
 

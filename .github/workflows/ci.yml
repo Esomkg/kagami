@@ -143,6 +143,7 @@ jobs:
       cancel-in-progress: false
     env:
       AWS_REGION: ${{ vars.AWS_REGION || 'eu-north-1' }}
+      PROJECT: ${{ vars.KAGAMI_PROJECT || 'kagami' }} # Terraform's `project`
     steps:
       - uses: actions/checkout@v4
       - name: Skip if a newer commit is on main
@@ -163,6 +164,7 @@ jobs:
         if: steps.latest.outputs.ok == 'true'
         run: |
           pip install "dvc[s3]>=3.50,<4"
+          dvc remote add --local --force --default s3 "${{ vars.DVC_REMOTE }}"
           dvc pull ingest_anilist index_scenes train_als content_features train_two_tower train_ranker
       - if: steps.latest.outputs.ok == 'true'
         id: ecr
@@ -171,12 +173,12 @@ jobs:
         if: steps.latest.outputs.ok == 'true'
         id: image
         run: |
-          IMAGE="${{ steps.ecr.outputs.registry }}/kagami:${{ github.sha }}"
+          IMAGE="${{ steps.ecr.outputs.registry }}/$PROJECT:${{ github.sha }}"
           docker build -t "$IMAGE" .
           docker push "$IMAGE"
           echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
       - if: steps.latest.outputs.ok == 'true'
-        run: aws ecs describe-task-definition --task-definition kagami --query taskDefinition > taskdef.json
+        run: aws ecs describe-task-definition --task-definition "$PROJECT" --query taskDefinition > taskdef.json
       - if: steps.latest.outputs.ok == 'true'
         uses: aws-actions/amazon-ecs-render-task-definition@v1
         id: render
@@ -189,8 +191,8 @@ jobs:
         uses: aws-actions/amazon-ecs-deploy-task-definition@v2
         with:
           task-definition: ${{ steps.render.outputs.task-definition }}
-          cluster: kagami
-          service: kagami-api
+          cluster: ${{ env.PROJECT }}
+          service: ${{ env.PROJECT }}-api
           wait-for-service-stability: true
       - if: steps.latest.outputs.ok == 'true'
         uses: actions/download-artifact@v4

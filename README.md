@@ -179,7 +179,8 @@ First-time setup:
 cd infra/terraform
 cp backend.hcl.example backend.hcl && cp terraform.tfvars.example terraform.tfvars  # fill in the account id
 terraform init -backend-config=backend.hcl && terraform apply
-dvc remote add -d s3 "$(terraform output -raw dvc_remote)" && dvc push    # from the repo root
+(cd ../.. && dvc remote add --local -d s3 "$(cd infra/terraform && terraform output -raw dvc_remote)" && dvc push)
+gh variable set DVC_REMOTE --body "$(terraform output -raw dvc_remote)"
 gh variable set AWS_DEPLOY_ROLE_ARN --body "$(terraform output -raw github_deploy_role_arn)"
 gh variable set WEB_BUCKET --body "$(terraform output -raw web_bucket)"
 gh variable set CLOUDFRONT_DISTRIBUTION_ID --body "$(terraform output -raw cloudfront_distribution_id)"
