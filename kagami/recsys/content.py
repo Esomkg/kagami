@@ -94,9 +94,11 @@ def meta_block(anime: pd.DataFrame, n_tags: int) -> tuple[np.ndarray, list[str]]
         for v in [f"genre:{g}" for g in a.genres] + [f"tag:{t}" for t in a.tags] + [f"format:{a.format}"]:
             if v in col:
                 hot[row, col[v]] = 1.0
-    year = anime["season_year"].fillna(anime["season_year"].median()).to_numpy(np.float32)
-    pop = np.log1p(anime["popularity"].fillna(0).to_numpy(np.float32))
-    score = anime["average_score"].fillna(anime["average_score"].median()).to_numpy(np.float32)
+    year = anime["season_year"].astype("float32")
+    year = year.fillna(year.median()).to_numpy(np.float32)
+    pop = np.log1p(anime["popularity"].astype("float32").fillna(0).to_numpy(np.float32))
+    score = anime["average_score"].astype("float32")
+    score = score.fillna(score.median()).to_numpy(np.float32)
     numeric = np.stack([(year - 2000) / 20, (pop - pop.mean()) / (pop.std() + 1e-9), (score - 70) / 10], axis=1).astype(
         np.float32
     )

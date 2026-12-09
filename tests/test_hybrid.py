@@ -11,7 +11,7 @@ from kagami.api import create_app
 from kagami.embeddings import FakeEmbedder
 from kagami.recsys import hybrid
 from kagami.recsys.als import AlsModel, AlsParams
-from kagami.recsys.content import ContentFeatures, build, describe
+from kagami.recsys.content import ContentFeatures, build, describe, meta_block
 from kagami.recsys.evaluate import SplitConfig
 from kagami.recsys.two_tower import TwoTowerModel, TwoTowerParams, interactions, train
 from kagami.store import NumpyStore
@@ -71,6 +71,11 @@ def test_content_build_blocks():
         "log_popularity",
         "score",
     ]
+    gaps = anime.assign(
+        season_year=pd.array([2001, 2002, None], dtype="Int64"), average_score=pd.array([70, 71, None], dtype="Int64")
+    )
+    meta, _ = meta_block(gaps, 5)  # nullable ints with fractional medians (2001.5, 70.5)
+    np.testing.assert_allclose(meta[2, [-3, -1]], [0.075, 0.05])
     row = anime.assign(synopsis="A <i>blade</i> story. (Source: AniList)").iloc[0]
     assert describe(row) == "Crimson Blade. Genres: Action. A blade story."
 
