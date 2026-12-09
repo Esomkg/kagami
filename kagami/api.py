@@ -164,10 +164,9 @@ def create_app(store: VectorStore | None = None, embedder: Embedder | None = Non
         vec = s.embedding(scene_id)
         if vec is None:
             raise HTTPException(404, "scene not found")
-        resp = run_search(vec, None, "similar", k + 1, filters, per_anime)
-        resp.results = [r for r in resp.results if r.scene_id != scene_id][:k]
-        resp.count = len(resp.results)
-        return resp
+        # excluded before per_anime capping so the seed doesn't use up a slot of its own show
+        filters.exclude_scene_ids = [scene_id]
+        return run_search(vec, None, "similar", k, filters, per_anime)
 
     @app.get("/facets")
     def facets(s: Annotated[VectorStore, Depends(get_store)]):

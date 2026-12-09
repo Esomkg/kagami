@@ -23,6 +23,7 @@ class SearchFilters:
     year_max: int | None = None
     formats: list[str] = field(default_factory=list)
     kinds: list[str] = field(default_factory=list)
+    exclude_scene_ids: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -169,6 +170,8 @@ class NumpyStore:
             mask &= np.isin(self._format, f.formats)
         if f.kinds:
             mask &= np.isin(self._kind, f.kinds)
+        if f.exclude_scene_ids:
+            mask &= ~np.isin(self.scenes["scene_id"].to_numpy(), f.exclude_scene_ids)
         if f.genres:
             wanted = set(f.genres)
             mask &= np.fromiter((bool(g & wanted) for g in self._genres), bool, len(self._genres))
@@ -313,6 +316,9 @@ class PgVectorStore:
         if filters.genres:
             where.append("a.genres && %s")
             params.append(filters.genres)
+        if filters.exclude_scene_ids:
+            where.append("NOT (s.scene_id = ANY(%s))")
+            params.append(filters.exclude_scene_ids)
         clause = ("WHERE " + " AND ".join(where)) if where else ""
         # Over-fetch so collapsing to `per_anime` scenes per show still leaves k results; widen the window
         # when one show's shots fill it, until k results survive or the filtered rows run out.

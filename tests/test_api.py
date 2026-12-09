@@ -123,3 +123,6 @@ def test_similar_scenes(client):
     assert seed["scene_id"] not in {r["scene_id"] for r in body["results"]}
     assert body["results"][0]["anime"]["anime_id"] == seed["anime"]["anime_id"]
     assert client.get("/search/similar/nope").status_code == 404
+    # the seed doesn't count against its show's per_anime cap
+    capped = client.get(f"/search/similar/{seed['scene_id']}", params={"k": 5, "per_anime": 1}).json()
+    assert [r["anime"]["anime_id"] for r in capped["results"]].count(seed["anime"]["anime_id"]) == 1

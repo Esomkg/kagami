@@ -101,3 +101,10 @@ def test_embedding_lookup(index):
     for store in _stores(index):
         np.testing.assert_allclose(store.embedding(sid), index.embeddings[0], atol=1e-5)
         assert store.embedding("missing") is None
+
+
+def test_exclude_scene_ids(index):
+    sid = index.scenes["scene_id"].iloc[0]
+    for store in _stores(index):
+        hits = store.search(index.embeddings[0], k=20, filters=SearchFilters(exclude_scene_ids=[sid]), per_anime=0)
+        assert sid not in {h.scene_id for h in hits} and len(hits) == len(index.scenes) - 1, store.name
