@@ -20,3 +20,27 @@ recs_eval:
   min_liked: 5
   max_test_users: 20000
   seed: 0
+content:
+  text_model: sentence-transformers/all-MiniLM-L6-v2
+  tags: 150
+two_tower:
+  dim: 128
+  hidden: 512
+  epochs: 6
+  batch: 2048
+  lr: 0.002
+  temperature: 0.05
+  dropout: 0.2
+  mask_frac: 0.2
+  weighting: rating
+  seed: 0
+ranker:
+  candidates: 50
+  n_estimators: 300
+  learning_rate: 0.05
+  num_leaves: 31
+  min_child_samples: 50
+  ranker_users: 20000
+  cold_frac: 0.1
+  cold_slots: 2
+  seed: 0

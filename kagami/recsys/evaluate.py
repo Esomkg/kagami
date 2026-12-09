@@ -141,18 +141,28 @@ def _flat(params: dict, prefix: str = "") -> dict:
     return out
 
 
-def params_failures(metrics: dict, params_file: Path = PARAMS, lock: Path = Path("dvc.lock")) -> list[str]:
-    """The metrics, the served model and the ratings they used must all come from params.yaml as it is now."""
+def params_failures(
+    metrics: dict,
+    params_file: Path = PARAMS,
+    lock: Path = Path("dvc.lock"),
+    sections: dict[str, tuple[str, ...]] | None = None,
+    stages: tuple[str, ...] = RECS_STAGES,
+) -> list[str]:
+    """The metrics, the served models and the ratings they used must all come from params.yaml as it is now.
+    `sections` maps a params.yaml section to where the metrics record the values it was run with."""
+    sections = sections or {"als": ("params",), "recs_eval": ("split",)}
     configured = yaml.safe_load(params_file.read_text()) or {}
     failures = []
-    for section, key in (("als", "params"), ("recs_eval", "split")):
-        want = configured.get(section, {})
-        if {k: v for k, v in metrics.get(key, {}).items() if k in want} != want:
-            failures.append(f"metrics were computed with {section} {metrics.get(key)} but params.yaml has {want}")
+    for section, path in sections.items():
+        want, used = configured.get(section, {}), metrics
+        for key in path:
+            used = used.get(key, {})
+        if {k: v for k, v in used.items() if k in want} != want:
+            failures.append(f"metrics were computed with {section} {used} but params.yaml has {want}")
     current = _flat(configured)
-    stages = yaml.safe_load(lock.read_text()).get("stages", {}) if lock.exists() else {}
-    for stage in RECS_STAGES:
-        recorded = _flat(stages.get(stage, {}).get("params", {}).get("params.yaml", {}))
+    recorded_stages = yaml.safe_load(lock.read_text()).get("stages", {}) if lock.exists() else {}
+    for stage in stages:
+        recorded = _flat(recorded_stages.get(stage, {}).get("params", {}).get("params.yaml", {}))
         stale = {k: v for k, v in recorded.items() if current.get(k) != v}
         if stale:
             failures.append(f"`{stage}` ran with {stale}, which params.yaml no longer has: run `dvc repro`")

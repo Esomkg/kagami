@@ -38,7 +38,8 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
-      - run: pip install -r requirements-dev.txt
+      # Torch (CPU wheels) trains the two-tower model in the recommender tests.
+      - run: pip install -r requirements-dev.txt -r requirements-ml.txt --extra-index-url https://download.pytorch.org/whl/cpu
       - run: ruff check . && ruff format --check .
       - run: pytest -q
       # The DVC pipeline definition must stay valid (no network: only checks the DAG).
@@ -74,6 +75,21 @@ jobs:
       - run: python -m kagami.recsys.evaluate check
       - if: always()
         run: cat evals/reports/recs.md >> "$GITHUB_STEP_SUMMARY"
+
+  # Hybrid recommender gate: must beat ALS on warm shows and AniList popularity on cold (never rated) shows.
+  eval-hybrid:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m kagami.recsys.hybrid check
+      - if: always()
+        run: cat evals/reports/hybrid.md >> "$GITHUB_STEP_SUMMARY"
 
   web:
     runs-on: ubuntu-latest

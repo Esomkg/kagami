@@ -1,0 +1,131 @@
+{
+  "warm": {
+    "popularity": {
+      "recall_at_20": 0.2917,
+      "ndcg_at_20": 0.2216,
+      "hit_rate_at_20": 0.7132,
+      "coverage_at_20": 0.0745
+    },
+    "als": {
+      "recall_at_20": 0.5406,
+      "ndcg_at_20": 0.4497,
+      "hit_rate_at_20": 0.9142,
+      "coverage_at_20": 0.6795
+    },
+    "two_tower": {
+      "recall_at_20": 0.4854,
+      "ndcg_at_20": 0.411,
+      "hit_rate_at_20": 0.8879,
+      "coverage_at_20": 0.618
+    },
+    "hybrid": {
+      "recall_at_20": 0.5727,
+      "ndcg_at_20": 0.4951,
+      "hit_rate_at_20": 0.9233,
+      "coverage_at_20": 0.696
+    },
+    "n_users": 19743
+  },
+  "cold": {
+    "popularity": {
+      "recall_at_20": 0.6102,
+      "ndcg_at_20": 0.463,
+      "hit_rate_at_20": 0.9148,
+      "coverage_at_20": 0.01
+    },
+    "two_tower": {
+      "recall_at_20": 0.5447,
+      "ndcg_at_20": 0.3907,
+      "hit_rate_at_20": 0.8941,
+      "coverage_at_20": 0.137
+    },
+    "hybrid": {
+      "recall_at_20": 0.6562,
+      "ndcg_at_20": 0.4936,
+      "hit_rate_at_20": 0.94,
+      "coverage_at_20": 0.114
+    },
+    "n_users": 18406
+  },
+  "mixed": {
+    "als": {
+      "recall_at_20": 0.357,
+      "ndcg_at_20": 0.3457,
+      "hit_rate_at_20": 0.9024,
+      "coverage_at_20": 0.68
+    },
+    "hybrid": {
+      "recall_at_20": 0.3944,
+      "ndcg_at_20": 0.3959,
+      "hit_rate_at_20": 0.9185,
+      "coverage_at_20": 0.76
+    },
+    "hybrid_slots": {
+      "recall_at_20": 0.4522,
+      "ndcg_at_20": 0.4265,
+      "hit_rate_at_20": 0.9365,
+      "coverage_at_20": 0.7485
+    },
+    "n_users": 20000
+  },
+  "feature_gain": {
+    "als_score": 0.1251,
+    "als_rank": 0.592,
+    "tt_score": 0.0181,
+    "tt_rank": 0.1637,
+    "list_popularity": 0.0325,
+    "anilist_popularity": 0.0188,
+    "anilist_score": 0.0216,
+    "year": 0.0113,
+    "genre_affinity": 0.0078,
+    "user_items": 0.0092
+  },
+  "provenance": {
+    "n_ratings": 8545724,
+    "n_train_ratings": 7310629,
+    "n_shows": 2000,
+    "n_cold_shows": 190,
+    "n_unrated_shows": 100,
+    "n_ranker_users": 20000
+  },
+  "params": {
+    "als": {
+      "factors": 64,
+      "regularization": 0.05,
+      "alpha": 10.0,
+      "iterations": 15,
+      "weighting": "rating",
+      "seed": 0
+    },
+    "two_tower": {
+      "dim": 128,
+      "hidden": 512,
+      "epochs": 6,
+      "batch": 2048,
+      "lr": 0.002,
+      "temperature": 0.05,
+      "dropout": 0.2,
+      "mask_frac": 0.2,
+      "weighting": "rating",
+      "seed": 0
+    },
+    "ranker": {
+      "candidates": 50,
+      "n_estimators": 300,
+      "learning_rate": 0.05,
+      "num_leaves": 31,
+      "min_child_samples": 50,
+      "ranker_users": 20000,
+      "cold_frac": 0.1,
+      "cold_slots": 2,
+      "seed": 0
+    }
+  },
+  "split": {
+    "like_threshold": 8,
+    "test_frac": 0.2,
+    "min_liked": 5,
+    "max_test_users": 20000,
+    "seed": 0
+  }
+}

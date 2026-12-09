@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
-import type { AnimeDetail, AnimeSummary, Recommendation } from "@/lib/api";
+import type { AnimeDetail, AnimeSummary, RecommendResponse } from "@/lib/api";
 import { fansAlsoLiked, getAnime, imageUrl, KIND_LABEL, sceneLink } from "@/lib/api";
 import { PosterRow } from "./PosterRow";
 
@@ -21,7 +21,7 @@ type Props = {
 
 export function AnimeDrawer({ target, onClose, onSimilar, onOpenAnime, liked, onToggleLike, isLiked }: Props) {
   const [detail, setDetail] = useState<AnimeDetail | null>(null);
-  const [fans, setFans] = useState<Recommendation[] | null>(null);
+  const [fans, setFans] = useState<RecommendResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const animeId = target?.anime.anime_id;
 
@@ -165,11 +165,11 @@ export function AnimeDrawer({ target, onClose, onSimilar, onOpenAnime, liked, on
                 </section>
               )}
 
-              {fans && fans.length > 0 && (
+              {fans && fans.count > 0 && (
                 <PosterRow
-                  title="Fans also liked"
-                  subtitle="from 100k MyAnimeList lists"
-                  items={fans.map((r) => r.anime)}
+                  title={fans.model === "content" ? "Similar art & story" : "Fans also liked"}
+                  subtitle={fans.model === "content" ? "no ratings yet: matched by poster and synopsis" : "from 100k MyAnimeList lists"}
+                  items={fans.results.map((r) => r.anime)}
                   onOpen={onOpenAnime}
                   isLiked={isLiked}
                   compact

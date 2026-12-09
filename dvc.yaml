@@ -66,3 +66,50 @@ stages:
     metrics:
       - metrics/recs.json:
           cache: false
+  content_features:
+    cmd: python -m kagami.recsys.content --text-model ${content.text_model} --tags ${content.tags}
+    deps:
+      - data/processed/anime.parquet
+      - data/index
+      - kagami/recsys/content.py
+    params:
+      - content
+    outs:
+      - data/features/content
+  train_two_tower:
+    cmd: >-
+      python -m kagami.recsys.two_tower --dim ${two_tower.dim} --hidden ${two_tower.hidden}
+      --epochs ${two_tower.epochs} --batch ${two_tower.batch} --lr ${two_tower.lr}
+      --temperature ${two_tower.temperature} --dropout ${two_tower.dropout} --mask_frac ${two_tower.mask_frac}
+      --weighting ${two_tower.weighting} --seed ${two_tower.seed}
+    deps:
+      - data/processed/ratings.parquet
+      - data/features/content
+      - kagami/recsys/two_tower.py
+      - kagami/recsys/als.py
+    params:
+      - two_tower
+    outs:
+      - data/models/two_tower
+  train_ranker:
+    cmd: python -m kagami.recsys.hybrid run
+    deps:
+      - data/processed/ratings.parquet
+      - data/features/content
+      # Not read by the eval, but served with the ranker: this keeps them on the same catalogue.
+      - data/models/als
+      - data/models/two_tower
+      - kagami/recsys/hybrid.py
+      - kagami/recsys/two_tower.py
+      - kagami/recsys/als.py
+      - kagami/recsys/evaluate.py
+    params:
+      - als
+      - two_tower
+      - ranker
+      - recs_eval
+    outs:
+      - data/models/ranker
+    metrics:
+      - metrics/hybrid.json:
+          cache: false
