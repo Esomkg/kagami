@@ -152,6 +152,28 @@ def create_app(store: VectorStore | None = None, embedder: Embedder | None = Non
         vec = e.embed_images([img])[0]
         return run_search(vec, None, "image", k, filters, per_anime)
 
+    @app.get("/search/similar/{scene_id}", response_model=SearchResponse)
+    def search_similar(
+        scene_id: str,
+        filters: Annotated[SearchFilters, Depends(filters_dep)],
+        s: Annotated[VectorStore, Depends(get_store)],
+        k: Annotated[int, Query(ge=1, le=100)] = 24,
+        per_anime: Annotated[int, Query(ge=0, le=20)] = 2,
+    ):
+        """ "More like this": search with an indexed scene's stored embedding, leaving that scene out."""
+        vec = s.embedding(scene_id)
+        if vec is None:
+            raise HTTPException(404, "scene not found")
+        resp = run_search(vec, None, "similar", k + 1, filters, per_anime)
+        resp.results = [r for r in resp.results if r.scene_id != scene_id][:k]
+        resp.count = len(resp.results)
+        return resp
+
+    @app.get("/facets")
+    def facets(s: Annotated[VectorStore, Depends(get_store)]):
+        """Filter options for the UI: genres with show counts, formats, scene kinds and the year range."""
+        return s.facets()
+
     @app.get("/anime/{anime_id}")
     def get_anime(anime_id: int, s: Annotated[VectorStore, Depends(get_store)]):
         anime = s.anime(anime_id)
