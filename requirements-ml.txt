@@ -4,3 +4,5 @@ torch>=2.3
 transformers>=4.45,<5
 sentencepiece>=0.2
 protobuf>=4
+# Experiment tracking for evals and tuning (kagami.recsys.evaluate logs to KAGAMI_MLFLOW_TRACKING_URI)
+mlflow>=2.16,<4

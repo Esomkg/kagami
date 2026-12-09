@@ -10,8 +10,8 @@ stages:
       nfiles: 4
     - path: kagami/schemas.py
       hash: md5
-      md5: 9617049dc8246b68b1a376283f8239ae
-      size: 2276
+      md5: f1be5d6fdbbe80a181c7be5d16c5289f
+      size: 2771
     params:
       params.yaml:
         ingest.limit: 2000
@@ -70,10 +70,100 @@ stages:
       size: 3459
     - path: kagami/evaluate.py
       hash: md5
-      md5: 22a83eb7278385ad68dcf02ffd30bee9
-      size: 12115
+      md5: b416cbf6cec748e9149645ba4f6a699b
+      size: 12540
     outs:
     - path: metrics/search.json
       hash: md5
       md5: 85680dd206b538071beeda97e5e0f93f
       size: 12094
+  ingest_ratings:
+    cmd: python -m kagami.recsys.ratings --users 100000 --min-ratings 10
+    deps:
+    - path: data/processed/anime.parquet
+      hash: md5
+      md5: 64942771ae84a632ab242913d0cca64a
+      size: 1161812
+    - path: kagami/recsys/ratings.py
+      hash: md5
+      md5: 0e12b99c24483c826151fb6a9203bf1d
+      size: 4956
+    - path: kagami/schemas.py
+      hash: md5
+      md5: f1be5d6fdbbe80a181c7be5d16c5289f
+      size: 2771
+    params:
+      params.yaml:
+        ratings.min_ratings: 10
+        ratings.users: 100000
+    outs:
+    - path: data/processed/ratings.parquet
+      hash: md5
+      md5: 8518536b677980c3370042d535995d7a
+      size: 16857332
+  train_als:
+    cmd: python -m kagami.recsys.als --factors 64 --regularization 0.05 --alpha 
+      10.0 --iterations 15 --weighting rating --seed 0
+    deps:
+    - path: data/processed/ratings.parquet
+      hash: md5
+      md5: 8518536b677980c3370042d535995d7a
+      size: 16857332
+    - path: kagami/recsys/als.py
+      hash: md5
+      md5: 402b8367688bfe78775d8ab11d48524a
+      size: 7309
+    params:
+      params.yaml:
+        als:
+          factors: 64
+          regularization: 0.05
+          alpha: 10.0
+          iterations: 15
+          weighting: rating
+          seed: 0
+    outs:
+    - path: data/models/als
+      hash: md5
+      md5: a8c1d8091ce1a8df323afaaea523404f.dir
+      size: 508691
+      nfiles: 3
+  evaluate_recs:
+    cmd: python -m kagami.recsys.evaluate run
+    deps:
+    - path: data/processed/anime.parquet
+      hash: md5
+      md5: 64942771ae84a632ab242913d0cca64a
+      size: 1161812
+    - path: data/processed/ratings.parquet
+      hash: md5
+      md5: 8518536b677980c3370042d535995d7a
+      size: 16857332
+    - path: kagami/recsys/als.py
+      hash: md5
+      md5: 402b8367688bfe78775d8ab11d48524a
+      size: 7309
+    - path: kagami/recsys/evaluate.py
+      hash: md5
+      md5: 9c78fcbd5a8002e884b92fde0e5c9678
+      size: 12181
+    params:
+      params.yaml:
+        als:
+          factors: 64
+          regularization: 0.05
+          alpha: 10.0
+          iterations: 15
+          weighting: rating
+          seed: 0
+        recs_eval:
+          like_threshold: 8
+          test_frac: 0.2
+          min_liked: 5
+          max_test_users: 20000
+          seed: 0
+    outs:
+    - path: metrics/recs.json
+      hash: md5
+      md5: 1f248d9e39710158c216da63bf246ea7
+      size: 721

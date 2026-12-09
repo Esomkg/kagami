@@ -108,7 +108,7 @@ def test_lock_failures(tmp_path, monkeypatch):
     assert any("not the file" in f for f in evaluate.lock_failures(rel, lock))
     # index rebuilt after the eval ran
     write_lock(evaluate._md5(metrics), eval_index="old.dir")
-    assert any("different index" in f for f in evaluate.lock_failures(rel, lock))
+    assert any("different data/index" in f for f in evaluate.lock_failures(rel, lock))
     lock.write_text("stages: {}")
     assert "no `evaluate` stage" in evaluate.lock_failures(rel, lock)[0]
 

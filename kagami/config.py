@@ -22,6 +22,8 @@ class Settings(BaseSettings):
     cors_origins: list[str] = ["http://localhost:3000"]
     max_upload_mb: int = 10
     max_upload_pixels: int = 40_000_000
+    # experiment tracking for offline evals and tuning (MLflow is optional: pip install -r requirements-ml.txt)
+    mlflow_tracking_uri: str = "sqlite:///mlflow.db"
 
     @property
     def raw_dir(self) -> Path:
@@ -42,6 +44,10 @@ class Settings(BaseSettings):
     @property
     def thumb_dir(self) -> Path:
         return self.data_dir / "thumbnails"
+
+    @property
+    def recs_model_dir(self) -> Path:
+        return self.data_dir / "models" / "als"
 
 
 settings = Settings()

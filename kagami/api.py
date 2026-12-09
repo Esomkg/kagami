@@ -15,10 +15,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image, UnidentifiedImageError
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from kagami.config import settings
 from kagami.embeddings import Embedder, get_embedder
+from kagami.recsys.als import AlsModel
 from kagami.store import NumpyStore, PgVectorStore, SceneIndex, SearchFilters, VectorStore
 
 log = logging.getLogger(__name__)
@@ -54,11 +55,35 @@ class SearchResponse(BaseModel):
     results: list[SceneHit]
 
 
+class RecommendRequest(BaseModel):
+    liked: list[Annotated[int, Field(gt=0)]] = Field(default=[], max_length=500)
+    exclude: list[Annotated[int, Field(gt=0)]] = Field(default=[], max_length=500)
+    k: int = Field(default=20, ge=1, le=100)
+
+
+class Recommendation(BaseModel):
+    score: float
+    anime: AnimeRef
+
+
+class RecommendResponse(BaseModel):
+    count: int
+    known: int  # liked shows the model has factors for
+    fallback: str | None  # "popularity" when none of the liked shows are known
+    results: list[Recommendation]
+
+
 @lru_cache
 def default_store() -> VectorStore:
     if settings.store == "pgvector":
         return PgVectorStore(settings.pg_dsn)
     return NumpyStore(SceneIndex.load(settings.index_dir))
+
+
+@lru_cache
+def default_recommender() -> AlsModel | None:
+    path = settings.recs_model_dir
+    return AlsModel.load(path) if (path / "manifest.json").exists() else None
 
 
 @lru_cache
@@ -85,7 +110,9 @@ def _local_url(url: str) -> str:
     return f"/thumbnails/{quote(url.rsplit('/', 1)[-1])}"
 
 
-def create_app(store: VectorStore | None = None, embedder: Embedder | None = None) -> FastAPI:
+def create_app(
+    store: VectorStore | None = None, embedder: Embedder | None = None, recommender: AlsModel | None = None
+) -> FastAPI:
     app = FastAPI(title="Kagami", version="0.1.0", description="Multimodal anime scene search")
 
     @app.middleware("http")
@@ -110,6 +137,22 @@ def create_app(store: VectorStore | None = None, embedder: Embedder | None = Non
 
     def get_embedder_() -> Embedder:
         return embedder or default_embedder()
+
+    def get_recommender() -> AlsModel:
+        model = recommender or default_recommender()
+        if model is None:
+            raise HTTPException(503, "no recommender model: run `dvc repro train_als`")
+        return model
+
+    def recommendations(s: VectorStore, ranked: list[tuple[int, float]], k: int) -> list[Recommendation]:
+        out = []
+        for anime_id, score in ranked:
+            anime = s.anime(anime_id)
+            if anime is not None:  # the model may know shows the scene index doesn't have
+                out.append(Recommendation(score=score, anime=AnimeRef(**anime)))
+            if len(out) == k:
+                break
+        return out
 
     def run_search(vec: np.ndarray, query: str | None, mode: str, k: int, filters: SearchFilters, per_anime: int):
         hits = get_store().search(vec, k=k, filters=filters, per_anime=per_anime)
@@ -172,6 +215,33 @@ def create_app(store: VectorStore | None = None, embedder: Embedder | None = Non
     def facets(s: Annotated[VectorStore, Depends(get_store)]):
         """Filter options for the UI: genres with show counts, formats, scene kinds and the year range."""
         return s.facets()
+
+    @app.post("/recommend", response_model=RecommendResponse)
+    def recommend(
+        req: RecommendRequest,
+        s: Annotated[VectorStore, Depends(get_store)],
+        m: Annotated[AlsModel, Depends(get_recommender)],
+    ):
+        """Shows for a visitor who liked `liked` (ALS fold-in); the most popular shows when it knows none of them."""
+        ranked, known = m.recommend(req.liked, req.k + 10, req.exclude)
+        results = recommendations(s, ranked, req.k)
+        return RecommendResponse(
+            count=len(results), known=known, fallback=None if known else "popularity", results=results
+        )
+
+    @app.get("/recommend/similar/{anime_id}", response_model=RecommendResponse)
+    def recommend_similar(
+        anime_id: int,
+        s: Annotated[VectorStore, Depends(get_store)],
+        m: Annotated[AlsModel, Depends(get_recommender)],
+        k: Annotated[int, Query(ge=1, le=100)] = 12,
+    ):
+        """ "Fans also liked": the shows with the closest ALS item factors."""
+        ranked = m.similar(anime_id, k + 10)
+        if ranked is None:
+            raise HTTPException(404, "no ratings for this anime")
+        results = recommendations(s, ranked, k)
+        return RecommendResponse(count=len(results), known=1, fallback=None, results=results)
 
     @app.get("/anime/{anime_id}")
     def get_anime(anime_id: int, s: Annotated[VectorStore, Depends(get_store)]):

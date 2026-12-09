@@ -31,3 +31,38 @@ stages:
     metrics:
       - metrics/search.json:
           cache: false
+  ingest_ratings:
+    cmd: python -m kagami.recsys.ratings --users ${ratings.users} --min-ratings ${ratings.min_ratings}
+    deps:
+      - data/processed/anime.parquet
+      - kagami/recsys/ratings.py
+      - kagami/schemas.py
+    params:
+      - ratings.users
+      - ratings.min_ratings
+    outs:
+      - data/processed/ratings.parquet
+  train_als:
+    cmd: >-
+      python -m kagami.recsys.als --factors ${als.factors} --regularization ${als.regularization}
+      --alpha ${als.alpha} --iterations ${als.iterations} --weighting ${als.weighting} --seed ${als.seed}
+    deps:
+      - data/processed/ratings.parquet
+      - kagami/recsys/als.py
+    params:
+      - als
+    outs:
+      - data/models/als
+  evaluate_recs:
+    cmd: python -m kagami.recsys.evaluate run
+    deps:
+      - data/processed/ratings.parquet
+      - data/processed/anime.parquet
+      - kagami/recsys/als.py
+      - kagami/recsys/evaluate.py
+    params:
+      - als
+      - recs_eval
+    metrics:
+      - metrics/recs.json:
+          cache: false

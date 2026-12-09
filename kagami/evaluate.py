@@ -53,24 +53,35 @@ def _lock_md5s(lock: Path) -> dict[tuple[str, str, str], str]:
     }
 
 
-def lock_failures(metrics_path: Path = METRICS, lock: Path = Path("dvc.lock")) -> list[str]:
-    """Use dvc.lock as proof of provenance: the metrics file must be the `evaluate` output DVC recorded, computed
-    from the index `index_scenes` recorded and from the current queries and eval code."""
+def stage_failures(
+    stage: str, metrics_path: Path, upstream: dict[str, str], code: list[str], lock: Path = Path("dvc.lock")
+) -> list[str]:
+    """Use dvc.lock as proof of provenance: the metrics file must be the output DVC recorded for `stage`, computed
+    from the data the upstream stages recorded (`upstream`: dep path -> producing stage) and from the current
+    `code` files."""
     md5s = _lock_md5s(lock)
-    rerun = "run `dvc repro evaluate` and commit dvc.lock with the metrics"
-    if ("evaluate", "outs", str(metrics_path)) not in md5s:
-        return [f"dvc.lock has no `evaluate` stage output for {metrics_path}: {rerun}"]
+    rerun = f"run `dvc repro {stage}` and commit dvc.lock with the metrics"
+    if (stage, "outs", str(metrics_path)) not in md5s:
+        return [f"dvc.lock has no `{stage}` stage output for {metrics_path}: {rerun}"]
     failures = []
-    if md5s[("evaluate", "outs", str(metrics_path))] != _md5(metrics_path):
-        failures.append(f"{metrics_path} is not the file `dvc repro evaluate` produced: {rerun}")
-    index = md5s.get(("index_scenes", "outs", "data/index"))
-    if index and md5s.get(("evaluate", "deps", "data/index")) != index:
-        failures.append(f"metrics were computed on a different index than `index_scenes` built: {rerun}")
-    for dep in (str(QUERIES), "kagami/evaluate.py"):
-        recorded = md5s.get(("evaluate", "deps", dep))
+    if md5s[(stage, "outs", str(metrics_path))] != _md5(metrics_path):
+        failures.append(f"{metrics_path} is not the file `dvc repro {stage}` produced: {rerun}")
+    for dep, producer in upstream.items():
+        produced = md5s.get((producer, "outs", dep))
+        if produced and md5s.get((stage, "deps", dep)) != produced:
+            failures.append(f"metrics were computed on a different {dep} than `{producer}` built: {rerun}")
+    for dep in code:
+        recorded = md5s.get((stage, "deps", dep))
         if recorded and Path(dep).exists() and recorded != _md5(Path(dep)):
             failures.append(f"{dep} changed since the metrics were computed: {rerun}")
     return failures
+
+
+def lock_failures(metrics_path: Path = METRICS, lock: Path = Path("dvc.lock")) -> list[str]:
+    """Search metrics must come from the index `index_scenes` built and the current queries and eval code."""
+    return stage_failures(
+        "evaluate", metrics_path, {"data/index": "index_scenes"}, [str(QUERIES), "kagami/evaluate.py"], lock
+    )
 
 
 @dataclass

@@ -7,3 +7,5 @@ __pycache__/
 data/cache/
 data/thumbnails/
 evals/reports/
+mlflow.db
+mlruns/
