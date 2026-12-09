@@ -125,7 +125,7 @@ def test_evaluate_reports_warm_cold_and_mixed_views(parts):
     assert set(metrics["warm"]) >= {"popularity", "als", "two_tower", "hybrid", "n_users"}
     assert set(metrics["cold"]) >= {"popularity", "two_tower", "hybrid", "n_users"} and "als" not in metrics["cold"]
     assert set(metrics["mixed"]) >= {"als", "hybrid", "hybrid_slots", "n_users"}
-    assert metrics["provenance"]["n_cold_shows"] == 2
+    assert metrics["provenance"]["n_cold_shows"] == 2 and metrics["provenance"]["n_unrated_shows"] == 2  # 9, 19
     assert metrics["warm"]["hybrid"]["recall_at_20"] > metrics["warm"]["popularity"]["recall_at_20"] - 1e-9
     assert np.isclose(sum(metrics["feature_gain"].values()), 1, atol=1e-3)
     flat = hybrid.gated(metrics)

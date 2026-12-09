@@ -5,6 +5,7 @@
 
 Eval protocol (one split, everything retrained on it):
 - `cold_frac` of the rated shows are "cold": all their ratings are removed from training, as for a new release.
+  Catalogue shows nobody rated join the cold pool as distractors (they are never targets), as they do when serving.
 - Test users (the M4 split) and a disjoint set of `ranker_users` each have `test_frac` of their likes held out.
 - ALS and the two-tower model train on what remains; the ranker learns from the ranker users' held-out likes.
 - warm: rank every warm show for each test user against their held-out warm likes (popularity, ALS, two-tower, hybrid)
@@ -285,8 +286,7 @@ def evaluate(
     log.info("ranker: %d candidates for %d users, %.3f positive", len(r), len(rows_r), labels.mean())
     booster = fit_ranker(x, r, labels, p)
 
-    cold_mask = np.zeros(len(ids), bool)
-    cold_mask[sp.cold] = True
+    cold_mask = scorer.unknown  # the held-out cold shows plus any show nobody rated, as HybridModel.cold when serving
     warm_t, cold_t = sp.test["warm"], sp.test["cold"]
     mixed_t = {u: np.union1d(warm_t.get(u, []), cold_t.get(u, [])).astype(int) for u in {*warm_t, *cold_t}}
     rows_t, _ = users_rows(mixed_t)
@@ -329,6 +329,7 @@ def evaluate(
         "n_train_ratings": len(sp.train),
         "n_shows": len(ids),
         "n_cold_shows": len(sp.cold),
+        "n_unrated_shows": int(cold_mask.sum()) - len(sp.cold),
         "n_ranker_users": len(rows_r),
     }
     metrics["params"] = {"als": asdict(als_p), "two_tower": asdict(tt_p), "ranker": asdict(p)}
