@@ -325,8 +325,8 @@ stages:
     deps:
     - path: kagami/events.py
       hash: md5
-      md5: 878b2a2c0662572fc4ef7ae3f16a1b09
-      size: 7719
+      md5: 1c49aff8b163ce649114ada7e9451d14
+      size: 10933
     outs:
     - path: data/processed/events.parquet
       hash: md5

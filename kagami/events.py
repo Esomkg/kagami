@@ -15,7 +15,6 @@ import logging
 import os
 import socket
 import threading
-import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -147,15 +146,21 @@ class S3Sink:
         self.prefix = prefix if not prefix or prefix.endswith("/") else prefix + "/"
         if client is None:
             import boto3
+            from botocore.config import Config
 
-            client = boto3.client("s3", region_name=settings.aws_region)
+            # Bounded timeouts/retries so a graceful shutdown flush finishes within ECS's stop timeout.
+            cfg = Config(connect_timeout=5, read_timeout=10, retries={"max_attempts": 2})
+            client = boto3.client("s3", region_name=settings.aws_region, config=cfg)
         self.client, self.flush_s, self.max_records = client, flush_s, max_records
         self.buffer: list[dict] = []
         self.lock = threading.Lock()
         self.host = f"{socket.gethostname()}-{os.getpid()}"
+        self._stop = threading.Event()
+        self._thread: threading.Thread | None = None
         if start:
-            threading.Thread(target=self._loop, name="kagami-events-s3", daemon=True).start()
-            atexit.register(self.flush)
+            self._thread = threading.Thread(target=self._loop, name="kagami-events-s3", daemon=True)
+            self._thread.start()
+            atexit.register(self.close)
 
     def write(self, records: list[dict]) -> None:
         with self.lock:
@@ -178,9 +183,15 @@ class S3Sink:
             except Exception as err:  # noqa: BLE001 - never fail a request over analytics
                 log.warning("dropped %d events: %s", len(rows), err)
 
+    def close(self, timeout: float = 20.0) -> None:
+        """Stop the periodic flusher, wait for any in-flight upload, then flush remaining buffered events."""
+        self._stop.set()
+        if self._thread is not None and self._thread.is_alive():
+            self._thread.join(timeout=timeout)
+        self.flush()
+
     def _loop(self) -> None:
-        while True:
-            time.sleep(self.flush_s)
+        while not self._stop.wait(self.flush_s):
             self.flush()
 
 

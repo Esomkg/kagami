@@ -183,6 +183,36 @@ def test_s3_sink_writes_firehose_layout_that_export_reads():
     assert df["type"].tolist() == ["search", "search", "click"]
 
 
+def test_s3_sink_close_waits_for_in_flight_upload_and_flushes_remainder():
+    import threading
+
+    started, release = threading.Event(), threading.Event()
+    uploaded: list[bytes] = []
+
+    class SlowClient:
+        def put_object(self, Bucket, Key, Body, **kw):
+            if not started.is_set():
+                started.set()
+                release.wait(timeout=5)
+            uploaded.append(Body)
+
+    sink = S3Sink("s3://bucket/events", client=SlowClient(), flush_s=0.02, max_records=100, start=True)
+    sink.write([record(VISITOR, {"type": "like", "anime_id": 1})])
+    assert started.wait(timeout=2)
+    # Buffer a second event while the first batch is still in flight
+    sink.write([record(VISITOR, {"type": "like", "anime_id": 2})])
+    closed = threading.Event()
+    t = threading.Thread(target=lambda: (sink.close(timeout=5), closed.set()))
+    t.start()
+    # close() must not return while the periodic worker's upload is still blocked
+    assert not closed.wait(timeout=0.1)
+    release.set()
+    t.join(timeout=2)
+    assert closed.is_set()
+    rows = [json.loads(line) for body in uploaded for line in gzip.decompress(body).decode().splitlines()]
+    assert sorted(r["anime_id"] for r in rows) == [1, 2]
+
+
 def _events(rows: list[dict]) -> pd.DataFrame:
     return to_frame(json.dumps(r) for r in rows)
 

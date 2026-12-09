@@ -9,6 +9,7 @@ import threading
 import time
 import uuid
 from collections import deque
+from contextlib import asynccontextmanager
 from functools import lru_cache
 from pathlib import Path
 from typing import Annotated
@@ -246,7 +247,15 @@ def create_app(
     online: OnlineFeatures | None = None,
     events_limiter: EventsRateLimiter | None = None,
 ) -> FastAPI:
-    app = FastAPI(title="Kagami", version="0.1.0", description="Multimodal anime scene search")
+    event_sink = sink or default_sink()
+
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI):
+        yield
+        if hasattr(event_sink, "close"):
+            event_sink.close()
+
+    app = FastAPI(title="Kagami", version="0.1.0", description="Multimodal anime scene search", lifespan=lifespan)
 
     app.add_middleware(LimitUploadSize)
     # Added last so it is the outermost middleware: even the 413 above carries CORS headers.
@@ -267,7 +276,6 @@ def create_app(
             raise HTTPException(503, "no recommender model: run `dvc repro train_als`")
         return model
 
-    event_sink = sink or default_sink()
     limiter = events_limiter or EventsRateLimiter(
         max_requests=settings.events_rate_limit,
         max_visitors=settings.events_max_visitors_per_ip,
