@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { useEffect, useRef } from "react";
 import type { AnimeSummary } from "@/lib/api";
 
 type Props = {
@@ -14,6 +15,11 @@ type Props = {
 
 /** A horizontally scrolling row of key-art posters. */
 export function PosterRow({ title, subtitle, items, onOpen, isLiked, compact }: Props) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const ids = items.map((a) => a.anime_id).join(",");
+  // new results start from their top pick, not wherever the previous row was scrolled to
+  useEffect(() => scroller.current?.scrollTo({ left: 0 }), [ids]);
+
   if (!items.length) return null;
   return (
     <section>
@@ -21,7 +27,7 @@ export function PosterRow({ title, subtitle, items, onOpen, isLiked, compact }: 
         <h3 className="text-xs uppercase tracking-widest text-moon/50">{title}</h3>
         {subtitle && <p className="truncate text-xs text-moon/40">{subtitle}</p>}
       </div>
-      <div className="scrollbar-none -mx-6 flex gap-3 overflow-x-auto px-6 pb-1">
+      <div ref={scroller} className="scrollbar-none -mx-6 flex gap-3 overflow-x-auto px-6 pb-1">
         {items.map((a, i) => (
           <motion.button
             key={a.anime_id}
