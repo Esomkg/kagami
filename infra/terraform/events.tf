@@ -122,6 +122,11 @@ data "aws_iam_policy_document" "task" {
     actions   = ["s3:GetObject"]
     resources = ["${aws_s3_bucket.events.arn}/${local.feast_registry_key}"]
   }
+  statement {
+    sid       = "FeastRegistryBucket" # Feast's S3 registry calls HeadBucket first
+    actions   = ["s3:ListBucket"]
+    resources = [aws_s3_bucket.events.arn]
+  }
 }
 
 resource "aws_iam_role_policy" "task" {
