@@ -9,3 +9,7 @@ data/thumbnails/
 evals/reports/
 mlflow.db
 mlruns/
+.terraform/
+*.tfstate*
+infra/terraform/backend.hcl
+infra/terraform/terraform.tfvars

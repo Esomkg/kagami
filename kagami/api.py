@@ -11,12 +11,13 @@ from typing import Annotated
 from urllib.parse import quote
 
 import numpy as np
-from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, UploadFile
+from fastapi import Depends, FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel, Field
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from kagami.config import settings
 from kagami.embeddings import Embedder, get_embedder
@@ -129,22 +130,40 @@ def _local_url(url: str) -> str:
     return f"/thumbnails/{quote(url.rsplit('/', 1)[-1])}"
 
 
+class LimitUploadSize:
+    """Caps POST bodies before the multipart parser spools them to disk, including chunked uploads without a length."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http" or scope["method"] != "POST":
+            return await self.app(scope, receive, send)
+        limit = settings.max_upload_mb * 1024 * 1024 + 64 * 1024  # file plus multipart framing
+        too_large = HTTPException(413, f"image larger than {settings.max_upload_mb} MB")
+        length = dict(scope["headers"]).get(b"content-length", b"")
+        if length.isdigit() and int(length) > limit:
+            response = JSONResponse({"detail": too_large.detail}, status_code=413)
+            return await response(scope, receive, send)
+        received = 0
+
+        async def limited() -> Message:
+            nonlocal received
+            message = await receive()
+            received += len(message.get("body", b""))
+            if received > limit:
+                raise too_large  # FastAPI re-raises HTTPExceptions from body parsing as they are
+            return message
+
+        await self.app(scope, limited, send)
+
+
 def create_app(
     store: VectorStore | None = None, embedder: Embedder | None = None, recommender: AlsModel | None = None
 ) -> FastAPI:
     app = FastAPI(title="Kagami", version="0.1.0", description="Multimodal anime scene search")
 
-    @app.middleware("http")
-    async def limit_upload_size(request: Request, call_next):
-        # Reject oversized uploads from Content-Length before the multipart body is spooled to disk.
-        # Chunked uploads without a length still hit the per-file check in search_image.
-        if request.method == "POST":
-            length = request.headers.get("content-length")
-            limit = settings.max_upload_mb * 1024 * 1024 + 64 * 1024  # file plus multipart framing
-            if length and length.isdigit() and int(length) > limit:
-                return JSONResponse({"detail": f"image larger than {settings.max_upload_mb} MB"}, status_code=413)
-        return await call_next(request)
-
+    app.add_middleware(LimitUploadSize)
     # Added last so it is the outermost middleware: even the 413 above carries CORS headers.
     app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["GET", "POST"])
 

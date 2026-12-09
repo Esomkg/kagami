@@ -1,0 +1,6 @@
+# What the API container needs: the base stack plus SigLIP for embedding queries. CPU wheels: pip install -r requirements-serve.txt --extra-index-url https://download.pytorch.org/whl/cpu
+-r requirements.txt
+torch>=2.3
+transformers>=4.45,<5
+sentencepiece>=0.2
+protobuf>=4
