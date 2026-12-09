@@ -12,20 +12,23 @@ type Props = {
   isLiked: (id: number) => boolean;
   /** changes when the visitor may have clicked something, so the row picks up their online features */
   refresh?: number;
+  /** true while the row is hidden (drawer open): no fetch, so every logged exposure is one the visitor can see */
+  paused?: boolean;
 };
 
 /** Landing-page recommendations from the visitor's likes; "popular" until they like something the model knows. */
-export function ForYou({ likes, onOpen, isLiked, refresh = 0 }: Props) {
+export function ForYou({ likes, onOpen, isLiked, refresh = 0, paused = false }: Props) {
   const [recs, setRecs] = useState<RecommendResponse | null>(null);
   const ids = likes.map((a) => a.anime_id).join(",");
 
   useEffect(() => {
+    if (paused) return;
     const ctl = new AbortController();
     recommend(ids ? ids.split(",").map(Number) : [], 18, ctl.signal, visitorId())
       .then(setRecs)
       .catch(() => ctl.signal.aborted || setRecs(null));
     return () => ctl.abort();
-  }, [ids, refresh]);
+  }, [ids, refresh, paused]);
 
   const personal = recs?.fallback === null;
   const because = likes

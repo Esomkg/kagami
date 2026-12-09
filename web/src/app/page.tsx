@@ -176,7 +176,7 @@ function Kagami() {
           </AnimatePresence>
         </motion.section>
       )}
-      {hero && <ForYou likes={likes} onOpen={openAnime} isLiked={isLiked} refresh={refresh} />}
+      {hero && <ForYou likes={likes} onOpen={openAnime} isLiked={isLiked} refresh={refresh} paused={open !== null} />}
 
       {!hero && result?.count === 0 && !busy && (
         <p className="mt-16 text-center text-moon/50">Nothing matches those filters. Try clearing some.</p>
