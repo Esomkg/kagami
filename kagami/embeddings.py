@@ -36,7 +36,8 @@ class SiglipEmbedder:
         self.device = device
         self.model = AutoModel.from_pretrained(model_name).to(device).eval()
         self.processor = AutoProcessor.from_pretrained(model_name)
-        self.dim = int(self.model.config.text_config.projection_size or self.model.config.text_config.hidden_size)
+        text_cfg = self.model.config.text_config
+        self.dim = int(getattr(text_cfg, "projection_size", None) or text_cfg.hidden_size)  # absent before 4.47
 
     def embed_images(self, images: list[Image.Image]) -> np.ndarray:
         out = []
