@@ -16,7 +16,7 @@ using poster art, synopsis text and viewing history together.
 | M1 | Scene indexing + `/search` API (SigLIP embeddings, pgvector) | ✅ |
 | M2 | Search evaluation gate (precision@10, nDCG@10, hit@k, MRR in CI) | ✅ |
 | M3 | Frontend v1 (Next.js) | ✅ |
-| M4 | Recommender baseline (popularity, ALS) + MLflow | |
+| M4 | Recommender baseline (popularity, ALS) + MLflow | ✅ |
 | M5 | Multimodal two-tower recommender + LightGBM ranker, Feast | |
 | M6 | AWS deployment with Terraform, ECS canary | |
 | M7 | Online loop: events, A/B tests, drift, scheduled retraining | |
@@ -78,6 +78,39 @@ different index or query set than `dvc.lock` records, fall below `evals/threshol
 `evals/baseline.json`. The eval also compares query templates: wrapping queries as "an anime screenshot of …" lowered
 precision@10 from 0.378 to 0.328, so queries are embedded as typed.
 
+## Recommender
+
+`dvc repro` also trains a collaborative-filtering baseline from public MyAnimeList lists:
+
+| Stage | What it does |
+|---|---|
+| `ingest_ratings` | Downloads the [User-Animelist-Dataset](https://huggingface.co/datasets/mramazan/User-Animelist-Dataset) (CC BY 4.0, pinned revision, cached in `data/cache/ratings/`), joins it to the catalogue by MAL id, samples 100k users with ≥10 list entries → `data/processed/ratings.parquet` (8.5M rows, 1,900 shows) |
+| `train_als` | Implicit-feedback ALS (`implicit`, 64 factors): every list entry is a positive, weighted by its score; unscored entries count as a 5 → `data/models/als` |
+| `evaluate_recs` | Holds out 20% of each user's 8+ rated shows, ranks the rest of the catalogue, and compares ALS with a most-popular baseline → `metrics/recs.json` |
+
+| Metric (@20, 20k test users) | ALS | Popularity |
+|---|---|---|
+| recall | 0.546 | 0.285 |
+| nDCG | 0.458 | 0.221 |
+| hit rate | 0.928 | 0.726 |
+| catalogue coverage | 0.781 | 0.081 |
+
+CI runs `python -m kagami.recsys.evaluate check`: metrics must match the data and params in `dvc.lock`, clear
+`evals/recs_thresholds.yaml` (including ALS nDCG ≥ 1.5× popularity) and stay within 0.02 of `evals/recs_baseline.json`.
+`python -m kagami.recsys.evaluate tune --grid '{"factors": [32, 64, 128]}'` grid-searches on a validation split; with
+`requirements-ml.txt` installed, tuning and eval runs are logged to MLflow (`mlflow ui --backend-store-uri sqlite:///mlflow.db`).
+
+The API serves the model:
+
+```bash
+curl -X POST localhost:8080/recommend -H 'content-type: application/json' -d '{"liked": [9253, 1535], "k": 10}'   # Steins;Gate, Death Note
+curl "localhost:8080/recommend/similar/21?k=10"   # fans of ONE PIECE also liked
+```
+
+`/recommend` folds the liked shows into a user vector at request time, so it works for anonymous visitors; with no
+known likes it returns the most popular shows (`"fallback": "popularity"`). The frontend keeps likes in
+localStorage and shows "For you" on the home page and "Fans also liked" in the show drawer.
+
 ## Data
 
 | Dataset | Source | Contract |
@@ -104,8 +137,9 @@ kagami/
   index.py           `python -m kagami.index build | load-pg`
   api.py             FastAPI app
   evaluate.py        offline search eval + CI gate
+  recsys/            ratings ingestion, ALS model, recommender eval + CI gate
 tests/               unit tests (no network, no model download; Postgres tests run when KAGAMI_TEST_PG_DSN is set)
-dvc.yaml             data pipeline: ingest_anilist -> index_scenes -> evaluate
+dvc.yaml             pipelines: ingest_anilist -> index_scenes -> evaluate; ingest_ratings -> train_als -> evaluate_recs
 web/                 Next.js frontend
-evals/               search queries, thresholds and baseline for the quality gate
+evals/               search queries, thresholds and baselines for the search and recommender gates
 ```

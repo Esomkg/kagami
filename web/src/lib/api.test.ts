@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { API_BASE, imageUrl, sceneLink, search } from "./api";
+import type { AnimeSummary } from "./api";
+import { API_BASE, fansAlsoLiked, imageUrl, recommend, sceneLink, search } from "./api";
+import { readLikes, toggled } from "./likes";
 
 describe("imageUrl", () => {
   it("prefixes API-served thumbnails and leaves remote images alone", () => {
@@ -48,5 +50,41 @@ describe("search", () => {
       vi.fn().mockResolvedValue(new Response(JSON.stringify({ detail: "image larger than 10 MB" }), { status: 413 })),
     );
     await expect(search({ mode: "text", q: "x" }, {})).rejects.toThrow("image larger than 10 MB");
+  });
+});
+
+describe("recommend", () => {
+  it("posts the liked ids and treats an unrated show as having no fans", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ count: 0, known: 0, fallback: "popularity", results: [] })))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ detail: "no ratings for this anime" }), { status: 404 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ results: [{ score: 0.9, anime: { anime_id: 2 } }] })));
+    vi.stubGlobal("fetch", fetchMock);
+
+    expect((await recommend([1, 2], 5)).fallback).toBe("popularity");
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe(`${API_BASE}/recommend`);
+    expect(JSON.parse(init.body)).toEqual({ liked: [1, 2], k: 5 });
+
+    expect(await fansAlsoLiked(7)).toBeNull();
+    expect((await fansAlsoLiked(1, 3))?.[0].anime.anime_id).toBe(2);
+    expect(fetchMock.mock.calls[2][0]).toBe(`${API_BASE}/recommend/similar/1?k=3`);
+  });
+});
+
+describe("likes", () => {
+  const a = { anime_id: 1, title: "A" } as AnimeSummary;
+  const b = { anime_id: 2, title: "B" } as AnimeSummary;
+
+  it("toggles a show in and out, newest first", () => {
+    expect(toggled([a], b)).toEqual([b, a]);
+    expect(toggled([b, a], a)).toEqual([b]);
+  });
+
+  it("reads stored likes defensively", () => {
+    expect(readLikes({ getItem: () => JSON.stringify([a, { nope: 1 }]) })).toEqual([a]);
+    expect(readLikes({ getItem: () => "not json" })).toEqual([]);
+    expect(readLikes({ getItem: () => null })).toEqual([]);
   });
 });
