@@ -1,7 +1,7 @@
 """Feast online features per visitor: recent clicks and likes, counts. Updated from /events, read by /recommend.
 
 python -m kagami.online apply         # register the feature view (creates the SQLite DB or DynamoDB table)
-python -m kagami.online materialize   # rebuild every visitor's row from data/processed/events.parquet
+python -m kagami.online materialize   # backfill visitors with no row yet from data/processed/events.parquet
 """
 
 from __future__ import annotations
@@ -124,6 +124,21 @@ def build_frame(events: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=["visitor_id", "event_timestamp", *FEATURES])
 
 
+def materialize(store: OnlineFeatures, events: pd.DataFrame, chunk: int = 500) -> int:
+    """Push activity for visitors the online store has no row for. Live rows are newer than any export: kept."""
+    acts = list(activities(events).items())
+    pushed = 0
+    for start in range(0, len(acts), chunk):
+        part = dict(acts[start : start + chunk])
+        with store.lock:
+            live = store.get_many(list(part))
+            missing = {v: a for v, a in part.items() if v not in live}
+            if missing:
+                store.push(missing)
+        pushed += len(missing)
+    return pushed
+
+
 _default: OnlineFeatures | None = None
 _default_lock = threading.Lock()
 _retry_at = 0.0
@@ -162,12 +177,8 @@ def main() -> None:
         store.apply()
         log.info("applied %s from %s", VIEW, settings.feast_repo / settings.feast_yaml)
         return
-    events = pd.read_parquet(args.events)
-    acts = activities(events)
-    for start in range(0, len(acts), 500):
-        chunk = dict(list(acts.items())[start : start + 500])
-        store.push(chunk)
-    log.info("pushed %d visitors' activity to the online store", len(acts))
+    pushed = materialize(store, pd.read_parquet(args.events))
+    log.info("backfilled %d visitors' activity into the online store", pushed)
 
 
 if __name__ == "__main__":

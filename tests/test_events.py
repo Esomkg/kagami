@@ -197,6 +197,21 @@ def test_feast_online_store_roundtrip(feast_repo):
     assert store.get(VISITOR) == Activity([9, 5], [7], 2, 0)
 
 
+def test_materialize_keeps_live_rows(feast_repo):
+    from kagami.online import materialize
+
+    feast_repo.update("visitor-live", [{"type": "click", "anime_id": 3}])
+    events = _events(
+        [
+            record("visitor-live", {"type": "click", "anime_id": 1}),
+            record("visitor-new1", {"type": "click", "anime_id": 2}),
+        ]
+    )
+    assert materialize(feast_repo, events) == 1
+    assert feast_repo.get("visitor-live").recent_clicks == [3]
+    assert feast_repo.get("visitor-new1").recent_clicks == [2]
+
+
 def test_recent_clicks_shape_recommendations(tmp_path, sink, feast_repo):
     from kagami.recsys.als import AlsModel
     from tests.test_recsys import PARAMS
