@@ -36,9 +36,9 @@ variable "task_cpu" {
 }
 
 variable "task_memory" {
-  description = "MiB; SigLIP, the scene index and the recommenders need about 1.5 GB"
+  description = "MiB; a task serving SigLIP, the scene index and the hybrid recommender uses about 0.5 GB"
   type        = number
-  default     = 3072
+  default     = 2048
 }
 
 variable "desired_count" {

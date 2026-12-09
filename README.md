@@ -159,7 +159,7 @@ browser ──HTTPS──▶ CloudFront ──▶ S3            static Next.js e
 Everything is in `infra/terraform` (eu-north-1, default VPC, no NAT gateway):
 
 - **API image** (`Dockerfile`): code, SigLIP weights and the DVC serving artefacts (catalogue, scene index, ALS,
-  two-tower, ranker, content features) baked in, so a task starts without network calls. 1 vCPU / 3 GB.
+  two-tower, ranker, content features) baked in, so a task starts without network calls. 1 vCPU / 2 GB.
 - **Frontend**: `next build` writes a static export; CloudFront serves it from a private bucket and forwards API
   paths to the ALB, so the browser calls the API on the same HTTPS origin.
 - **Canary deploys**: with `alb_enabled = true`, ECS sends 10% of traffic to a new revision, bakes for 5 minutes,
