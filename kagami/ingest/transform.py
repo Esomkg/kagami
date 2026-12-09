@@ -61,8 +61,8 @@ def to_row(media: dict, min_tag_rank: int = settings.min_tag_rank) -> dict:
 NULLABLE_INT_COLS = ["mal_id", "episodes", "duration_min", "season_year", "average_score"]
 
 
-def to_frame(records: list[dict]) -> pd.DataFrame:
-    df = pd.DataFrame([to_row(m) for m in records])
+def to_frame(records: list[dict], min_tag_rank: int = settings.min_tag_rank) -> pd.DataFrame:
+    df = pd.DataFrame([to_row(m, min_tag_rank) for m in records])
     df = df.drop_duplicates("anime_id", keep="first").reset_index(drop=True)
     for col in NULLABLE_INT_COLS:
         df[col] = df[col].astype("Int64")

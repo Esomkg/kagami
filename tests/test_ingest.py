@@ -124,3 +124,9 @@ def test_cli_keeps_previous_snapshot_when_validation_fails(anilist_page, tmp_pat
         ingest_cli.run(limit=3, client=_client())
     assert raw.read_text() == "previous snapshot\n"
     assert not (tmp_path / "processed" / "anime.parquet").exists()
+
+
+def test_min_tag_rank_controls_tags(anilist_page):
+    media = anilist_page["data"]["Page"]["media"]
+    strict, loose = to_frame(media, min_tag_rank=95), to_frame(media, min_tag_rank=0)
+    assert sum(map(len, strict["tags"])) < sum(map(len, loose["tags"]))

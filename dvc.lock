@@ -1,12 +1,12 @@
 schema: '2.0'
 stages:
   ingest_anilist:
-    cmd: python -m kagami.ingest --limit 2000
+    cmd: python -m kagami.ingest --limit 2000 --min-tag-rank 60
     deps:
     - path: kagami/ingest
       hash: md5
-      md5: 6bfb56f5595400daf56ecd896bf617a4.dir
-      size: 16574
+      md5: ec9c54182fea5afb4059f6727d676a02.dir
+      size: 17072
       nfiles: 8
     - path: kagami/schemas.py
       hash: md5
@@ -15,6 +15,7 @@ stages:
     params:
       params.yaml:
         ingest.limit: 2000
+        ingest.min_tag_rank: 60
     outs:
     - path: data/processed/anime.parquet
       hash: md5

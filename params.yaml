@@ -1,2 +1,3 @@
 ingest:
   limit: 2000
+  min_tag_rank: 60

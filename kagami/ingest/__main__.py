@@ -19,11 +19,11 @@ from kagami.schemas import AnimeSchema
 log = logging.getLogger("kagami.ingest")
 
 
-def run(limit: int, client: AniListClient | None = None) -> pd.DataFrame:
+def run(limit: int, min_tag_rank: int = settings.min_tag_rank, client: AniListClient | None = None) -> pd.DataFrame:
     client = client or AniListClient()
     records = list(client.iter_popular_anime(limit))
     # Validate before writing anything, so a rejected refresh leaves the previous raw + processed pair intact.
-    df = AnimeSchema.validate(to_frame(records), lazy=True)
+    df = AnimeSchema.validate(to_frame(records, min_tag_rank), lazy=True)
     settings.raw_dir.mkdir(parents=True, exist_ok=True)
     settings.processed_dir.mkdir(parents=True, exist_ok=True)
     raw_path = settings.raw_dir / "anilist_anime.jsonl"
@@ -39,9 +39,10 @@ def run(limit: int, client: AniListClient | None = None) -> pd.DataFrame:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--limit", type=int, default=2000)
+    parser.add_argument("--min-tag-rank", type=int, default=settings.min_tag_rank)
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
-    run(args.limit)
+    run(args.limit, args.min_tag_rank)
 
 
 if __name__ == "__main__":
