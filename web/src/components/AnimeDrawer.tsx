@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import type { AnimeDetail, AnimeSummary, RecommendResponse } from "@/lib/api";
 import { fansAlsoLiked, getAnime, imageUrl, KIND_LABEL, sceneLink } from "@/lib/api";
+import { track } from "@/lib/events";
 import { PosterRow } from "./PosterRow";
 
 /** The show to display, and the scene image that led to it (search results) if any. */
@@ -170,7 +171,10 @@ export function AnimeDrawer({ target, onClose, onSimilar, onOpenAnime, liked, on
                   title={fans.model === "content" ? "Similar art & story" : "Fans also liked"}
                   subtitle={fans.model === "content" ? "no ratings yet: matched by poster and synopsis" : "from 100k MyAnimeList lists"}
                   items={fans.results.map((r) => r.anime)}
-                  onOpen={onOpenAnime}
+                  onOpen={(anime, position) => {
+                    track({ type: "click", surface: "drawer", anime_id: anime.anime_id, position });
+                    onOpenAnime(anime);
+                  }}
                   isLiked={isLiked}
                   compact
                 />

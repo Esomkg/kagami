@@ -1,0 +1,104 @@
+name: retrain
+
+# Weekly: export visitor events from S3, check drift, report the A/B test, retrain the recommenders on MyAnimeList
+# ratings plus visitor likes and clicks, and run the same quality gates as CI. If the models changed and every gate
+# passes, commit dvc.lock and the metrics to main, push the artefacts to the DVC remote and deploy.
+on:
+  schedule:
+    - cron: "0 4 * * 1" # Mondays 04:00 UTC
+  workflow_dispatch:
+
+env:
+  PYTHON_VERSION: "3.11"
+
+jobs:
+  retrain:
+    if: vars.AWS_DEPLOY_ROLE_ARN != '' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write # commits the retrained dvc.lock and metrics
+      id-token: write
+    concurrency:
+      group: retrain
+      cancel-in-progress: false
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION || 'eu-north-1' }}
+      PROJECT: ${{ vars.KAGAMI_PROJECT || 'kagami' }}
+      KAGAMI_ONLINE_FEATURES: "false"
+    outputs:
+      deploy: ${{ steps.commit.outputs.deploy }}
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - run: pip install -r requirements-ml.txt "dvc[s3]>=3.50,<4" --extra-index-url https://download.pytorch.org/whl/cpu
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Pull data and models
+        run: |
+          dvc remote add --local --force --default s3 "${{ vars.DVC_REMOTE }}"
+          dvc pull ingest_anilist index_scenes ingest_ratings content_features build_interactions train_als train_two_tower train_ranker
+          account=$(aws sts get-caller-identity --query Account --output text)
+          echo "KAGAMI_EVENTS_S3_URI=s3://$PROJECT-events-$account/events/" >> "$GITHUB_ENV"
+      - name: Export events and retrain (stages only rerun when the interactions changed)
+        run: dvc repro train_ranker evaluate_recs
+      - name: Drift check
+        id: drift
+        run: |
+          python -m kagami.drift --github-output
+          cat evals/reports/drift.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: A/B test report
+        run: |
+          python -m kagami.experiments report --simulated exclude
+          cat evals/reports/ab.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Quality gates (same as CI)
+        run: |
+          python -m kagami.recsys.evaluate check
+          python -m kagami.recsys.hybrid check
+      - if: always()
+        run: cat evals/reports/recs.md evals/reports/hybrid.md >> "$GITHUB_STEP_SUMMARY" || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: evals/reports/
+      - name: Commit retrained models
+        id: commit
+        run: |
+          changed=$(python - <<'PY'
+          import subprocess, yaml
+          old = yaml.safe_load(subprocess.run(["git", "show", "HEAD:dvc.lock"], capture_output=True, text=True).stdout)
+          new = yaml.safe_load(open("dvc.lock"))
+          outs = lambda lock, s: [o["md5"] for o in lock["stages"].get(s, {}).get("outs", [])]
+          print(any(outs(old, s) != outs(new, s) for s in ("train_als", "train_two_tower", "train_ranker")))
+          PY
+          )
+          if [ "$changed" != "True" ]; then
+            echo "No new interactions: the models are unchanged."
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          dvc push
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dvc.lock metrics/
+          git commit -m "Weekly retrain on visitor events (drift: ${{ steps.drift.outputs.drift }})"
+          git push origin HEAD:main
+          echo "deploy=true" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: retrain
+    if: needs.retrain.outputs.deploy == 'true'
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/deploy.yml
+    with:
+      ref: ${{ needs.retrain.outputs.sha }}

@@ -34,3 +34,13 @@ output "ecs_cluster" {
 output "ecs_service" {
   value = aws_ecs_service.api.name
 }
+
+output "events_s3_uri" {
+  description = "Where the API writes visitor events; KAGAMI_EVENTS_S3_URI for `python -m kagami.events export`"
+  value       = "s3://${aws_s3_bucket.events.id}/events/"
+}
+
+output "feast_registry" {
+  description = "KAGAMI_FEAST_REGISTRY for `KAGAMI_FEAST_YAML=feature_store.aws.yaml python -m kagami.online apply`"
+  value       = local.feast_registry_uri
+}

@@ -1,0 +1,105 @@
+name: deploy
+
+# Ships a commit that passed every gate: the API image (code + DVC serving artefacts + SigLIP) to ECS through a
+# canary when the ALB is on, the Feast feature view, and the static frontend to S3/CloudFront. Called by ci.yml on
+# pushes to main and by retrain.yml after a retrain passes the gates.
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit to deploy
+        required: true
+        type: string
+
+env:
+  PYTHON_VERSION: "3.11"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-main
+      cancel-in-progress: false
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION || 'eu-north-1' }}
+      PROJECT: ${{ vars.KAGAMI_PROJECT || 'kagami' }} # Terraform's `project`
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - name: Skip if a newer commit is on main
+        id: latest
+        run: |
+          head=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [ "$head" = "${{ inputs.ref }}" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "main is at $head; skipping"; fi
+      - if: steps.latest.outputs.ok == 'true'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - if: steps.latest.outputs.ok == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Pull serving artefacts (the ones the gates checked, per dvc.lock)
+        if: steps.latest.outputs.ok == 'true'
+        run: |
+          pip install "dvc[s3]>=3.50,<4"
+          dvc remote add --local --force --default s3 "${{ vars.DVC_REMOTE }}"
+          dvc pull ingest_anilist index_scenes train_als content_features train_two_tower train_ranker
+      # Registers the feature view in the S3 registry the API reads; Terraform owns the DynamoDB table.
+      - name: Apply Feast feature view
+        if: steps.latest.outputs.ok == 'true'
+        run: |
+          pip install -r requirements.txt
+          account=$(aws sts get-caller-identity --query Account --output text)
+          KAGAMI_FEAST_REGISTRY="s3://$PROJECT-events-$account/feast/registry.db" KAGAMI_AWS_REGION="$AWS_REGION" \
+            KAGAMI_FEAST_TABLE_PREFIX="$PROJECT" KAGAMI_FEAST_YAML=feature_store.aws.yaml python -m kagami.online apply
+      - if: steps.latest.outputs.ok == 'true'
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - name: Build and push image
+        if: steps.latest.outputs.ok == 'true'
+        id: image
+        run: |
+          IMAGE="${{ steps.ecr.outputs.registry }}/$PROJECT:${{ inputs.ref }}"
+          docker build -t "$IMAGE" .
+          docker push "$IMAGE"
+          echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
+      - if: steps.latest.outputs.ok == 'true'
+        # the image's CMD is the source of truth: drop any command a manual test registered on the latest revision
+        run: >-
+          aws ecs describe-task-definition --task-definition "$PROJECT" --query taskDefinition
+          | jq 'del(.containerDefinitions[].command, .containerDefinitions[].entryPoint)' > taskdef.json
+      - if: steps.latest.outputs.ok == 'true'
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        id: render
+        with:
+          task-definition: taskdef.json
+          container-name: api
+          image: ${{ steps.image.outputs.image }}
+      # With the ALB on, ECS shifts 10% of traffic first and rolls back if the 5xx or latency alarm fires.
+      - if: steps.latest.outputs.ok == 'true'
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: ${{ steps.render.outputs.task-definition }}
+          cluster: ${{ env.PROJECT }}
+          service: ${{ env.PROJECT }}-api
+          wait-for-service-stability: true
+      - if: steps.latest.outputs.ok == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      # The static export CloudFront serves, calling the API on the same origin.
+      - name: Build and publish frontend
+        if: steps.latest.outputs.ok == 'true'
+        working-directory: web
+        env:
+          NEXT_PUBLIC_KAGAMI_API: ""
+        run: |
+          npm ci
+          npm run build
+          aws s3 sync out "s3://${{ vars.WEB_BUCKET }}" --delete
+          aws cloudfront create-invalidation --distribution-id "${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}" --paths "/*"

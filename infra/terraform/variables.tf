@@ -41,6 +41,12 @@ variable "task_memory" {
   default     = 2048
 }
 
+variable "events_retention_days" {
+  description = "Days visitor events are kept in S3"
+  type        = number
+  default     = 400
+}
+
 variable "desired_count" {
   description = "Number of API tasks. 0 stops compute charges while keeping the infrastructure."
   type        = number

@@ -19,7 +19,7 @@ using poster art, synopsis text and viewing history together.
 | M4 | Recommender baseline (popularity, ALS) + MLflow | ✅ |
 | M5 | Multimodal two-tower recommender + LightGBM ranker, cold-start gate | ✅ |
 | M6 | AWS deployment with Terraform, ECS canary | ✅ |
-| M7 | Online loop: events, Feast online features, A/B tests, drift, scheduled retraining | |
+| M7 | Online loop: events, Feast online features, A/B tests, drift, scheduled retraining | ✅ |
 | M8 | LLM query rewrite and "why this?" explanations, cost control | |
 
 ## Quick start
@@ -152,7 +152,7 @@ which the show drawer labels "Similar art & story".
 ```
 browser ──HTTPS──▶ CloudFront ──▶ S3            static Next.js export (web/out)
                        │
-                       └── /search* /recommend* /anime/* /facets /health
+                       └── /search* /recommend* /anime/* /facets /health /events
                            ──▶ ALB (CloudFront only) ──▶ ECS Fargate: FastAPI + SigLIP + recommenders
 ```
 
@@ -170,6 +170,9 @@ Everything is in `infra/terraform` (eu-north-1, default VPC, no NAT gateway):
 - **CI deploy** (`deploy` job, `main` only, after every gate): pulls the artefacts, builds and pushes the image,
   deploys it to ECS, then syncs the frontend to S3 and invalidates CloudFront. GitHub reaches AWS through OIDC,
   so no AWS keys are stored in GitHub.
+- **Online loop**: the API writes events to an S3 bucket once a minute (kept 400 days; Firehose's layout, as
+  this account's AWS organization denies Firehose); Feast's online store is an on-demand
+  DynamoDB table and its registry sits in the same bucket. All three cost nothing while idle.
 - **Cost control**: `desired_count = 0` and `alb_enabled = false` by default. The site loads, but search is
   offline until you turn the API on.
 
@@ -192,6 +195,39 @@ Demo, then scale back to zero:
 terraform apply -var alb_enabled=true -var desired_count=1   # site_url output serves search and recommendations
 terraform apply                                              # back to $0 compute
 ```
+
+## Online loop
+
+```
+frontend ──▶ /events ──▶ JSONL in data/events (local) │ gzipped JSONL ──▶ S3 events/dt=YYYY-MM-DD/ (AWS)
+   │                └──▶ Feast online store: recent clicks/likes per visitor (SQLite │ DynamoDB)
+   └──▶ /recommend {visitor_id} ──▶ A/B arm (ALS │ hybrid) + recent clicks as seeds ──▶ exposure event
+weekly retrain.yml: export events ─▶ drift check ─▶ A/B report ─▶ dvc repro ─▶ quality gates ─▶ commit + deploy
+```
+
+- **Events**: the frontend sends searches, clicks (with the `request_id` of the row they came from) and likes to
+  `POST /events`, batched and best-effort. Visitors are anonymous: a random id in localStorage. `/recommend` logs
+  each "For you" exposure server-side, so ad blockers can't skew the A/B test. `python -m kagami.events export`
+  writes everything to `data/processed/events.parquet` (from S3 when `KAGAMI_EVENTS_S3_URI` is set).
+- **A/B test** (`kagami/experiments.py`): visitors are hashed into ALS (control) or hybrid (treatment), 50/50,
+  so their arm is sticky without stored state. `python -m kagami.experiments report` compares conversion and
+  per-visitor CTR with 95% confidence intervals, checks sample-ratio mismatch, and only calls a winner with 100+
+  visitors per arm. `KAGAMI_RECS_EXPERIMENT=""` switches it off.
+- **Online features** (`feature_repo/`, `kagami/online.py`): every click or like updates the visitor's row in
+  Feast; `/recommend` adds their last 10 clicked shows to their likes, so "For you" changes after they open a
+  show. Run `python -m kagami.online apply` once locally (SQLite); on AWS the deploy applies it to DynamoDB.
+- **Retraining on events**: the `export_events` and `build_interactions` DVC stages turn visitor likes (rating
+  10) and clicks (rating 7, below the eval's like threshold) into extra users alongside the MyAnimeList ratings.
+  Stages downstream only rerun when the interactions changed.
+- **Drift** (`kagami/drift.py`, Evidently): recent liked/clicked shows against the training data's liked shows
+  (format, genre, year, popularity), and this week's searches against last week's (mode, length, results).
+- **Scheduled retraining** (`.github/workflows/retrain.yml`, Mondays 04:00 UTC or on demand): retrains, runs
+  the same quality gates as CI, and only if the models changed and every gate passes, commits `dvc.lock` and the
+  metrics to `main`, pushes the artefacts and deploys through `deploy.yml`.
+- **Simulated traffic**: `python -m kagami.simulate --api <url> --visitors 400` replays MyAnimeList users (like 5
+  of their shows, click recommendations among their other liked shows); start the local API with
+  `KAGAMI_EVENTS_RATE_LIMIT=0 KAGAMI_EVENTS_MAX_VISITORS_PER_IP=0` so `/events` does not rate-limit the replay. Their
+  ids start `sim-`, so retraining leaves them out and the A/B report can exclude them (`--simulated exclude`).
 
 ## Data
 
@@ -219,11 +255,20 @@ kagami/
   index.py           `python -m kagami.index build | load-pg`
   api.py             FastAPI app
   evaluate.py        offline search eval + CI gate
-  recsys/            ratings ingestion, ALS, content features, two-tower, LightGBM hybrid, evals + CI gates
+  events.py          /events schema, local, S3 and Firehose sinks, `python -m kagami.events export`
+  experiments.py     A/B assignment and `python -m kagami.experiments report`
+  online.py          Feast online features per visitor
+  drift.py           Evidently drift checks
+  simulate.py        replays MyAnimeList users against a running API
+  recsys/            ratings ingestion, visitor interactions, ALS, content features, two-tower, LightGBM hybrid, evals + CI gates
 tests/               unit tests (no network, no model download; Postgres tests run when KAGAMI_TEST_PG_DSN is set)
-dvc.yaml             pipelines: ingest_anilist -> index_scenes -> evaluate; ingest_ratings -> train_als -> evaluate_recs
+dvc.yaml             pipelines: ingest_anilist -> index_scenes -> evaluate;
+                     ingest_ratings + export_events -> build_interactions -> train_als / two-tower / ranker -> evals
+feature_repo/        Feast definitions (SQLite locally, DynamoDB on AWS)
 web/                 Next.js frontend
 evals/               search queries, thresholds and baselines for the search and recommender gates
 Dockerfile           API image: code + SigLIP + DVC serving artefacts
-infra/terraform/     AWS: ECS Fargate, ALB canary, CloudFront + S3 frontend, DVC remote, GitHub OIDC deploy role
+infra/terraform/     AWS: ECS Fargate, ALB canary, CloudFront + S3 frontend, DVC remote, GitHub OIDC deploy role,
+                     S3 events bucket, DynamoDB online store
+.github/workflows/   ci.yml (tests + gates), deploy.yml (reusable), retrain.yml (weekly)
 ```

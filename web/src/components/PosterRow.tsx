@@ -8,7 +8,7 @@ type Props = {
   title: string;
   subtitle?: string;
   items: AnimeSummary[];
-  onOpen: (anime: AnimeSummary) => void;
+  onOpen: (anime: AnimeSummary, position: number) => void;
   isLiked?: (id: number) => boolean;
   compact?: boolean;
 };
@@ -33,7 +33,7 @@ export function PosterRow({ title, subtitle, items, onOpen, isLiked, compact }: 
         {items.map((a, i) => (
           <motion.button
             key={a.anime_id}
-            onClick={() => onOpen(a)}
+            onClick={() => onOpen(a, i)}
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: Math.min(i, 12) * 0.03 }}

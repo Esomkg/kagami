@@ -12,6 +12,7 @@ import { SceneCard } from "@/components/SceneCard";
 import { SearchBar } from "@/components/SearchBar";
 import type { AnimeSummary, Facets, Filters, SearchInput, SearchResponse } from "@/lib/api";
 import { getFacets, search } from "@/lib/api";
+import { track } from "@/lib/events";
 import { useLikes } from "@/lib/likes";
 
 const FILTER_KEYS = ["genre", "format", "kind", "year_min", "year_max", "per_anime"] as const;
@@ -46,7 +47,19 @@ function Kagami() {
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState<DrawerTarget | null>(null);
   const { likes, toggle, isLiked } = useLikes();
+  const [refresh, setRefresh] = useState(0);
   const openAnime = useCallback((anime: AnimeSummary) => setOpen({ anime }), []);
+  const closeDrawer = useCallback(() => {
+    setOpen(null);
+    setRefresh((n) => n + 1);
+  }, []);
+  const toggleLike = useCallback(
+    (anime: AnimeSummary) => {
+      track({ type: isLiked(anime.anime_id) ? "unlike" : "like", surface: "drawer", anime_id: anime.anime_id });
+      toggle(anime);
+    },
+    [isLiked, toggle],
+  );
   const abort = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -75,7 +88,10 @@ function Kagami() {
     setBusy(true);
     setError(null);
     search(input, filters, ctl.signal)
-      .then(setResult)
+      .then((r) => {
+        setResult(r);
+        track({ type: "search", surface: "search", mode: r.mode, query: r.query ?? undefined, results: r.count });
+      })
       .catch((e: Error) => {
         if (e.name === "AbortError") return;
         setResult(null); // don't show the previous search's scenes under the failed one
@@ -152,12 +168,15 @@ function Kagami() {
         >
           <AnimatePresence mode="popLayout">
             {result.results.map((hit, i) => (
-              <SceneCard key={hit.scene_id} hit={hit} index={i} topScore={result.results[0]?.score ?? 1} onOpen={(h) => setOpen({ anime: h.anime, image: h.image_url })} onSimilar={(h) => similar(h.scene_id, h.anime.title)} />
+              <SceneCard key={hit.scene_id} hit={hit} index={i} topScore={result.results[0]?.score ?? 1} onOpen={(h) => {
+                  track({ type: "click", surface: "search", anime_id: h.anime.anime_id, position: i });
+                  setOpen({ anime: h.anime, image: h.image_url });
+                }} onSimilar={(h) => similar(h.scene_id, h.anime.title)} />
             ))}
           </AnimatePresence>
         </motion.section>
       )}
-      {hero && <ForYou likes={likes} onOpen={openAnime} isLiked={isLiked} />}
+      {hero && <ForYou likes={likes} onOpen={openAnime} isLiked={isLiked} refresh={refresh} paused={open !== null} />}
 
       {!hero && result?.count === 0 && !busy && (
         <p className="mt-16 text-center text-moon/50">Nothing matches those filters. Try clearing some.</p>
@@ -169,11 +188,11 @@ function Kagami() {
       </footer>
       <AnimeDrawer
         target={open}
-        onClose={() => setOpen(null)}
+        onClose={closeDrawer}
         onSimilar={similar}
         onOpenAnime={openAnime}
         liked={open ? isLiked(open.anime.anime_id) : false}
-        onToggleLike={toggle}
+        onToggleLike={toggleLike}
         isLiked={isLiked}
       />
     </main>

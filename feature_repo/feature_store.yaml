@@ -1,0 +1,10 @@
+# Local development: SQLite online store under data/feast. `python -m kagami.online apply` creates it.
+project: kagami
+registry: ../data/feast/registry.db
+provider: local
+online_store:
+  type: sqlite
+  path: ../data/feast/online.db
+offline_store:
+  type: file
+entity_key_serialization_version: 3

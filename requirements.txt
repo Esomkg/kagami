@@ -21,3 +21,7 @@ scipy>=1.11
 threadpoolctl>=3
 # Hybrid recommender ranker (training and serving)
 lightgbm>=4.3,<5
+# Online features (Feast: SQLite locally, DynamoDB on AWS) and drift reports (M7)
+feast[aws]==0.67.0
+evidently==0.7.23
+boto3>=1.34
