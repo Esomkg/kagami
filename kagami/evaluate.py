@@ -121,8 +121,11 @@ def ndcg_at_k(rel_sorted: np.ndarray, n_relevant: int, k: int) -> float:
 
 
 def eval_text(idx: EvalIndex, embedder: Embedder, queries: list[dict], template: str, k: int = 10) -> dict:
-    texts = [template.format(q=q["q"]) for q in queries]
-    vecs = embedder.embed_texts(texts)
+    return eval_vectors(idx, queries, embedder.embed_texts([template.format(q=q["q"]) for q in queries]), k)
+
+
+def eval_vectors(idx: EvalIndex, queries: list[dict], vecs: np.ndarray, k: int = 10) -> dict:
+    """Text -> show metrics for already-embedded queries (one vector per query)."""
     per_query = {}
     for q, vec in zip(queries, vecs, strict=True):
         rel = relevant_shows(idx.anime, q.get("tags", []), q.get("genres", []))

@@ -5,6 +5,7 @@ import type { AnimeSummary, RecommendResponse } from "@/lib/api";
 import { recommend } from "@/lib/api";
 import { track, visitorId } from "@/lib/events";
 import { PosterRow } from "./PosterRow";
+import { WhyThis } from "./WhyThis";
 
 type Props = {
   likes: AnimeSummary[];
@@ -50,6 +51,11 @@ export function ForYou({ likes, onOpen, isLiked, refresh = 0, paused = false }: 
             onOpen(anime);
           }}
           isLiked={isLiked}
+          footer={
+            personal && likes.length
+              ? (anime) => <WhyThis key={`${anime.anime_id}:${ids}`} animeId={anime.anime_id} liked={ids.split(",").map(Number)} />
+              : undefined
+          }
         />
       )}
       {likes.length > 0 && (

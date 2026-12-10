@@ -70,8 +70,8 @@ stages:
       size: 3459
     - path: kagami/evaluate.py
       hash: md5
-      md5: b416cbf6cec748e9149645ba4f6a699b
-      size: 12540
+      md5: bb7e8348952157a5abb97651ac60519b
+      size: 12733
     outs:
     - path: metrics/search.json
       hash: md5

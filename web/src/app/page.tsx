@@ -150,6 +150,11 @@ function Kagami() {
           <p className="text-sm text-moon/60" aria-live="polite">
             {busy ? "Looking into the mirror…" : result ? `${result.count} scenes for ${describe(input)}` : null}
           </p>
+          {!busy && result?.rewrites?.length ? (
+            <p className="text-xs text-moon/40" title="Rewritten by Amazon Nova and searched together with your words">
+              ✦ also searched: {result.rewrites.join(" · ")}
+            </p>
+          ) : null}
           <FilterBar facets={facets} filters={filters} onChange={setFilters} />
         </div>
       )}

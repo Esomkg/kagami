@@ -28,6 +28,8 @@ export type SearchResponse = {
   mode: "text" | "image" | "similar";
   count: number;
   results: SceneHit[];
+  /** LLM rewrites of a text query that were searched alongside it */
+  rewrites?: string[];
 };
 
 export type Facets = {
@@ -105,7 +107,7 @@ async function json<T>(res: Response): Promise<T> {
 export async function search(input: SearchInput, filters: Filters, signal?: AbortSignal): Promise<SearchResponse> {
   const k = "24";
   if (input.mode === "text") {
-    return json(await fetch(`${API_BASE}/search?${params(filters, { q: input.q, k })}`, { signal }));
+    return json(await fetch(`${API_BASE}/search?${params(filters, { q: input.q, k, rewrite: "true" })}`, { signal }));
   }
   if (input.mode === "similar") {
     const id = encodeURIComponent(input.sceneId);
@@ -137,6 +139,20 @@ export async function recommend(
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ liked, k, visitor_id: visitorId }),
+      signal,
+    }),
+  );
+}
+
+export type Explanation = { anime_id: number; reason: string; because: string | null; source: "llm" | "template" };
+
+/** One sentence on why `animeId` was recommended to someone who liked `liked` (LLM-written or a template). */
+export async function explain(animeId: number, liked: number[], signal?: AbortSignal): Promise<Explanation> {
+  return json(
+    await fetch(`${API_BASE}/recommend/explain`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ anime_id: animeId, liked }),
       signal,
     }),
   );

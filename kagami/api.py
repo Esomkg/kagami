@@ -28,9 +28,13 @@ from kagami.config import settings
 from kagami.embeddings import Embedder, get_embedder
 from kagami.events import VISITOR_ID, EventBatch, EventSink, default_sink, record
 from kagami.experiments import CONTROL, assign
+from kagami.explain import Explainer
+from kagami.llm import LLM, LLMGuard, build_llm
 from kagami.online import OnlineFeatures, default_online
 from kagami.recsys.als import AlsModel
 from kagami.recsys.hybrid import HybridModel
+from kagami.rewrite import fused_vector
+from kagami.rewrite import rewrite as rewrite_query
 from kagami.store import NumpyStore, PgVectorStore, SceneIndex, SearchFilters, VectorStore
 
 log = logging.getLogger(__name__)
@@ -64,6 +68,19 @@ class SearchResponse(BaseModel):
     mode: str
     count: int
     results: list[SceneHit]
+    rewrites: list[str] = []  # LLM rewrites searched alongside the query (text search with rewrite=true)
+
+
+class ExplainRequest(BaseModel):
+    anime_id: int = Field(gt=0)
+    liked: list[Annotated[int, Field(gt=0)]] = Field(default=[], max_length=500)
+
+
+class ExplainResponse(BaseModel):
+    anime_id: int
+    reason: str
+    because: str | None  # the liked show the reason refers to
+    source: str  # llm | template
 
 
 class RecommendRequest(BaseModel):
@@ -246,8 +263,11 @@ def create_app(
     sink: EventSink | None = None,
     online: OnlineFeatures | None = None,
     events_limiter: EventsRateLimiter | None = None,
+    llm: LLM | None = None,
 ) -> FastAPI:
     event_sink = sink or default_sink()
+    guard = LLMGuard(llm if llm is not None else build_llm())
+    explainer: list[Explainer] = []
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
@@ -322,18 +342,30 @@ def create_app(
 
     @app.get("/health")
     def health(s: Annotated[VectorStore, Depends(get_store)], e: Annotated[Embedder, Depends(get_embedder_)]):
-        return {"status": "ok", "store": s.name, "model": e.name, "scenes": s.count(), "events": event_sink.name}
+        return {
+            "status": "ok",
+            "store": s.name,
+            "model": e.name,
+            "scenes": s.count(),
+            "events": event_sink.name,
+            "llm": guard.stats()["provider"],
+        }
 
     @app.get("/search", response_model=SearchResponse)
     def search_text(
         q: Annotated[str, Query(min_length=1, max_length=300)],
         filters: Annotated[SearchFilters, Depends(filters_dep)],
         e: Annotated[Embedder, Depends(get_embedder_)],
+        request: Request,
         k: Annotated[int, Query(ge=1, le=100)] = 24,
         per_anime: Annotated[int, Query(ge=0, le=20, description="0 = no limit")] = 2,
+        rewrite: Annotated[bool, Query(description="also search LLM rewrites of the query")] = False,
     ):
-        vec = e.embed_texts([settings.text_query_template.format(q=q.strip())])[0]
-        return run_search(vec, q, "text", k, filters, per_anime)
+        rewrites = rewrite_query(guard, q, _client_ip(request)) if rewrite else []
+        vec = fused_vector(e, q.strip(), rewrites, settings.text_query_template)
+        resp = run_search(vec, q, "text", k, filters, per_anime)
+        resp.rewrites = rewrites
+        return resp
 
     @app.post("/search/image", response_model=SearchResponse)
     async def search_image(
@@ -420,6 +452,30 @@ def create_app(
             variant=variant,
             from_clicks=len(clicked),
         )
+
+    def get_explainer(s: VectorStore) -> Explainer:
+        if not explainer:
+            df = getattr(s, "anime_df", None)
+            if df is None:
+                import pandas as pd
+
+                df = pd.read_parquet(settings.index_dir / "anime.parquet")
+            explainer.append(Explainer(guard, df.to_dict("records")))
+        return explainer[0]
+
+    @app.post("/recommend/explain", response_model=ExplainResponse)
+    def explain(req: ExplainRequest, request: Request, s: Annotated[VectorStore, Depends(get_store)]):
+        """One sentence on why `anime_id` was recommended to someone who liked `liked`. Grounded in catalogue facts;
+        a template from shared genres/tags when the LLM is off, over budget, rate-limited or not grounded."""
+        out = get_explainer(s).explain(req.anime_id, req.liked, _client_ip(request))
+        if out is None:
+            raise HTTPException(404, f"unknown anime {req.anime_id}")
+        return ExplainResponse(anime_id=out.anime_id, reason=out.reason, because=out.because, source=out.source)
+
+    @app.get("/llm/usage")
+    def llm_usage():
+        """Today's LLM calls, cache hits, tokens against the budget and estimated cost (this API process)."""
+        return guard.stats()
 
     @app.post("/events", status_code=202)
     def events(batch: EventBatch, request: Request, tasks: BackgroundTasks):

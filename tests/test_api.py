@@ -28,6 +28,7 @@ def test_health(client):
         "model": "fake",
         "scenes": 9,
         "events": "off",
+        "llm": "off",
     }
 
 

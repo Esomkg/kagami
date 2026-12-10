@@ -94,6 +94,8 @@ resource "aws_ecs_task_definition" "api" {
       { name = "KAGAMI_FEAST_YAML", value = "feature_store.aws.yaml" },
       { name = "KAGAMI_FEAST_REGISTRY", value = local.feast_registry_uri },
       { name = "KAGAMI_FEAST_TABLE_PREFIX", value = var.project },
+      { name = "KAGAMI_LLM_PROVIDER", value = "bedrock" },
+      { name = "KAGAMI_LLM_MODEL_ID", value = local.llm_model_id },
     ]
     logConfiguration = {
       logDriver = "awslogs"

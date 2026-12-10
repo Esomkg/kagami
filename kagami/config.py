@@ -41,6 +41,16 @@ class Settings(BaseSettings):
     online_features: bool = True
     feast_repo: Path = Path("feature_repo")
     feast_yaml: str = "feature_store.yaml"
+    # M8 LLM layer: query rewriting and "why this?" explanations. off | bedrock | fake
+    llm_provider: str = "off"
+    llm_model_id: str = "eu.amazon.nova-micro-v1:0"  # EU cross-region inference profile
+    llm_timeout_s: float = 4.0
+    llm_daily_token_budget: int = 500_000  # per API process, input + output; 0 = unlimited
+    llm_requests_per_ip_hour: int = 120  # uncached LLM calls per client IP
+    llm_cache_size: int = 5000
+    llm_usd_per_m_input: float = 0.035  # Nova Micro on-demand price, for the cost estimate in /llm/usage
+    llm_usd_per_m_output: float = 0.14
+    rewrite_max_queries: int = 3
 
     @property
     def raw_dir(self) -> Path:

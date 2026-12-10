@@ -1,0 +1,8 @@
+# M8 LLM gate (`python -m kagami.llm_eval check`, run in CI on the committed metrics/llm.json).
+vague_min_gain:            # rewritten minus plain search, on evals/rewrite_queries.yaml
+  precision_at_10: 0.02
+  ndcg_at_10: 0.02
+visual_max_drop: 0.03      # rewriting may not cost M2's already-visual queries more than this
+explain_min_grounded_rate: 0.9
+explain_max_avg_words: 30
+explain_max_tokens_per_call: 600
