@@ -109,7 +109,7 @@ def test_unliked_sequel_of_a_liked_show_is_rejected():
 
 def test_malformed_because_falls_back_instead_of_raising():
     reply = '{"because": ["Steins;Gate"], "reason": "Time travel."}'
-    assert Explainer(guard(lambda s, u: reply), CATALOGUE).explain(3, [1]).rejected == "ungrounded"
+    assert Explainer(guard(lambda s, u: reply), CATALOGUE).explain(3, [1]).source == "template"
 
 
 def test_explanation_without_llm_or_likes_uses_templates():
