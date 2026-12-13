@@ -138,7 +138,9 @@ def check(metrics: dict, thresholds: dict, provenance: list[str]) -> list[str]:
         drop = visual["plain"][m] - visual["rewrite"][m]
         if drop > thresholds["visual_max_drop"]:
             failures.append(f"rewrite hurts visual queries: {m} {visual['rewrite'][m]} vs plain {visual['plain'][m]}")
-    if ex["grounded_rate"] < thresholds["explain_min_grounded_rate"]:
+    if not ex.get("n"):
+        failures.append("no explanations were evaluated")
+    elif ex["grounded_rate"] < thresholds["explain_min_grounded_rate"]:
         failures.append(f"only {ex['grounded_rate']:.0%} of explanations were grounded")
     if ex["avg_words"] > thresholds["explain_max_avg_words"]:
         failures.append(f"explanations average {ex['avg_words']} words")
