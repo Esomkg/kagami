@@ -53,7 +53,7 @@ export function ForYou({ likes, onOpen, isLiked, refresh = 0, paused = false }: 
           isLiked={isLiked}
           footer={
             personal && likes.length
-              ? (anime) => <WhyThis key={`${anime.anime_id}:${ids}`} animeId={anime.anime_id} liked={ids.split(",").map(Number)} />
+              ? (anime) => <WhyThis key={`${anime.anime_id}:${ids}`} animeId={anime.anime_id} title={anime.title} liked={ids.split(",").map(Number)} />
               : undefined
           }
         />
