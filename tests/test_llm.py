@@ -101,6 +101,11 @@ def test_sequel_titles_are_not_mistaken_for_other_shows():
     assert Explainer(guard(lambda s, u: sneaky), [*CATALOGUE, season2]).explain(3, [4]).rejected == "ungrounded"
 
 
+def test_malformed_because_falls_back_instead_of_raising():
+    reply = '{"because": ["Steins;Gate"], "reason": "Time travel."}'
+    assert Explainer(guard(lambda s, u: reply), CATALOGUE).explain(3, [1]).rejected == "ungrounded"
+
+
 def test_explanation_without_llm_or_likes_uses_templates():
     ex = Explainer(LLMGuard(None), CATALOGUE)
     assert ex.explain(2, [1]).source == "template"

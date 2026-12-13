@@ -81,7 +81,7 @@ class Explainer:
         reason = reply.get("reason")
         if not isinstance(reason, str) or not reason.strip() or len(reason.split()) > MAX_WORDS:
             return False
-        if reply.get("because") not in liked_titles:
+        if not isinstance(reply.get("because"), str) or reply["because"] not in liked_titles:
             return False
         text = reason.lower()
         # blank out the shows it may name first, so "My Hero Academia Season 2" doesn't count as "My Hero Academia"
