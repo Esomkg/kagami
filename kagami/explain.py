@@ -48,7 +48,8 @@ class Explainer:
         self.guard = guard
         self.shows = {int(a["anime_id"]): a for a in catalogue}
         # titles long enough not to match ordinary words ("K", "Air", "Another")
-        self.titles = {a["title"].lower(): int(a["anime_id"]) for a in catalogue if len(a.get("title") or "") >= 6}
+        titles = {a["title"].lower(): int(a["anime_id"]) for a in catalogue if len(a.get("title") or "") >= 6}
+        self.titles = dict(sorted(titles.items(), key=lambda t: -len(t[0])))  # longest first: sequels before originals
 
     def _facts(self, a: dict, synopsis_chars: int = 0) -> str:
         genres, tags = ", ".join(_list(a.get("genres"))), ", ".join(_list(a.get("tags"))[:8])
@@ -83,11 +84,16 @@ class Explainer:
             return False
         if not isinstance(reply.get("because"), str) or reply["because"] not in liked_titles:
             return False
+        allowed = {int(target["anime_id"])} | {int(a["anime_id"]) for a in liked}
         text = reason.lower()
-        # blank out the shows it may name first, so "My Hero Academia Season 2" doesn't count as "My Hero Academia"
-        for a in (target, *liked):
-            text = text.replace(a["title"].lower(), " ")
-        return not any(title in text for title in self.titles)
+        # longest title first, blanking each match, so "My Hero Academia Season 2" is read as itself, not as
+        # "My Hero Academia" plus leftovers
+        for title, aid in self.titles.items():
+            if title in text:
+                if aid not in allowed:
+                    return False
+                text = text.replace(title, " ")
+        return True
 
     def explain(self, anime_id: int, liked_ids: list[int], client_ip: str = "") -> Explanation | None:
         target = self.shows.get(anime_id)

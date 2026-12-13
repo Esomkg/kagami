@@ -101,6 +101,12 @@ def test_sequel_titles_are_not_mistaken_for_other_shows():
     assert Explainer(guard(lambda s, u: sneaky), [*CATALOGUE, season2]).explain(3, [4]).rejected == "ungrounded"
 
 
+def test_unliked_sequel_of_a_liked_show_is_rejected():
+    season2 = {"anime_id": 4, "title": "Steins;Gate Season 2", "genres": ["Sci-Fi"], "tags": []}
+    reply = '{"because": "Steins;Gate", "reason": "Like Steins;Gate and Steins;Gate Season 2."}'
+    assert Explainer(guard(lambda s, u: reply), [*CATALOGUE, season2]).explain(3, [1]).rejected == "ungrounded"
+
+
 def test_malformed_because_falls_back_instead_of_raising():
     reply = '{"because": ["Steins;Gate"], "reason": "Time travel."}'
     assert Explainer(guard(lambda s, u: reply), CATALOGUE).explain(3, [1]).rejected == "ungrounded"
