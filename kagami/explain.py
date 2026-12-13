@@ -73,8 +73,11 @@ class Explainer:
             reason = f"Popular on Kagami: {', '.join(_list(target.get('genres'))[:2]) or 'a fan favourite'}."
             return Explanation(int(target["anime_id"]), reason, None, "template")
         best, shared = self.closest_like(target, liked)
-        why = f"shares {', '.join(shared)} with" if shared else "fans of it also watch this, like"
-        reason = f"It {why} {best['title']}, which you liked."
+        reason = (
+            f"It shares {', '.join(shared)} with {best['title']}, which you liked."
+            if shared
+            else f"Picked from your likes, including {best['title']}."
+        )
         return Explanation(int(target["anime_id"]), reason, best["title"], "template")
 
     def grounded(self, reply: dict, target: dict, liked: list[dict]) -> bool:
