@@ -92,6 +92,15 @@ def test_explanation_must_be_grounded():
         assert out.reason == "It shares Thriller, Time Travel with Steins;Gate, which you liked."
 
 
+def test_sequel_titles_are_not_mistaken_for_other_shows():
+    season2 = {"anime_id": 4, "title": "Steins;Gate Season 2", "genres": ["Sci-Fi"], "tags": []}
+    reply = '{"because": "Steins;Gate", "reason": "Steins;Gate Season 2 continues the story of Steins;Gate."}'
+    out = Explainer(guard(lambda s, u: reply), [*CATALOGUE, season2]).explain(4, [1])
+    assert out.source == "llm"
+    sneaky = '{"because": "Steins;Gate Season 2", "reason": "Like Steins;Gate Season 2 and Erased."}'
+    assert Explainer(guard(lambda s, u: sneaky), [*CATALOGUE, season2]).explain(3, [4]).rejected == "ungrounded"
+
+
 def test_explanation_without_llm_or_likes_uses_templates():
     ex = Explainer(LLMGuard(None), CATALOGUE)
     assert ex.explain(2, [1]).source == "template"
@@ -115,7 +124,7 @@ def test_search_rewrite_and_explain_endpoints(client):
     plain = client.get("/search", params={"q": "a red scene"}).json()
     assert plain["rewrites"] == []
     rewritten = client.get("/search", params={"q": "a red scene", "rewrite": "true"}).json()
-    assert rewritten["rewrites"] == ["a crimson sunset", "red flowers"] and rewritten["count"] > 0
+    assert rewritten["rewrites"] == ["a crimson sunset"] and rewritten["count"] > 0
     r = client.post("/recommend/explain", json={"anime_id": 2, "liked": [1]})
     assert r.json() == {
         "anime_id": 2,

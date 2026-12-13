@@ -13,12 +13,15 @@ from kagami.config import settings
 from kagami.embeddings import Embedder, l2_normalize
 from kagami.llm import LLMGuard, parse_json
 
+# v2 beat v1's "1-{n} phrases" prompt on both eval sets (evals/reports/llm.md): several generic phrases dilute
+# the query, one specific image sharpens it. It may also reply [] when the query already describes an image.
 SYSTEM = (
-    "You turn anime search requests into what a single frame from a matching anime would show. "
-    "Reply with only a JSON array of 1 to {n} short English phrases (at most 12 words each), each describing "
-    "concrete visual content: characters, objects, setting, action. No show titles, no explanations."
+    "You help a search engine that matches text against anime key art and trailer frames. "
+    "If the request already describes what an image shows, reply []. Otherwise reply with only a JSON array "
+    "holding one short English phrase (at most 12 words) describing the single most recognisable image from "
+    "a matching anime: who is in it, what they wear or hold, and where. No titles, no moods, no plot."
 )
-PROMPT_VERSION = "v1"
+PROMPT_VERSION = "v2"
 
 
 def rewrite(guard: LLMGuard, query: str, client_ip: str = "", n: int | None = None) -> list[str]:
@@ -38,8 +41,12 @@ def rewrite(guard: LLMGuard, query: str, client_ip: str = "", n: int | None = No
     return out[:n]
 
 
-def fused_vector(embedder: Embedder, query: str, rewrites: list[str], template: str = "{q}") -> np.ndarray:
+def fused_vector(
+    embedder: Embedder, query: str, rewrites: list[str], template: str = "{q}", weight: float | None = None
+) -> np.ndarray:
+    """Query embedding plus `weight` x the mean rewrite embedding: the typed words always count most."""
+    weight = settings.rewrite_weight if weight is None else weight
     vecs = embedder.embed_texts([template.format(q=t) for t in [query, *rewrites]])
     if not rewrites:
         return vecs[0]
-    return l2_normalize((vecs[0] + vecs[1:].mean(0))[None, :])[0]
+    return l2_normalize((vecs[0] + weight * vecs[1:].mean(0))[None, :])[0]

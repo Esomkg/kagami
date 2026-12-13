@@ -50,7 +50,8 @@ class Settings(BaseSettings):
     llm_cache_size: int = 5000
     llm_usd_per_m_input: float = 0.035  # Nova Micro on-demand price, for the cost estimate in /llm/usage
     llm_usd_per_m_output: float = 0.14
-    rewrite_max_queries: int = 3
+    rewrite_max_queries: int = 1
+    rewrite_weight: float = 0.5  # rewrite vs typed query in the fused embedding (0.25-0.75 all pass the gate)
 
     @property
     def raw_dir(self) -> Path:

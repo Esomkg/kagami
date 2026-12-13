@@ -80,6 +80,8 @@ def explain_eval(guard: LLMGuard, catalogue: list[dict], n: int) -> dict:
                 "recommended": ex.shows[int(target)]["title"],
                 "reason": out.reason,
                 "source": out.source,
+                "rejected": out.rejected,
+                "raw": guard.cached(f"explain:{explain_mod.PROMPT_VERSION}:{target}:{seed['anime_id']}"),
                 "words": len(out.reason.split()),
                 "ms": round((time.perf_counter() - start) * 1000, 1),
             }
@@ -91,6 +93,7 @@ def explain_eval(guard: LLMGuard, catalogue: list[dict], n: int) -> dict:
         "summary": {
             "n": len(results),
             "grounded_rate": round(float(np.mean([r["source"] == "llm" for r in results])), 4),
+            "rejected": {k: sum(r["rejected"] == k for r in results) for k in ("no_reply", "unparsable", "ungrounded")},
             "avg_words": round(float(np.mean([r["words"] for r in results])), 2),
             "tokens_per_call": round((after["tokens"] - before["tokens"]) / calls, 1),
             "p95_ms": ms[int(0.95 * (len(ms) - 1))],
@@ -103,7 +106,7 @@ def run(n_explain: int = 40) -> dict:
     from kagami.api import default_embedder
     from kagami.store import SceneIndex
 
-    llm = build_llm("bedrock" if settings.llm_provider == "off" else settings.llm_provider)
+    llm = build_llm("bedrock" if settings.llm_provider == "off" else settings.llm_provider, patient=True)
     guard = LLMGuard(llm, daily_token_budget=0, requests_per_ip_hour=0)
     si = SceneIndex.load(settings.index_dir)
     idx = EvalIndex(si.scenes.reset_index(drop=True), si.embeddings, si.anime.reset_index(drop=True))
@@ -118,7 +121,7 @@ def run(n_explain: int = 40) -> dict:
         "explain": explain_eval(guard, si.anime.to_dict("records"), n_explain),
     }
     stats = guard.stats()
-    metrics["usage"] = {"calls": stats["calls"], "tokens": stats["tokens"], "cost_usd": stats["cost_usd"]}
+    metrics["usage"] = {k: stats[k] for k in ("calls", "failures", "tokens", "cost_usd")}
     return metrics
 
 

@@ -367,3 +367,60 @@ stages:
       hash: md5
       md5: 8518536b677980c3370042d535995d7a
       size: 16857332
+  evaluate_llm:
+    cmd: python -m kagami.llm_eval run
+    deps:
+    - path: data/features/content
+      hash: md5
+      md5: 56a918233851bd927d0c759ba7e2d174.dir
+      size: 10660384
+      nfiles: 3
+    - path: data/index
+      hash: md5
+      md5: 41d5fd138f5768dd9063a9833341cce3.dir
+      size: 28961405
+      nfiles: 4
+    - path: data/models/als
+      hash: md5
+      md5: a8c1d8091ce1a8df323afaaea523404f.dir
+      size: 508691
+      nfiles: 3
+    - path: data/models/ranker
+      hash: md5
+      md5: c23637664ea94da55dfd0e72aea4d3b1.dir
+      size: 1059890
+      nfiles: 2
+    - path: data/models/two_tower
+      hash: md5
+      md5: e699725538f1d8bfb74f8f2f7626b55a.dir
+      size: 1173786
+      nfiles: 2
+    - path: evals/rewrite_queries.yaml
+      hash: md5
+      md5: 056960725f0a6328e0850c3d1ba8fa58
+      size: 3512
+    - path: evals/search_queries.yaml
+      hash: md5
+      md5: b4b12f1ecb9ef6db95bd7622cdd5a0c2
+      size: 3459
+    - path: kagami/explain.py
+      hash: md5
+      md5: 9314638e5d7ca8696aba5d96c6a992fe
+      size: 5155
+    - path: kagami/llm.py
+      hash: md5
+      md5: 6b60776c74e062843a971cef189d4b3f
+      size: 9532
+    - path: kagami/llm_eval.py
+      hash: md5
+      md5: af8eb9458db13f6a1e5129e0c8d420ef
+      size: 9189
+    - path: kagami/rewrite.py
+      hash: md5
+      md5: d93c6f600b12a0022f8b37127b0d66bb
+      size: 2407
+    outs:
+    - path: metrics/llm.json
+      hash: md5
+      md5: b786ea307da8251ab4380e8428f5fb2c
+      size: 35444

@@ -235,10 +235,11 @@ Amazon Bedrock, Nova Micro through the EU cross-region inference profile (`eu.am
 Everything works without it: with `KAGAMI_LLM_PROVIDER=off` (the local default) or on any LLM failure, search
 runs on the words as typed and explanations come from a template.
 
-- **Query rewrite** (`kagami/rewrite.py`, `GET /search?rewrite=true`, on in the frontend): the LLM turns a query
-  into up to 3 short descriptions of what a matching frame shows. The query and its rewrites are embedded with
-  SigLIP and averaged, the original query weighted as much as all rewrites together, so a bad rewrite can't take
-  over. The rewrites are returned and shown under the search box.
+- **Query rewrite** (`kagami/rewrite.py`, `GET /search?rewrite=true`, on in the frontend): the LLM describes the
+  single most recognisable image from a matching anime (or nothing, if the query already describes one). SigLIP
+  embeds both and they are added, the rewrite at half weight, so a bad rewrite can't take over. The rewrite is
+  returned and shown under the search box. Prompt v1 (up to 3 generic phrases, equal weight) failed the gate:
+  no gain on vague queries and -0.05 precision@10 on M2's visual ones.
 - **"Why this?"** (`kagami/explain.py`, `POST /recommend/explain`): a link under each "For you" poster, fetched
   only when clicked. The prompt holds only catalogue facts (titles, genres, tags, synopsis). An answer is used
   only if it names one of the visitor's likes, no other catalogue show, in at most 30 words; otherwise a template

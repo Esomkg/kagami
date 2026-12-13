@@ -7,12 +7,15 @@ liked and no other catalogue show; otherwise, or without an LLM, a template buil
 
 from __future__ import annotations
 
+import logging
 import re
 from dataclasses import dataclass
 
 import numpy as np
 
 from kagami.llm import LLMGuard, parse_json
+
+log = logging.getLogger(__name__)
 
 SYSTEM = (
     "You explain anime recommendations in one friendly sentence of at most 25 words. Use only the facts given. "
@@ -37,6 +40,7 @@ class Explanation:
     reason: str
     because: str | None
     source: str  # llm | template
+    rejected: str | None = None  # why an LLM answer wasn't used: no_reply | unparsable | ungrounded
 
 
 class Explainer:
@@ -79,9 +83,11 @@ class Explainer:
             return False
         if reply.get("because") not in liked_titles:
             return False
-        allowed = {int(target["anime_id"])} | {int(a["anime_id"]) for a in liked}
         text = reason.lower()
-        return not any(aid not in allowed and title in text for title, aid in self.titles.items())
+        # blank out the shows it may name first, so "My Hero Academia Season 2" doesn't count as "My Hero Academia"
+        for a in (target, *liked):
+            text = text.replace(a["title"].lower(), " ")
+        return not any(title in text for title in self.titles)
 
     def explain(self, anime_id: int, liked_ids: list[int], client_ip: str = "") -> Explanation | None:
         target = self.shows.get(anime_id)
@@ -96,4 +102,8 @@ class Explainer:
         parsed = parse_json(reply) if reply else None
         if isinstance(parsed, dict) and self.grounded(parsed, target, liked):
             return Explanation(anime_id, " ".join(parsed["reason"].split()), parsed["because"], "llm")
-        return self.template(target, liked)
+        out = self.template(target, liked)
+        out.rejected = "no_reply" if reply is None else "unparsable" if not isinstance(parsed, dict) else "ungrounded"
+        if out.rejected == "ungrounded":
+            log.info("ungrounded explanation for %s: %s", anime_id, reply)
+        return out
