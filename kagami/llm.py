@@ -38,7 +38,7 @@ class LLM(Protocol):
 
 
 class BedrockLLM:
-    """`patient=False` (serving): one quick retry, since a slow answer is worse than the non-LLM fallback.
+    """`patient=False` (serving): a single attempt, since a slow answer is worse than the non-LLM fallback.
     `patient=True` (offline eval): waits out throttling, so low default quotas don't turn into fallbacks."""
 
     def __init__(self, model_id: str, region: str, timeout_s: float, client=None, patient: bool = False):
@@ -46,7 +46,7 @@ class BedrockLLM:
             import boto3
             from botocore.config import Config
 
-            retries = {"max_attempts": 10, "mode": "adaptive"} if patient else {"max_attempts": 2, "mode": "standard"}
+            retries = {"max_attempts": 10, "mode": "adaptive"} if patient else {"max_attempts": 1, "mode": "standard"}
             cfg = Config(connect_timeout=2, read_timeout=max(timeout_s, 30 if patient else 0), retries=retries)
             client = boto3.client("bedrock-runtime", region_name=region, config=cfg)
         self.model_id, self.client, self.patient = model_id, client, patient

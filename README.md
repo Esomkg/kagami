@@ -246,8 +246,8 @@ runs on the words as typed and explanations come from a template.
   from shared genres and tags is used.
 - **Cost control** (`kagami/llm.py`): answers are cached (5,000 entries), each API process stops calling the LLM
   after `KAGAMI_LLM_DAILY_TOKEN_BUDGET` tokens a day (500k, about $0.03 with Nova Micro), each client IP gets
-  `KAGAMI_LLM_REQUESTS_PER_IP_HOUR` uncached calls an hour (120), and calls time out after 4 s with at most one
-  retry. `GET /llm/usage` shows today's calls, cache hits, tokens, estimated cost and p95 latency.
+  `KAGAMI_LLM_REQUESTS_PER_IP_HOUR` uncached calls an hour (120), and calls time out after 4 s
+  without retrying. `GET /llm/usage` shows today's calls, cache hits, tokens, estimated cost and p95 latency.
 - **Gate** (`python -m kagami.llm_eval run` with Bedrock credentials, DVC stage `evaluate_llm`; CI runs `check`
   on the committed `metrics/llm.json`): on the conversational queries in `evals/rewrite_queries.yaml`, rewritten
   search must beat plain search on precision@10 and nDCG@10; on M2's visual queries it may not lose more than
