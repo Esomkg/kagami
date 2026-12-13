@@ -20,7 +20,7 @@ using poster art, synopsis text and viewing history together.
 | M5 | Multimodal two-tower recommender + LightGBM ranker, cold-start gate | ✅ |
 | M6 | AWS deployment with Terraform, ECS canary | ✅ |
 | M7 | Online loop: events, Feast online features, A/B tests, drift, scheduled retraining | ✅ |
-| M8 | LLM query rewrite and "why this?" explanations, cost control | |
+| M8 | LLM query rewrite and "why this?" explanations, cost control | ✅ |
 
 ## Quick start
 
@@ -228,6 +228,30 @@ weekly retrain.yml: export events ─▶ drift check ─▶ A/B report ─▶ dv
   of their shows, click recommendations among their other liked shows); start the local API with
   `KAGAMI_EVENTS_RATE_LIMIT=0 KAGAMI_EVENTS_MAX_VISITORS_PER_IP=0` so `/events` does not rate-limit the replay. Their
   ids start `sim-`, so retraining leaves them out and the A/B report can exclude them (`--simulated exclude`).
+
+## LLM layer
+
+Amazon Bedrock, Nova Micro through the EU cross-region inference profile (`eu.amazon.nova-micro-v1:0`).
+Everything works without it: with `KAGAMI_LLM_PROVIDER=off` (the local default) or on any LLM failure, search
+runs on the words as typed and explanations come from a template.
+
+- **Query rewrite** (`kagami/rewrite.py`, `GET /search?rewrite=true`, on in the frontend): the LLM describes the
+  single most recognisable image from a matching anime (or nothing, if the query already describes one). SigLIP
+  embeds both and they are added, the rewrite at half weight, so a bad rewrite can't take over. The rewrite is
+  returned and shown under the search box. Prompt v1 (up to 3 generic phrases, equal weight) failed the gate:
+  no gain on vague queries and -0.05 precision@10 on M2's visual ones.
+- **"Why this?"** (`kagami/explain.py`, `POST /recommend/explain`): a link under each "For you" poster, fetched
+  only when clicked. The prompt holds only catalogue facts (titles, genres, tags, synopsis). An answer is used
+  only if it names one of the visitor's likes, no other catalogue show, in at most 30 words; otherwise a template
+  from shared genres and tags is used.
+- **Cost control** (`kagami/llm.py`): answers are cached (5,000 entries), each API process stops calling the LLM
+  after `KAGAMI_LLM_DAILY_TOKEN_BUDGET` tokens a day (500k, about $0.03 with Nova Micro), each client IP gets
+  `KAGAMI_LLM_REQUESTS_PER_IP_HOUR` uncached calls an hour (120), and calls time out after 4 s
+  without retrying. `GET /llm/usage` shows today's calls, cache hits, tokens, estimated cost and p95 latency.
+- **Gate** (`python -m kagami.llm_eval run` with Bedrock credentials, DVC stage `evaluate_llm`; CI runs `check`
+  on the committed `metrics/llm.json`): on the conversational queries in `evals/rewrite_queries.yaml`, rewritten
+  search must beat plain search on precision@10 and nDCG@10; on M2's visual queries it may not lose more than
+  0.03; at least 90% of explanations must pass the grounding check. Report: `evals/reports/llm.md`.
 
 ## Data
 

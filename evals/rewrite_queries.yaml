@@ -1,0 +1,40 @@
+# Conversational queries for the M8 query-rewrite eval: the same relevance sets as evals/search_queries.yaml,
+# phrased the way people describe a show they half remember, mostly without the visual words SigLIP needs.
+queries:
+  - {id: volleyball, q: "that show where a short kid jumps super high to smash it over the net", tags: [Volleyball]}
+  - {id: basketball, q: "guys obsessed with hoops and slam dunks", tags: [Basketball]}
+  - {id: baseball, q: "high school kids dreaming of Koshien", tags: [Baseball]}
+  - {id: football, q: "strikers dreaming of the world cup", tags: [Football]}
+  - {id: boxing, q: "a delinquent who gets stronger one punch at a time in the ring", tags: [Boxing]}
+  - {id: swimming, q: "pretty boys who love the water and race each other", tags: [Swimming]}
+  - {id: mecha, q: "teenagers forced to pilot huge machines to save humanity", tags: [Real Robot, Super Robot], genres: [Mecha]}
+  - {id: space, q: "a crew travelling between planets", tags: [Space, Space Opera]}
+  - {id: cyberpunk, q: "hackers, cybernetic implants and evil megacorporations", tags: [Cyberpunk]}
+  - {id: steampunk, q: "victorian era with brass contraptions and steam engines", tags: [Steampunk]}
+  - {id: post_apocalyptic, q: "what is left after civilisation collapsed", tags: [Post-Apocalyptic]}
+  - {id: vampire, q: "creatures that drink blood and hide from sunlight", tags: [Vampire]}
+  - {id: zombie, q: "the dead come back and survivors barricade the school", tags: [Zombie]}
+  - {id: dragons, q: "big scaly flying beasts and the people who ride them", tags: [Dragons]}
+  - {id: ninja, q: "hidden village shinobi with secret jutsu", tags: [Ninja]}
+  - {id: samurai, q: "a wandering swordsman in the Edo period", tags: [Samurai]}
+  - {id: pirates, q: "sailing the seas for treasure with a crew", tags: [Pirates]}
+  - {id: idol, q: "girls training to become pop stars", tags: [Idol]}
+  - {id: band, q: "high school girls start a music club and play live shows", tags: [Band]}
+  - {id: food, q: "cooking battles and mouth-watering dishes", tags: [Food]}
+  - {id: maids, q: "a cafe where waitresses serve in frilly outfits", tags: [Maids]}
+  - {id: witch, q: "a young girl who uses magic and flies around delivering things", tags: [Witch]}
+  - {id: kaiju, q: "huge monsters stomping through Tokyo", tags: [Kaiju]}
+  - {id: ghost, q: "that sad anime where the girl is a ghost", tags: [Ghost], genres: [Horror]}
+  - {id: military, q: "a war story about soldiers on the front line", tags: [Military]}
+  - {id: video_games, q: "trapped in an MMO where dying in the game means dying for real", tags: [Video Games, Virtual World]}
+  - {id: detective, q: "solving murders with clever deductions", tags: [Detective]}
+  - {id: trains, q: "a long journey by railway", tags: [Trains]}
+  - {id: elf, q: "a fantasy story about long-lived pointy-eared folk", tags: [Elf]}
+  - {id: kemonomimi, q: "cute characters with animal ears", tags: [Kemonomimi]}
+  - {id: archery, q: "a kyudo club at school", tags: [Archery]}
+  - {id: martial_arts, q: "kung fu fighters in a tournament", tags: [Martial Arts]}
+  - {id: medieval, q: "kings, knights and sieges", tags: [Medieval]}
+  - {id: camping, q: "relaxing trips outdoors in the mountains in winter", tags: [Camping]}
+  - {id: rural, q: "a city kid moves to the countryside to farm", tags: [Rural, Agriculture]}
+  - {id: music, q: "a prodigy overcoming trauma through performing", genres: [Music]}
+  - {id: sports, q: "an underdog team trying to win nationals", genres: [Sports]}

@@ -91,6 +91,22 @@ jobs:
       - if: always()
         run: cat evals/reports/hybrid.md >> "$GITHUB_STEP_SUMMARY"
 
+  # LLM layer gate: rewritten search must beat plain search on conversational queries without hurting visual ones,
+  # and "why this?" explanations must be grounded. Checks the committed metrics/llm.json; no AWS in CI.
+  eval-llm:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m kagami.llm_eval check
+      - if: always()
+        run: cat evals/reports/llm.md >> "$GITHUB_STEP_SUMMARY"
+
   web:
     runs-on: ubuntu-latest
     defaults:
@@ -127,7 +143,7 @@ jobs:
   # Ships main once every gate passes (see deploy.yml). Runs only once Terraform has been applied and the
   # repository variables are set (see README "Deployment").
   deploy:
-    needs: [test, eval-search, eval-recs, eval-hybrid, web, terraform]
+    needs: [test, eval-search, eval-recs, eval-hybrid, eval-llm, web, terraform]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != ''
     permissions:
       contents: read

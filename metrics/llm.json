@@ -1,0 +1,1053 @@
+{
+  "model": "eu.amazon.nova-micro-v1:0",
+  "prompts": {
+    "rewrite": "v2",
+    "explain": "v1"
+  },
+  "rewrite_vague": {
+    "plain": {
+      "precision_at_10": 0.2784,
+      "ndcg_at_10": 0.2742,
+      "lift_at_10": 8.7
+    },
+    "rewrite": {
+      "precision_at_10": 0.3081,
+      "ndcg_at_10": 0.3236,
+      "lift_at_10": 8.57
+    },
+    "rewritten_share": 0.9189,
+    "per_query": {
+      "volleyball": {
+        "q": "that show where a short kid jumps super high to smash it over the net",
+        "rewrites": [
+          "Kid in green shorts jumping over a net"
+        ],
+        "plain_p10": 0.5,
+        "rewrite_p10": 0.3
+      },
+      "basketball": {
+        "q": "guys obsessed with hoops and slam dunks",
+        "rewrites": [
+          "basketball players in uniforms dunking the ball"
+        ],
+        "plain_p10": 0.6,
+        "rewrite_p10": 0.6
+      },
+      "baseball": {
+        "q": "high school kids dreaming of Koshien",
+        "rewrites": [
+          "Two high schoolers holding baseball bats near a field"
+        ],
+        "plain_p10": 0.0,
+        "rewrite_p10": 0.0
+      },
+      "football": {
+        "q": "strikers dreaming of the world cup",
+        "rewrites": [
+          "Striker in uniform holding a soccer ball"
+        ],
+        "plain_p10": 0.4,
+        "rewrite_p10": 0.4
+      },
+      "boxing": {
+        "q": "a delinquent who gets stronger one punch at a time in the ring",
+        "rewrites": [
+          "a delinquent boxing glove in a ring"
+        ],
+        "plain_p10": 0.4,
+        "rewrite_p10": 0.4
+      },
+      "swimming": {
+        "q": "pretty boys who love the water and race each other",
+        "rewrites": [
+          "Boys racing on water, holding surfboards"
+        ],
+        "plain_p10": 0.4,
+        "rewrite_p10": 0.4
+      },
+      "mecha": {
+        "q": "teenagers forced to pilot huge machines to save humanity",
+        "rewrites": [
+          "teens in mechs battle enemies on a ruined city"
+        ],
+        "plain_p10": 0.2,
+        "rewrite_p10": 0.6
+      },
+      "space": {
+        "q": "a crew travelling between planets",
+        "rewrites": [
+          "crew in space suits on a futuristic spaceship"
+        ],
+        "plain_p10": 0.3,
+        "rewrite_p10": 0.6
+      },
+      "cyberpunk": {
+        "q": "hackers, cybernetic implants and evil megacorporations",
+        "rewrites": [
+          "hacker with cybernetic implants in dystopian city"
+        ],
+        "plain_p10": 0.3,
+        "rewrite_p10": 0.3
+      },
+      "steampunk": {
+        "q": "victorian era with brass contraptions and steam engines",
+        "rewrites": [],
+        "plain_p10": 0.0,
+        "rewrite_p10": 0.0
+      },
+      "post_apocalyptic": {
+        "q": "what is left after civilisation collapsed",
+        "rewrites": [
+          "Survivors in ruins, holding tools, abandoned city"
+        ],
+        "plain_p10": 0.3,
+        "rewrite_p10": 0.4
+      },
+      "vampire": {
+        "q": "creatures that drink blood and hide from sunlight",
+        "rewrites": [],
+        "plain_p10": 0.0,
+        "rewrite_p10": 0.0
+      },
+      "zombie": {
+        "q": "the dead come back and survivors barricade the school",
+        "rewrites": [
+          "Survivors barricading school, dead approaching"
+        ],
+        "plain_p10": 0.0,
+        "rewrite_p10": 0.0
+      },
+      "dragons": {
+        "q": "big scaly flying beasts and the people who ride them",
+        "rewrites": [
+          "Riders on large scaly flying creatures"
+        ],
+        "plain_p10": 0.2,
+        "rewrite_p10": 0.3
+      },
+      "ninja": {
+        "q": "hidden village shinobi with secret jutsu",
+        "rewrites": [
+          "Hidden village ninja with scroll, forest background"
+        ],
+        "plain_p10": 0.4,
+        "rewrite_p10": 0.2
+      },
+      "samurai": {
+        "q": "a wandering swordsman in the Edo period",
+        "rewrites": [
+          "swordsman in traditional Edo period garb"
+        ],
+        "plain_p10": 0.2,
+        "rewrite_p10": 0.2
+      },
+      "pirates": {
+        "q": "sailing the seas for treasure with a crew",
+        "rewrites": [
+          "pirate captain with sword on deck"
+        ],
+        "plain_p10": 0.1,
+        "rewrite_p10": 0.1
+      },
+      "idol": {
+        "q": "girls training to become pop stars",
+        "rewrites": [
+          "Girls in colorful uniforms practicing in a studio"
+        ],
+        "plain_p10": 0.2,
+        "rewrite_p10": 0.1
+      },
+      "band": {
+        "q": "high school girls start a music club and play live shows",
+        "rewrites": [
+          "High school girls playing live music in a club"
+        ],
+        "plain_p10": 0.6,
+        "rewrite_p10": 0.8
+      },
+      "food": {
+        "q": "cooking battles and mouth-watering dishes",
+        "rewrites": [
+          "Chefs in aprons preparing dishes in a kitchen"
+        ],
+        "plain_p10": 0.5,
+        "rewrite_p10": 0.5
+      },
+      "maids": {
+        "q": "a cafe where waitresses serve in frilly outfits",
+        "rewrites": [
+          "Waitresses in frilly outfits serving in a cafe"
+        ],
+        "plain_p10": 0.4,
+        "rewrite_p10": 0.4
+      },
+      "witch": {
+        "q": "a young girl who uses magic and flies around delivering things",
+        "rewrites": [
+          "young girl in a dress flying with a magical staff"
+        ],
+        "plain_p10": 0.1,
+        "rewrite_p10": 0.2
+      },
+      "kaiju": {
+        "q": "huge monsters stomping through Tokyo",
+        "rewrites": [
+          "giant monsters destroying Tokyo skyline"
+        ],
+        "plain_p10": 0.0,
+        "rewrite_p10": 0.1
+      },
+      "ghost": {
+        "q": "that sad anime where the girl is a ghost",
+        "rewrites": [
+          "girl in white dress, floating ghost, dark background"
+        ],
+        "plain_p10": 0.1,
+        "rewrite_p10": 0.1
+      },
+      "military": {
+        "q": "a war story about soldiers on the front line",
+        "rewrites": [
+          "soldiers in uniforms with rifles in a battlefield"
+        ],
+        "plain_p10": 0.6,
+        "rewrite_p10": 0.9
+      },
+      "video_games": {
+        "q": "trapped in an MMO where dying in the game means dying for real",
+        "rewrites": [
+          "girl in VR headset, surrounded by digital game world"
+        ],
+        "plain_p10": 0.0,
+        "rewrite_p10": 0.2
+      },
+      "detective": {
+        "q": "solving murders with clever deductions",
+        "rewrites": [
+          "Detective in trench coat examining crime scene"
+        ],
+        "plain_p10": 0.3,
+        "rewrite_p10": 0.3
+      },
+      "trains": {
+        "q": "a long journey by railway",
+        "rewrites": [
+          "woman in vintage dress on train"
+        ],
+        "plain_p10": 0.1,
+        "rewrite_p10": 0.1
+      },
+      "elf": {
+        "q": "a fantasy story about long-lived pointy-eared folk",
+        "rewrites": [
+          "Elven warrior in armor with a sword"
+        ],
+        "plain_p10": 0.3,
+        "rewrite_p10": 0.2
+      },
+      "kemonomimi": {
+        "q": "cute characters with animal ears",
+        "rewrites": [
+          "Characters with animal ears in a vibrant forest"
+        ],
+        "plain_p10": 0.7,
+        "rewrite_p10": 0.3
+      },
+      "archery": {
+        "q": "a kyudo club at school",
+        "rewrites": [
+          "a girl aiming a bow at a target"
+        ],
+        "plain_p10": 0.1,
+        "rewrite_p10": 0.1
+      },
+      "martial_arts": {
+        "q": "kung fu fighters in a tournament",
+        "rewrites": [
+          "Kung fu fighters in a tournament arena"
+        ],
+        "plain_p10": 0.4,
+        "rewrite_p10": 0.3
+      },
+      "medieval": {
+        "q": "kings, knights and sieges",
+        "rewrites": [
+          "knight in armor atop a horse during a siege"
+        ],
+        "plain_p10": 0.4,
+        "rewrite_p10": 0.6
+      },
+      "camping": {
+        "q": "relaxing trips outdoors in the mountains in winter",
+        "rewrites": [],
+        "plain_p10": 0.3,
+        "rewrite_p10": 0.3
+      },
+      "rural": {
+        "q": "a city kid moves to the countryside to farm",
+        "rewrites": [
+          "city kid in countryside holding farming tools"
+        ],
+        "plain_p10": 0.4,
+        "rewrite_p10": 0.5
+      },
+      "music": {
+        "q": "a prodigy overcoming trauma through performing",
+        "rewrites": [
+          "A girl in a concert hall, playing a violin."
+        ],
+        "plain_p10": 0.0,
+        "rewrite_p10": 0.2
+      },
+      "sports": {
+        "q": "an underdog team trying to win nationals",
+        "rewrites": [
+          "Team in uniforms with a coach cheering on"
+        ],
+        "plain_p10": 0.5,
+        "rewrite_p10": 0.4
+      }
+    }
+  },
+  "rewrite_visual": {
+    "plain": {
+      "precision_at_10": 0.3775,
+      "ndcg_at_10": 0.4075,
+      "lift_at_10": 11.2
+    },
+    "rewrite": {
+      "precision_at_10": 0.385,
+      "ndcg_at_10": 0.4076,
+      "lift_at_10": 11.35
+    },
+    "rewritten_share": 0.8,
+    "per_query": {
+      "volleyball": {
+        "q": "a volleyball match in a school gym",
+        "rewrites": [
+          "girls in uniforms playing volleyball in a gym"
+        ],
+        "plain_p10": 0.5,
+        "rewrite_p10": 0.5
+      },
+      "basketball": {
+        "q": "players dunking on a basketball court",
+        "rewrites": [
+          "players dunking on a basketball court in a school setting"
+        ],
+        "plain_p10": 0.6,
+        "rewrite_p10": 0.6
+      },
+      "baseball": {
+        "q": "a pitcher throwing on a baseball field",
+        "rewrites": [],
+        "plain_p10": 0.2,
+        "rewrite_p10": 0.2
+      },
+      "football": {
+        "q": "a soccer match in a stadium",
+        "rewrites": [],
+        "plain_p10": 0.4,
+        "rewrite_p10": 0.4
+      },
+      "boxing": {
+        "q": "two boxers fighting in a ring",
+        "rewrites": [
+          "Two boxers in a ring, gloves raised"
+        ],
+        "plain_p10": 0.5,
+        "rewrite_p10": 0.5
+      },
+      "swimming": {
+        "q": "swimmers racing in a pool",
+        "rewrites": [
+          "swimmers racing in an Olympic pool"
+        ],
+        "plain_p10": 0.4,
+        "rewrite_p10": 0.4
+      },
+      "mecha": {
+        "q": "a giant robot fighting",
+        "rewrites": [
+          "giant robot in futuristic city"
+        ],
+        "plain_p10": 0.9,
+        "rewrite_p10": 0.8
+      },
+      "space": {
+        "q": "a spaceship flying among the stars",
+        "rewrites": [
+          "pilot in cockpit of spaceship among stars"
+        ],
+        "plain_p10": 0.3,
+        "rewrite_p10": 0.4
+      },
+      "cyberpunk": {
+        "q": "a neon-lit futuristic city at night",
+        "rewrites": [
+          "woman in a red dress overlooking a neon-lit city"
+        ],
+        "plain_p10": 0.2,
+        "rewrite_p10": 0.2
+      },
+      "steampunk": {
+        "q": "steampunk machines, gears and airships",
+        "rewrites": [
+          "steampunk airship with gears and a pilot"
+        ],
+        "plain_p10": 0.0,
+        "rewrite_p10": 0.1
+      },
+      "post_apocalyptic": {
+        "q": "ruins of a destroyed city after the apocalypse",
+        "rewrites": [
+          "ruins of city with rubble and broken buildings"
+        ],
+        "plain_p10": 0.5,
+        "rewrite_p10": 0.5
+      },
+      "vampire": {
+        "q": "a pale vampire with red eyes and fangs",
+        "rewrites": [
+          "pale vampire with red eyes and fangs"
+        ],
+        "plain_p10": 0.1,
+        "rewrite_p10": 0.1
+      },
+      "zombie": {
+        "q": "a horde of zombies attacking",
+        "rewrites": [
+          "zombies attacking in a dark, ruined city"
+        ],
+        "plain_p10": 0.1,
+        "rewrite_p10": 0.0
+      },
+      "dragons": {
+        "q": "a huge dragon breathing fire",
+        "rewrites": [
+          "dragon breathing fire against a stormy sky"
+        ],
+        "plain_p10": 0.2,
+        "rewrite_p10": 0.2
+      },
+      "ninja": {
+        "q": "a ninja throwing kunai",
+        "rewrites": [
+          "ninja throwing kunai in a forest"
+        ],
+        "plain_p10": 0.2,
+        "rewrite_p10": 0.2
+      },
+      "samurai": {
+        "q": "a samurai with a katana in feudal Japan",
+        "rewrites": [
+          "samurai with katana in traditional Japanese armor"
+        ],
+        "plain_p10": 0.3,
+        "rewrite_p10": 0.4
+      },
+      "pirates": {
+        "q": "pirates on a sailing ship",
+        "rewrites": [
+          "Pirates on a sailing ship at sea"
+        ],
+        "plain_p10": 0.1,
+        "rewrite_p10": 0.1
+      },
+      "idol": {
+        "q": "idol girls singing and dancing on stage",
+        "rewrites": [
+          "Girls in colorful costumes performing on a stage"
+        ],
+        "plain_p10": 0.1,
+        "rewrite_p10": 0.3
+      },
+      "band": {
+        "q": "a rock band playing guitars and drums",
+        "rewrites": [],
+        "plain_p10": 0.9,
+        "rewrite_p10": 0.9
+      },
+      "food": {
+        "q": "a delicious bowl of food being cooked",
+        "rewrites": [],
+        "plain_p10": 0.4,
+        "rewrite_p10": 0.4
+      },
+      "maids": {
+        "q": "a girl in a maid outfit",
+        "rewrites": [
+          "girl in maid outfit standing in a room"
+        ],
+        "plain_p10": 0.6,
+        "rewrite_p10": 0.3
+      },
+      "witch": {
+        "q": "a witch with a pointed hat and a broom",
+        "rewrites": [
+          "witch with pointed hat and broom"
+        ],
+        "plain_p10": 0.5,
+        "rewrite_p10": 0.5
+      },
+      "kaiju": {
+        "q": "a giant monster destroying a city",
+        "rewrites": [
+          "giant monster destroying city skyline"
+        ],
+        "plain_p10": 0.4,
+        "rewrite_p10": 0.5
+      },
+      "ghost": {
+        "q": "a ghost haunting a dark house",
+        "rewrites": [
+          "Ghost in a dark, old house"
+        ],
+        "plain_p10": 0.2,
+        "rewrite_p10": 0.3
+      },
+      "military": {
+        "q": "soldiers with rifles and tanks on a battlefield",
+        "rewrites": [
+          "soldiers with rifles, tanks on battlefield"
+        ],
+        "plain_p10": 0.8,
+        "rewrite_p10": 0.8
+      },
+      "video_games": {
+        "q": "characters inside a video game world with health bars",
+        "rewrites": [
+          "characters in a game world with glowing health bars"
+        ],
+        "plain_p10": 0.3,
+        "rewrite_p10": 0.4
+      },
+      "detective": {
+        "q": "a detective investigating a crime scene",
+        "rewrites": [
+          "detective examining crime scene with evidence tape"
+        ],
+        "plain_p10": 0.1,
+        "rewrite_p10": 0.1
+      },
+      "trains": {
+        "q": "a train passing through the countryside",
+        "rewrites": [],
+        "plain_p10": 0.1,
+        "rewrite_p10": 0.1
+      },
+      "elf": {
+        "q": "an elf with long pointed ears in a fantasy forest",
+        "rewrites": [
+          "elf in fantasy forest with pointed ears"
+        ],
+        "plain_p10": 0.4,
+        "rewrite_p10": 0.4
+      },
+      "kemonomimi": {
+        "q": "a girl with cat ears and a tail",
+        "rewrites": [
+          "girl with cat ears and tail"
+        ],
+        "plain_p10": 0.5,
+        "rewrite_p10": 0.6
+      },
+      "archery": {
+        "q": "an archer drawing a bow",
+        "rewrites": [
+          "archer drawing bow in forest"
+        ],
+        "plain_p10": 0.0,
+        "rewrite_p10": 0.0
+      },
+      "martial_arts": {
+        "q": "a martial artist kicking an opponent",
+        "rewrites": [
+          "martial artist kicking opponent in dojo"
+        ],
+        "plain_p10": 0.1,
+        "rewrite_p10": 0.1
+      },
+      "medieval": {
+        "q": "knights and castles in a medieval kingdom",
+        "rewrites": [
+          "Knight in shining armor in castle courtyard"
+        ],
+        "plain_p10": 0.4,
+        "rewrite_p10": 0.5
+      },
+      "camping": {
+        "q": "friends camping with a tent and a campfire",
+        "rewrites": [],
+        "plain_p10": 0.3,
+        "rewrite_p10": 0.3
+      },
+      "rural": {
+        "q": "a quiet village surrounded by rice fields",
+        "rewrites": [],
+        "plain_p10": 0.4,
+        "rewrite_p10": 0.4
+      },
+      "music": {
+        "q": "a pianist performing at a concert",
+        "rewrites": [
+          "pianist in black suit playing grand piano"
+        ],
+        "plain_p10": 0.5,
+        "rewrite_p10": 0.4
+      },
+      "sports": {
+        "q": "athletes competing in a sports tournament",
+        "rewrites": [
+          "Athletes in uniforms compete in a stadium"
+        ],
+        "plain_p10": 0.7,
+        "rewrite_p10": 0.6
+      },
+      "mahou_shoujo": {
+        "q": "a magical girl transforming in a sparkly costume",
+        "rewrites": [
+          "magical girl in sparkly costume transforming"
+        ],
+        "plain_p10": 0.5,
+        "rewrite_p10": 0.5
+      },
+      "horror": {
+        "q": "a terrifying bloody horror scene",
+        "rewrites": [],
+        "plain_p10": 0.4,
+        "rewrite_p10": 0.4
+      },
+      "romance": {
+        "q": "a couple blushing and holding hands",
+        "rewrites": [
+          "couple blushing holding hands in park"
+        ],
+        "plain_p10": 1.0,
+        "rewrite_p10": 1.0
+      }
+    }
+  },
+  "explain": {
+    "summary": {
+      "n": 40,
+      "grounded_rate": 0.95,
+      "rejected": {
+        "no_reply": 0,
+        "unparsable": 0,
+        "ungrounded": 2
+      },
+      "avg_words": 10.95,
+      "tokens_per_call": 264.5,
+      "p95_ms": 4362.9
+    },
+    "examples": [
+      {
+        "liked": "Attack on Titan",
+        "recommended": "Attack on Titan Season 3",
+        "reason": "Continues the intense action and political intrigue from the original series.",
+        "source": "llm",
+        "rejected": null,
+        "raw": "{\"because\":\"Attack on Titan\",\"reason\":\"Continues the intense action and political intrigue from the original series.\"}",
+        "words": 11,
+        "ms": 512.5
+      },
+      {
+        "liked": "Demon Slayer: Kimetsu no Yaiba",
+        "recommended": "JUJUTSU KAISEN",
+        "reason": "Both feature supernatural themes and male protagonists fighting curses.",
+        "source": "llm",
+        "rejected": null,
+        "raw": "{\"because\":\"Demon Slayer: Kimetsu no Yaiba\",\"reason\":\"Both feature supernatural themes and male protagonists fighting curses.\"}",
+        "words": 9,
+        "ms": 1178.2
+      },
+      {
+        "liked": "JUJUTSU KAISEN",
+        "recommended": "Demon Slayer: Kimetsu no Yaiba",
+        "reason": "Both are action-packed supernatural shounen series with curse-fighting themes.",
+        "source": "llm",
+        "rejected": null,
+        "raw": "{\"because\":\"JUJUTSU KAISEN\",\"reason\":\"Both are action-packed supernatural shounen series with curse-fighting themes.\"}",
+        "words": 9,
+        "ms": 3796.3
+      },
+      {
+        "liked": "Death Note",
+        "recommended": "Attack on Titan",
+        "reason": "Both feature complex psychological and crime elements with anti-hero protagonists.",
+        "source": "llm",
+        "rejected": null,
+        "raw": "{\"because\":\"Death Note\",\"reason\":\"Both feature complex psychological and crime elements with anti-hero protagonists.\"}",
+        "words": 10,
+        "ms": 2797.3
+      },
+      {
+        "liked": "My Hero Academia",
+        "recommended": "My Hero Academia Season 2",
+        "reason": "Continues the thrilling adventure of superheroes in training.",
+        "source": "llm",
+        "rejected": null,
+        "raw": "{\"because\":\"My Hero Academia\",\"reason\":\"Continues the thrilling adventure of superheroes in training.\"}",
+        "words": 8,
+        "ms": 1758.7
+      },
+      {
+        "liked": "Hunter x Hunter (2011)",
+        "recommended": "Fullmetal Alchemist: Brotherhood",
+        "reason": "Both feature deep ensemble casts and philosophical themes.",
+        "source": "llm",
+        "rejected": null,
+        "raw": "{\"because\":\"Hunter x Hunter (2011)\",\"reason\":\"Both feature deep ensemble casts and philosophical themes.\"}",
+        "words": 8,
+        "ms": 3164.6
+      },
+      {
+        "liked": "One-Punch Man",
+        "recommended": "Fullmetal Alchemist: Brotherhood",
+        "reason": "Both explore themes of power and sacrifice in superhero narratives.",
+        "source": "llm",
+        "rejected": null,
+        "raw": "{\"because\":\"One-Punch Man\",\"reason\":\"Both explore themes of power and sacrifice in superhero narratives.\"}",
+        "words": 10,
+        "ms": 4580.4
+      },
+      {
+        "liked": "ONE PIECE",
+        "recommended": "Hunter x Hunter (2011)",
+        "reason": "Both have ensemble casts and focus on adventure and finding family.",
+        "source": "llm",
+        "rejected": null,
+        "raw": "{\"because\":\"ONE PIECE\",\"reason\":\"Both have ensemble casts and focus on adventure and finding family.\"}",
+        "words": 11,
+        "ms": 1239.5
+      },
+      {
+        "liked": "Tokyo Ghoul",
+        "recommended": "Tokyo Ghoul √A",
+        "reason": "Continues the intense, gory, and psychological journey of Ken Kaneki.",
+        "source": "llm",
+        "rejected": null,
+        "raw": "{\"because\":\"Tokyo Ghoul\",\"reason\":\"Continues the intense, gory, and psychological journey of Ken Kaneki.\"}",
+        "words": 10,
+        "ms": 3433.8
+      },
+      {
+        "liked": "Attack on Titan Season 2",
+        "recommended": "Attack on Titan Season 3",
+        "reason": "Continue the thrilling, tragic saga of Eren and his companions.",
+        "source": "llm",
+        "rejected": null,
+        "raw": "{\"because\":\"Attack on Titan Season 2\",\"reason\":\"Continue the thrilling, tragic saga of Eren and his companions.\"}",
+        "words": 10,
+        "ms": 3783.6
+      },
+      {
+        "liked": "Fullmetal Alchemist: Brotherhood",
+        "recommended": "One-Punch Man",
+        "reason": "Both explore complex themes with powerful male protagonists and deep narratives.",
+        "source": "llm",
+        "rejected": null,
+        "raw": "{\"because\":\"Fullmetal Alchemist: Brotherhood\",\"reason\":\"Both explore complex themes with powerful male protagonists and deep narratives.\"}",
+        "words": 11,
+        "ms": 2454.9
+      },
+      {
+        "liked": "Naruto",
+        "recommended": "Naruto: Shippuden",
+        "reason": "Naruto: Shippuden continues the journey of an older Naruto, similar to the original.",
+        "source": "llm",
+        "rejected": null,
+        "raw": "{\"because\":\"Naruto\",\"reason\":\"Naruto: Shippuden continues the journey of an older Naruto, similar to the original.\"}",
+        "words": 13,
+        "ms": 2388.7
+      },
+      {
+        "liked": "A Silent Voice",
+        "recommended": "Your Name.",
+        "reason": "Both explore coming-of-age themes and emotional depth.",
+        "source": "llm",
+        "rejected": null,
+        "raw": "{\"because\":\"A Silent Voice\",\"reason\":\"Both explore coming-of-age themes and emotional depth.\"}",
+        "words": 7,
+        "ms": 4288.0
+      },
+      {
+        "liked": "Sword Art Online",
+        "recommended": "Sword Art Online II",
+        "reason": "Continues Kirito's thrilling adventures in a new virtual world.",
+        "source": "llm",
+        "rejected": null,
+        "raw": "{\"because\":\"Sword Art Online\",\"reason\":\"Continues Kirito's thrilling adventures in a new virtual world.\"}",
+        "words": 9,
+        "ms": 2721.3
+      },
+      {
+        "liked": "Your Name.",
+        "recommended": "A Silent Voice",
+        "reason": "It shares Drama, Romance, Coming of Age with Your Name., which you liked.",
+        "source": "template",
+        "rejected": "ungrounded",
+        "raw": "{\"because\":\"Your Name\",\"reason\":\"Both explore deep coming-of-age themes and emotional growth.\"}",
+        "words": 13,
+        "ms": 2338.6
+      },
+      {
+        "liked": "Attack on Titan Season 3",
+        "recommended": "Attack on Titan Season 3 Part 2",
+        "reason": "Continue the thrilling action and mystery from the first part.",
+        "source": "llm",
+        "rejected": null,
+        "raw": "{\"because\":\"Attack on Titan Season 3\",\"reason\":\"Continue the thrilling action and mystery from the first part.\"}",
+        "words": 10,
+        "ms": 2567.6
+      },
+      {
+        "liked": "My Hero Academia Season 2",
+        "recommended": "My Hero Academia Season 3",
+        "reason": "If you enjoyed the action-packed adventures of My Hero Academia Season 2, you'll love Season 3's intense training camp.",
+        "source": "llm",
+        "rejected": null,
+        "raw": "{\"because\":\"My Hero Academia Season 2\",\"reason\":\"If you enjoyed the action-packed adventures of My Hero Academia Season 2, you'll love Season 3's intense training camp.\"}",
+        "words": 19,
+        "ms": 4520.3
+      },
+      {
+        "liked": "Attack on Titan Final Season",
+        "recommended": "Attack on Titan Season 3 Part 2",
+        "reason": "Continue the thrilling, dystopian military saga with new powers and secrets.",
+        "source": "llm",
+        "rejected": null,
+        "raw": "{\"because\":\"Attack on Titan Final Season\",\"reason\":\"Continue the thrilling, dystopian military saga with new powers and secrets.\"}",
+        "words": 11,
+        "ms": 2723.9
+      },
+      {
+        "liked": "Chainsaw Man",
+        "recommended": "JUJUTSU KAISEN Season 2",
+        "reason": "Both feature supernatural elements and a male protagonist in urban fantasy.",
+        "source": "llm",
+        "rejected": null,
+        "raw": "{\"because\":\"Chainsaw Man\",\"reason\":\"Both feature supernatural elements and a male protagonist in urban fantasy.\"}",
+        "words": 11,
+        "ms": 2289.9
+      },
+      {
+        "liked": "The Promised Neverland",
+        "recommended": "Demon Slayer: Kimetsu no Yaiba",
+        "reason": "Both have a dystopian, survival theme with a tragic, found family twist.",
+        "source": "llm",
+        "rejected": null,
+        "raw": "{\"because\":\"The Promised Neverland\",\"reason\":\"Both have a dystopian, survival theme with a tragic, found family twist.\"}",
+        "words": 12,
+        "ms": 3689.2
+      },
+      {
+        "liked": "Mob Psycho 100",
+        "recommended": "Mob Psycho 100 II",
+        "reason": "Continue the thrilling psychic adventures of Mob in Mob Psycho 100 II.",
+        "source": "llm",
+        "rejected": null,
+        "raw": "{\"because\":\"Mob Psycho 100\",\"reason\":\"Continue the thrilling psychic adventures of Mob in Mob Psycho 100 II.\"}",
+        "words": 12,
+        "ms": 2215.7
+      },
+      {
+        "liked": "Re:ZERO -Starting Life in Another World-",
+        "recommended": "Re:ZERO -Starting Life in Another World- Season 2",
+        "reason": "Continues Subaru's tragic journey with time loops and the witch, after his first season.",
+        "source": "llm",
+        "rejected": null,
+        "raw": "{\"because\":\"Re:ZERO -Starting Life in Another World-\",\"reason\":\"Continues Subaru's tragic journey with time loops and the witch, after his first season.\"}",
+        "words": 14,
+        "ms": 3826.8
+      },
+      {
+        "liked": "Assassination Classroom",
+        "recommended": "Assassination Classroom Second Season",
+        "reason": "Continues the thrilling adventures of Class 3-E from the first season.",
+        "source": "llm",
+        "rejected": null,
+        "raw": "{\"because\":\"Assassination Classroom\",\"reason\":\"Continues the thrilling adventures of Class 3-E from the first season.\"}",
+        "words": 11,
+        "ms": 2215.7
+      },
+      {
+        "liked": "Your lie in April",
+        "recommended": "A Silent Voice",
+        "reason": "Both focus on coming-of-age themes and disability.",
+        "source": "llm",
+        "rejected": null,
+        "raw": "{\"because\":\"Your lie in April\",\"reason\":\"Both focus on coming-of-age themes and disability.\"}",
+        "words": 7,
+        "ms": 2396.0
+      },
+      {
+        "liked": "Attack on Titan Season 3 Part 2",
+        "recommended": "Attack on Titan Season 3",
+        "reason": "Continue the thrilling conspiracy and military action from Attack on Titan Season 3 Part 2.",
+        "source": "llm",
+        "rejected": null,
+        "raw": "{\"because\":\"Attack on Titan Season 3 Part 2\",\"reason\":\"Continue the thrilling conspiracy and military action from Attack on Titan Season 3 Part 2.\"}",
+        "words": 15,
+        "ms": 3869.6
+      },
+      {
+        "liked": "Naruto: Shippuden",
+        "recommended": "Naruto",
+        "reason": "It shares Action, Adventure, Comedy with Naruto: Shippuden, which you liked.",
+        "source": "template",
+        "rejected": "ungrounded",
+        "raw": "{\"because\":\"Naruto\",\"reason\":\"It's a prequel to Naruto: Shippuden, continuing the ninja journey of Naruto Uzumaki.\"}",
+        "words": 11,
+        "ms": 2173.1
+      },
+      {
+        "liked": "ERASED",
+        "recommended": "Death Parade",
+        "reason": "If you liked the themes in ERASED, you'll enjoy Death Parade's afterlife bar drama.",
+        "source": "llm",
+        "rejected": null,
+        "raw": "{\"because\":\"ERASED\",\"reason\":\"If you liked the themes in ERASED, you'll enjoy Death Parade's afterlife bar drama.\"}",
+        "words": 14,
+        "ms": 3962.1
+      },
+      {
+        "liked": "My Hero Academia Season 3",
+        "recommended": "My Hero Academia Season 2",
+        "reason": "If you liked season 3, you'll enjoy season 2's thrilling school festival.",
+        "source": "llm",
+        "rejected": null,
+        "raw": "{\"because\":\"My Hero Academia Season 3\",\"reason\":\"If you liked season 3, you'll enjoy season 2's thrilling school festival.\"}",
+        "words": 12,
+        "ms": 2232.8
+      },
+      {
+        "liked": "Black Clover",
+        "recommended": "ONE PIECE",
+        "reason": "Both feature ensemble casts and found family themes.",
+        "source": "llm",
+        "rejected": null,
+        "raw": "{\"because\":\"Black Clover\",\"reason\":\"Both feature ensemble casts and found family themes.\"}",
+        "words": 8,
+        "ms": 4253.5
+      },
+      {
+        "liked": "Steins;Gate",
+        "recommended": "Code Geass: Lelouch of the Rebellion R2",
+        "reason": "Both explore complex themes of time manipulation and alternate universes.",
+        "source": "llm",
+        "rejected": null,
+        "raw": "{\"because\":\"Steins;Gate\",\"reason\":\"Both explore complex themes of time manipulation and alternate universes.\"}",
+        "words": 10,
+        "ms": 2633.1
+      },
+      {
+        "liked": "HAIKYU!!",
+        "recommended": "HAIKYU!! 2nd Season",
+        "reason": "Recommended for fans of the original, continuing the volleyball journey of Karasuno High.",
+        "source": "llm",
+        "rejected": null,
+        "raw": "{\"because\":\"HAIKYU!!\",\"reason\":\"Recommended for fans of the original, continuing the volleyball journey of Karasuno High.\"}",
+        "words": 13,
+        "ms": 2453.5
+      },
+      {
+        "liked": "Rascal Does Not Dream of Bunny Girl Senpai",
+        "recommended": "Rascal Does Not Dream of a Dreaming Girl",
+        "reason": "Both explore coming-of-age themes with psychological and supernatural elements.",
+        "source": "llm",
+        "rejected": null,
+        "raw": "{\"because\":\"Rascal Does Not Dream of Bunny Girl Senpai\",\"reason\":\"Both explore coming-of-age themes with psychological and supernatural elements.\"}",
+        "words": 9,
+        "ms": 2592.9
+      },
+      {
+        "liked": "SPY x FAMILY",
+        "recommended": "SPY x FAMILY Cour 2",
+        "reason": "Continues the found family theme from the first season with more espionage and comedy.",
+        "source": "llm",
+        "rejected": null,
+        "raw": "{\"because\":\"SPY x FAMILY\",\"reason\":\"Continues the found family theme from the first season with more espionage and comedy.\"}",
+        "words": 14,
+        "ms": 4220.1
+      },
+      {
+        "liked": "Kaguya-sama: Love is War",
+        "recommended": "Kaguya-sama: Love is War?",
+        "reason": "Both are comedy, psychological, romance, slice of life with school themes.",
+        "source": "llm",
+        "rejected": null,
+        "raw": "{\"because\":\"Kaguya-sama: Love is War\",\"reason\":\"Both are comedy, psychological, romance, slice of life with school themes.\"}",
+        "words": 11,
+        "ms": 2634.3
+      },
+      {
+        "liked": "Dr. STONE",
+        "recommended": "Dr. STONE: STONE WARS",
+        "reason": "Recommended for fans of the original's post-apocalyptic survival and science-driven plot.",
+        "source": "llm",
+        "rejected": null,
+        "raw": "{\"because\":\"Dr. STONE\",\"reason\":\"Recommended for fans of the original's post-apocalyptic survival and science-driven plot.\"}",
+        "words": 11,
+        "ms": 2577.7
+      },
+      {
+        "liked": "Vinland Saga",
+        "recommended": "Vinland Saga Season 2",
+        "reason": "Continues Einar's tragic journey in a philosophical, historical drama.",
+        "source": "llm",
+        "rejected": null,
+        "raw": "{\"because\":\"Vinland Saga\",\"reason\":\"Continues Einar's tragic journey in a philosophical, historical drama.\"}",
+        "words": 9,
+        "ms": 2335.8
+      },
+      {
+        "liked": "Violet Evergarden",
+        "recommended": "Violet Evergarden: Eternity and the Auto Memory Doll",
+        "reason": "If you liked Violet Evergarden, you'll enjoy its sequel with similar themes.",
+        "source": "llm",
+        "rejected": null,
+        "raw": "{\"because\":\"Violet Evergarden\",\"reason\":\"If you liked Violet Evergarden, you'll enjoy its sequel with similar themes.\"}",
+        "words": 12,
+        "ms": 4362.9
+      },
+      {
+        "liked": "Horimiya",
+        "recommended": "JUJUTSU KAISEN",
+        "reason": "If you liked Horimiya's slice of life, try Jujutsu Kaisen's supernatural action drama.",
+        "source": "llm",
+        "rejected": null,
+        "raw": "{\"because\":\"Horimiya\",\"reason\":\"If you liked Horimiya's slice of life, try Jujutsu Kaisen's supernatural action drama.\"}",
+        "words": 13,
+        "ms": 2906.1
+      },
+      {
+        "liked": "Toradora!",
+        "recommended": "Your lie in April",
+        "reason": "Both feature a primarily teen cast and a male protagonist.",
+        "source": "llm",
+        "rejected": null,
+        "raw": "{\"because\":\"Toradora!\",\"reason\":\"Both feature a primarily teen cast and a male protagonist.\"}",
+        "words": 10,
+        "ms": 2152.2
+      },
+      {
+        "liked": "Akame ga Kill!",
+        "recommended": "Tokyo Ghoul",
+        "reason": "Both feature intense action, gore, and a dark, suspenseful atmosphere.",
+        "source": "llm",
+        "rejected": null,
+        "raw": "{\"because\":\"Akame ga Kill!\",\"reason\":\"Both feature intense action, gore, and a dark, suspenseful atmosphere.\"}",
+        "words": 10,
+        "ms": 4179.4
+      }
+    ]
+  },
+  "usage": {
+    "calls": 117,
+    "failures": 0,
+    "tokens": 18307,
+    "cost_usd": 0.00084
+  }
+}

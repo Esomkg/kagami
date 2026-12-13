@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { AnimeSummary } from "./api";
-import { API_BASE, fansAlsoLiked, imageUrl, recommend, sceneLink, search } from "./api";
+import { API_BASE, explain, fansAlsoLiked, imageUrl, recommend, sceneLink, search } from "./api";
 import { readLikes, toggled } from "./likes";
 
 describe("imageUrl", () => {
@@ -32,7 +32,7 @@ describe("search", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     await search({ mode: "text", q: "rainy rooftop" }, { genre: "Action", format: "", year_min: 2010 });
-    expect(fetchMock.mock.calls[0][0]).toBe(`${API_BASE}/search?q=rainy+rooftop&k=24&genre=Action&year_min=2010`);
+    expect(fetchMock.mock.calls[0][0]).toBe(`${API_BASE}/search?q=rainy+rooftop&k=24&rewrite=true&genre=Action&year_min=2010`);
 
     await search({ mode: "similar", sceneId: "21:trailer:hq2", label: "x" }, {});
     expect(fetchMock.mock.calls[1][0]).toBe(`${API_BASE}/search/similar/21%3Atrailer%3Ahq2?k=24`);
@@ -50,6 +50,18 @@ describe("search", () => {
       vi.fn().mockResolvedValue(new Response(JSON.stringify({ detail: "image larger than 10 MB" }), { status: 413 })),
     );
     await expect(search({ mode: "text", q: "x" }, {})).rejects.toThrow("image larger than 10 MB");
+  });
+});
+
+describe("explain", () => {
+  it("posts the show and the visitor's likes", async () => {
+    const reply = { anime_id: 2, reason: "Shares Mystery with Erased.", because: "Erased", source: "template" };
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify(reply)));
+    vi.stubGlobal("fetch", fetchMock);
+    expect(await explain(2, [1, 3])).toEqual(reply);
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe(`${API_BASE}/recommend/explain`);
+    expect(JSON.parse(init.body as string)).toEqual({ anime_id: 2, liked: [1, 3] });
   });
 });
 

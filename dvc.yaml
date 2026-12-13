@@ -136,3 +136,21 @@ stages:
     metrics:
       - metrics/hybrid.json:
           cache: false
+  # M8: needs Bedrock credentials (KAGAMI_LLM_PROVIDER=bedrock); CI only checks the committed metrics.
+  evaluate_llm:
+    cmd: python -m kagami.llm_eval run
+    deps:
+      - data/index
+      - data/features/content
+      - data/models/als
+      - data/models/two_tower
+      - data/models/ranker
+      - evals/rewrite_queries.yaml
+      - evals/search_queries.yaml
+      - kagami/llm_eval.py
+      - kagami/llm.py
+      - kagami/rewrite.py
+      - kagami/explain.py
+    metrics:
+      - metrics/llm.json:
+          cache: false

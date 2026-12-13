@@ -3,7 +3,7 @@
 # for the viewer). With the ALB off the site still loads but search and recommendations are unavailable.
 
 locals {
-  api_paths = ["/health", "/search*", "/facets", "/recommend*", "/anime/*", "/thumbnails/*", "/events"]
+  api_paths = ["/health", "/search*", "/facets", "/recommend*", "/anime/*", "/thumbnails/*", "/events", "/llm/*"]
 }
 
 resource "aws_s3_bucket" "web" {
