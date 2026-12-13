@@ -31,7 +31,14 @@ export function WhyThis({ animeId, liked }: { animeId: number; liked: number[] }
       className="mt-1 text-[11px] leading-snug text-moon/60"
       title={state.source === "llm" ? "Written by Amazon Nova from catalogue facts" : "From shared genres and tags"}
     >
-      {state.reason}
+      {state.because && !state.reason.includes(state.because) ? (
+        <>
+          <span className="text-moon/40">Because you liked {state.because}: </span>
+          {state.reason}
+        </>
+      ) : (
+        state.reason
+      )}
     </p>
   );
 }
