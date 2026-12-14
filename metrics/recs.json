@@ -2,8 +2,8 @@
   "als": {
     "recall_at_20": 0.546,
     "ndcg_at_20": 0.458,
-    "hit_rate_at_20": 0.9284,
-    "coverage_at_20": 0.7811
+    "hit_rate_at_20": 0.9283,
+    "coverage_at_20": 0.7805
   },
   "popularity": {
     "recall_at_20": 0.285,
