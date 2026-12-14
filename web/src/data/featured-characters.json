@@ -1,0 +1,226 @@
+[
+  {
+    "id": 40882,
+    "name": "Eren Yeager",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b40882-dsj7IP943WFF.jpg",
+    "anime_id": 16498,
+    "show": "Attack on Titan"
+  },
+  {
+    "id": 40881,
+    "name": "Mikasa Ackerman",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b40881-F3gr1PkreDvj.png",
+    "anime_id": 16498,
+    "show": "Attack on Titan"
+  },
+  {
+    "id": 126071,
+    "name": "Tanjirou Kamado",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b126071-BTNEc1nRIv68.png",
+    "anime_id": 101922,
+    "show": "Demon Slayer: Kimetsu no Yaiba"
+  },
+  {
+    "id": 129130,
+    "name": "Inosuke Hashibira",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/n129130-SJC0Kn1DU39E.jpg",
+    "anime_id": 101922,
+    "show": "Demon Slayer: Kimetsu no Yaiba"
+  },
+  {
+    "id": 127691,
+    "name": "Satoru Gojou",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b127691-9zqh1xpIubn7.png",
+    "anime_id": 113415,
+    "show": "JUJUTSU KAISEN"
+  },
+  {
+    "id": 127212,
+    "name": "Yuuji Itadori",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b127212-FVm2tD0erQ5B.png",
+    "anime_id": 113415,
+    "show": "JUJUTSU KAISEN"
+  },
+  {
+    "id": 71,
+    "name": "L Lawliet",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b71-1W4panC53vfs.png",
+    "anime_id": 1535,
+    "show": "Death Note"
+  },
+  {
+    "id": 80,
+    "name": "Light Yagami",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b80-26EhwSsSqQ50.png",
+    "anime_id": 1535,
+    "show": "Death Note"
+  },
+  {
+    "id": 88892,
+    "name": "Katsuki Bakugou",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b88892-bdOha3lNcaN6.png",
+    "anime_id": 21459,
+    "show": "My Hero Academia"
+  },
+  {
+    "id": 89028,
+    "name": "Izuku Midoriya",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b89028-8w1I9o1ISHMg.png",
+    "anime_id": 21459,
+    "show": "My Hero Academia"
+  },
+  {
+    "id": 27,
+    "name": "Killua Zoldyck",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b27-Z5O02kQUydpT.jpg",
+    "anime_id": 11061,
+    "show": "Hunter x Hunter (2011)"
+  },
+  {
+    "id": 28,
+    "name": "Kurapika",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b28-ivA7UGnfE40a.png",
+    "anime_id": 11061,
+    "show": "Hunter x Hunter (2011)"
+  },
+  {
+    "id": 73935,
+    "name": "Saitama",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b73935-ON5d0mAcrItd.jpg",
+    "anime_id": 21087,
+    "show": "One-Punch Man"
+  },
+  {
+    "id": 73979,
+    "name": "Genos",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b73979-tVi9maPID881.jpg",
+    "anime_id": 21087,
+    "show": "One-Punch Man"
+  },
+  {
+    "id": 40,
+    "name": "Luffy Monkey",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b40-MNypXsxSRb1R.png",
+    "anime_id": 21,
+    "show": "ONE PIECE"
+  },
+  {
+    "id": 62,
+    "name": "Zoro Roronoa",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b62-S7oAeA9WInjV.png",
+    "anime_id": 21,
+    "show": "ONE PIECE"
+  },
+  {
+    "id": 87275,
+    "name": "Ken Kaneki",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b87275-mb13EWZBdbh3.png",
+    "anime_id": 20605,
+    "show": "Tokyo Ghoul"
+  },
+  {
+    "id": 87277,
+    "name": "Touka Kirishima",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b87277-oUaqrI1iBzu6.png",
+    "anime_id": 20605,
+    "show": "Tokyo Ghoul"
+  },
+  {
+    "id": 11,
+    "name": "Edward Elric",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b11-TA5Nuk7EDUZG.jpg",
+    "anime_id": 5114,
+    "show": "Fullmetal Alchemist: Brotherhood"
+  },
+  {
+    "id": 12,
+    "name": "Alphonse Elric",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b12-tCKu8yK5kFL5.jpg",
+    "anime_id": 5114,
+    "show": "Fullmetal Alchemist: Brotherhood"
+  },
+  {
+    "id": 85,
+    "name": "Kakashi Hatake",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b85-mkVBh2yjxjmx.png",
+    "anime_id": 20,
+    "show": "Naruto"
+  },
+  {
+    "id": 17,
+    "name": "Naruto Uzumaki",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b17-phjcWCkRuIhu.png",
+    "anime_id": 20,
+    "show": "Naruto"
+  },
+  {
+    "id": 80243,
+    "name": "Shouko Nishimiya",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b80243-RzxE51iUU5eq.png",
+    "anime_id": 20954,
+    "show": "A Silent Voice"
+  },
+  {
+    "id": 80491,
+    "name": "Shouya Ishida",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b80491-NK6pxb6oH61P.png",
+    "anime_id": 20954,
+    "show": "A Silent Voice"
+  },
+  {
+    "id": 36828,
+    "name": "Asuna Yuuki",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b36828-j5ib0adAzGMx.png",
+    "anime_id": 11757,
+    "show": "Sword Art Online"
+  },
+  {
+    "id": 36765,
+    "name": "Kazuto Kirigaya",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b36765-BnLbXg0Tzzh9.png",
+    "anime_id": 11757,
+    "show": "Sword Art Online"
+  },
+  {
+    "id": 121514,
+    "name": "Mitsuha Miyamizu",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b121514-MGI7JRluscpz.png",
+    "anime_id": 21519,
+    "show": "Your Name."
+  },
+  {
+    "id": 121516,
+    "name": "Taki Tachibana",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b121516-kuPVJLNsH5uE.png",
+    "anime_id": 21519,
+    "show": "Your Name."
+  },
+  {
+    "id": 137080,
+    "name": "Makima",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b137080-UHcynYNjb5ZU.png",
+    "anime_id": 127230,
+    "show": "Chainsaw Man"
+  },
+  {
+    "id": 130102,
+    "name": "Denji",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b130102-FO1VHNnEnLlB.png",
+    "anime_id": 127230,
+    "show": "Chainsaw Man"
+  },
+  {
+    "id": 121724,
+    "name": "Ray",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b121724-SJTdODjeO7e6.jpg",
+    "anime_id": 101759,
+    "show": "The Promised Neverland"
+  },
+  {
+    "id": 121700,
+    "name": "Norman",
+    "image": "https://s4.anilist.co/file/anilistcdn/character/large/b121700-CRwKIlcBcjbv.jpg",
+    "anime_id": 101759,
+    "show": "The Promised Neverland"
+  }
+]

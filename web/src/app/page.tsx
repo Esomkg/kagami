@@ -5,15 +5,18 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import type { DrawerTarget } from "@/components/AnimeDrawer";
 import { AnimeDrawer } from "@/components/AnimeDrawer";
+import { CharacterParade } from "@/components/CharacterParade";
 import { FilterBar } from "@/components/FilterBar";
 import { ForYou } from "@/components/ForYou";
+import { Mascot } from "@/components/Mascot";
 import { Petals } from "@/components/Petals";
 import { SceneCard } from "@/components/SceneCard";
 import { SearchBar } from "@/components/SearchBar";
 import type { AnimeSummary, Facets, Filters, SearchInput, SearchResponse } from "@/lib/api";
-import { getFacets, search } from "@/lib/api";
+import { getAnime, getFacets, search } from "@/lib/api";
 import { track } from "@/lib/events";
 import { useLikes } from "@/lib/likes";
+import { moodFor } from "@/lib/mascot";
 
 const FILTER_KEYS = ["genre", "format", "kind", "year_min", "year_max", "per_anime"] as const;
 const NUMERIC = new Set(["year_min", "year_max", "per_anime"]);
@@ -53,13 +56,24 @@ function Kagami() {
     setOpen(null);
     setRefresh((n) => n + 1);
   }, []);
+  const [justLiked, setJustLiked] = useState(false);
+  const likedTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const toggleLike = useCallback(
     (anime: AnimeSummary) => {
-      track({ type: isLiked(anime.anime_id) ? "unlike" : "like", surface: "drawer", anime_id: anime.anime_id });
+      const liking = !isLiked(anime.anime_id);
+      track({ type: liking ? "like" : "unlike", surface: "drawer", anime_id: anime.anime_id });
       toggle(anime);
+      clearTimeout(likedTimer.current);
+      setJustLiked(liking);
+      if (liking) likedTimer.current = setTimeout(() => setJustLiked(false), 2400);
     },
     [isLiked, toggle],
   );
+  const pickCharacter = useCallback((animeId: number) => {
+    getAnime(animeId)
+      .then((d) => setOpen({ anime: d.anime }))
+      .catch((e: Error) => setError(e.message));
+  }, []);
   const abort = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -108,6 +122,7 @@ function Kagami() {
   }, []);
 
   const hero = !input;
+  const { mood, line } = moodFor({ busy, error, count: result?.count ?? null, searching: !hero, justLiked });
   return (
     <main className="relative z-10 mx-auto flex min-h-dvh max-w-7xl flex-col px-4 pb-16 sm:px-8">
       <Petals />
@@ -136,13 +151,19 @@ function Kagami() {
         )}
       </motion.header>
 
-      <motion.div layout className={`mx-auto w-full max-w-3xl ${hero ? "mt-10" : "mt-6"}`}>
-        <SearchBar
-          initialQuery={input?.mode === "text" ? input.q : ""}
-          busy={busy}
-          onText={(q) => setInput({ mode: "text", q })}
-          onImage={(file) => setInput({ mode: "image", file })}
-        />
+      <motion.div layout className={`relative mx-auto w-full max-w-3xl ${hero ? "mt-36 lg:mt-10" : "mt-20 lg:mt-6"}`}>
+        {/* Kagami peeks over the search bar on small screens and stands beside it on wide ones */}
+        <div className="absolute bottom-full right-3 -mb-4 sm:right-6 lg:bottom-[-14px] lg:left-full lg:right-auto lg:mb-0 lg:ml-3">
+          <Mascot mood={mood} line={line} size={hero ? 128 : 76} />
+        </div>
+        <div className="relative z-10">
+          <SearchBar
+            initialQuery={input?.mode === "text" ? input.q : ""}
+            busy={busy}
+            onText={(q) => setInput({ mode: "text", q })}
+            onImage={(file) => setInput({ mode: "image", file })}
+          />
+        </div>
       </motion.div>
 
       {!hero && (
@@ -181,6 +202,7 @@ function Kagami() {
           </AnimatePresence>
         </motion.section>
       )}
+      {hero && <CharacterParade onPick={pickCharacter} />}
       {hero && <ForYou likes={likes} onOpen={openAnime} isLiked={isLiked} refresh={refresh} paused={open !== null} />}
 
       {!hero && result?.count === 0 && !busy && (
@@ -188,7 +210,7 @@ function Kagami() {
       )}
 
       <footer className="mt-auto pt-16 text-center text-xs text-moon/30">
-        Metadata and key art from AniList · trailer frames from YouTube · SigLIP embeddings · ratings from the User
+        Metadata, key art and character art from AniList · Kagami the mirror spirit is original · trailer frames from YouTube · SigLIP embeddings · ratings from the User
         Animelist Dataset (CC BY 4.0)
       </footer>
       <AnimeDrawer

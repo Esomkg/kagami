@@ -66,3 +66,29 @@ body {
 
 .scrollbar-none::-webkit-scrollbar { display: none; }
 .scrollbar-none { scrollbar-width: none; }
+
+/* character parade: two looping rows, paused on hover */
+@keyframes parade {
+  to { transform: translateX(-50%); }
+}
+
+@keyframes bob {
+  50% { transform: translateY(-5px); }
+}
+
+.parade {
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.parade-track { animation: parade 70s linear infinite; }
+.parade-reverse { animation-direction: reverse; animation-duration: 80s; }
+.parade:hover .parade-track,
+.parade:focus-within .parade-track,
+.parade:hover .bob,
+.parade:focus-within .bob { animation-play-state: paused; }
+.bob { animation: bob 3.2s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .parade-track, .bob { animation: none; }
+  .parade > div { overflow-x: auto; }
+}
