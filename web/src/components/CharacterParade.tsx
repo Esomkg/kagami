@@ -34,6 +34,11 @@ export function CharacterParade({
               <button
                 key={`${c.id}-${i}`}
                 onClick={() => onPick(c.anime_id)}
+                onFocus={(e) => {
+                  // focus can land before the row stops drifting; reveal it once it is parked
+                  const el = e.currentTarget;
+                  requestAnimationFrame(() => el.scrollIntoView({ block: "nearest", inline: "nearest" }));
+                }}
                 aria-hidden={i >= row.length}
                 tabIndex={i >= row.length ? -1 : 0}
                 title={`${c.name} · ${c.show}`}

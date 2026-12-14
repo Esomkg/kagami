@@ -83,9 +83,10 @@ body {
 .parade-track { animation: parade 70s linear infinite; }
 .parade-reverse { animation-direction: reverse; animation-duration: 80s; }
 .parade:hover .parade-track,
-.parade:focus-within .parade-track,
-.parade:hover .bob,
-.parade:focus-within .bob { animation-play-state: paused; }
+.parade:hover .bob { animation-play-state: paused; }
+/* keyboard focus parks the row at its start, so the browser can scroll the focused portrait into view */
+.parade > div:has(:focus-visible) .parade-track,
+.parade > div:has(:focus-visible) .bob { animation: none; }
 .bob { animation: bob 3.2s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
