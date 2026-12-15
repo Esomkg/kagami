@@ -10,7 +10,7 @@
   --color-dusk: #8b7cf6;
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --font-jp: var(--font-noto-serif-jp);
+  --font-jp: "Noto Serif JP", serif;
 }
 
 html {
@@ -66,3 +66,27 @@ body {
 
 .scrollbar-none::-webkit-scrollbar { display: none; }
 .scrollbar-none { scrollbar-width: none; }
+
+/* manga showcase: inked panels, halftone, speed lines, vertical names, SFX */
+.manga-panel {
+  border: 3px solid var(--color-moon);
+  background: var(--color-ink-2);
+  box-shadow: 6px 6px 0 0 rgb(0 0 0 / 0.6);
+}
+.manga-panel:focus-visible { outline: 3px solid var(--color-sakura); outline-offset: 3px; }
+.halftone {
+  background-image: radial-gradient(rgb(11 10 20 / 0.6) 1px, transparent 1.5px);
+  background-size: 6px 6px;
+}
+.speedlines {
+  background: repeating-conic-gradient(from 0deg at 72% 55%, rgb(244 239 230 / 0.18) 0deg 0.7deg, transparent 0.7deg 5deg);
+  mask-image: radial-gradient(circle at 72% 55%, transparent 22%, #000 70%);
+}
+.manga-vertical { writing-mode: vertical-rl; text-shadow: 3px 3px 0 var(--color-sakura-deep); }
+.manga-sfx {
+  -webkit-text-stroke: 2px var(--color-ink);
+  paint-order: stroke fill;
+  text-shadow: 4px 4px 0 var(--color-ink);
+}
+@keyframes manga-progress { from { width: 0; } to { width: 100%; } }
+.manga-progress { animation: manga-progress linear forwards; }
