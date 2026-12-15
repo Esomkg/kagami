@@ -2,225 +2,353 @@
   {
     "id": 40882,
     "name": "Eren Yeager",
+    "native": "エレン・イェーガー",
+    "role": "main",
     "image": "https://s4.anilist.co/file/anilistcdn/character/large/b40882-dsj7IP943WFF.jpg",
     "anime_id": 16498,
-    "show": "Attack on Titan"
+    "show": "Attack on Titan",
+    "show_native": "進撃の巨人",
+    "banner": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/16498-8jpFCOcDmneX.jpg"
   },
   {
     "id": 40881,
     "name": "Mikasa Ackerman",
+    "native": "ミカサ・アッカーマン",
+    "role": "main",
     "image": "https://s4.anilist.co/file/anilistcdn/character/large/b40881-F3gr1PkreDvj.png",
     "anime_id": 16498,
-    "show": "Attack on Titan"
+    "show": "Attack on Titan",
+    "show_native": "進撃の巨人",
+    "banner": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/16498-8jpFCOcDmneX.jpg"
   },
   {
     "id": 126071,
     "name": "Tanjirou Kamado",
+    "native": "竈門炭治郎",
+    "role": "main",
     "image": "https://s4.anilist.co/file/anilistcdn/character/large/b126071-BTNEc1nRIv68.png",
     "anime_id": 101922,
-    "show": "Demon Slayer: Kimetsu no Yaiba"
+    "show": "Demon Slayer: Kimetsu no Yaiba",
+    "show_native": "鬼滅の刃",
+    "banner": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/101922-33MtJGsUSxga.jpg"
   },
   {
     "id": 129130,
     "name": "Inosuke Hashibira",
+    "native": "嘴平伊之助",
+    "role": "main",
     "image": "https://s4.anilist.co/file/anilistcdn/character/large/n129130-SJC0Kn1DU39E.jpg",
     "anime_id": 101922,
-    "show": "Demon Slayer: Kimetsu no Yaiba"
+    "show": "Demon Slayer: Kimetsu no Yaiba",
+    "show_native": "鬼滅の刃",
+    "banner": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/101922-33MtJGsUSxga.jpg"
   },
   {
     "id": 127691,
     "name": "Satoru Gojou",
+    "native": "五条悟",
+    "role": "main",
     "image": "https://s4.anilist.co/file/anilistcdn/character/large/b127691-9zqh1xpIubn7.png",
     "anime_id": 113415,
-    "show": "JUJUTSU KAISEN"
+    "show": "JUJUTSU KAISEN",
+    "show_native": "呪術廻戦",
+    "banner": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/113415-jQBSkxWAAk83.jpg"
   },
   {
     "id": 127212,
     "name": "Yuuji Itadori",
+    "native": "虎杖悠仁",
+    "role": "main",
     "image": "https://s4.anilist.co/file/anilistcdn/character/large/b127212-FVm2tD0erQ5B.png",
     "anime_id": 113415,
-    "show": "JUJUTSU KAISEN"
+    "show": "JUJUTSU KAISEN",
+    "show_native": "呪術廻戦",
+    "banner": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/113415-jQBSkxWAAk83.jpg"
   },
   {
     "id": 71,
     "name": "L Lawliet",
+    "native": "エル・ローライト",
+    "role": "main",
     "image": "https://s4.anilist.co/file/anilistcdn/character/large/b71-1W4panC53vfs.png",
     "anime_id": 1535,
-    "show": "Death Note"
+    "show": "Death Note",
+    "show_native": "DEATH NOTE",
+    "banner": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/1535.jpg"
   },
   {
     "id": 80,
     "name": "Light Yagami",
+    "native": "夜神月",
+    "role": "main",
     "image": "https://s4.anilist.co/file/anilistcdn/character/large/b80-26EhwSsSqQ50.png",
     "anime_id": 1535,
-    "show": "Death Note"
+    "show": "Death Note",
+    "show_native": "DEATH NOTE",
+    "banner": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/1535.jpg"
   },
   {
     "id": 88892,
     "name": "Katsuki Bakugou",
+    "native": "爆豪勝己",
+    "role": "main",
     "image": "https://s4.anilist.co/file/anilistcdn/character/large/b88892-bdOha3lNcaN6.png",
     "anime_id": 21459,
-    "show": "My Hero Academia"
+    "show": "My Hero Academia",
+    "show_native": "僕のヒーローアカデミア",
+    "banner": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/21459-yeVkolGKdGUV.jpg"
   },
   {
     "id": 89028,
     "name": "Izuku Midoriya",
+    "native": "緑谷出久",
+    "role": "main",
     "image": "https://s4.anilist.co/file/anilistcdn/character/large/b89028-8w1I9o1ISHMg.png",
     "anime_id": 21459,
-    "show": "My Hero Academia"
+    "show": "My Hero Academia",
+    "show_native": "僕のヒーローアカデミア",
+    "banner": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/21459-yeVkolGKdGUV.jpg"
   },
   {
     "id": 27,
     "name": "Killua Zoldyck",
+    "native": "キルア=ゾルディック",
+    "role": "main",
     "image": "https://s4.anilist.co/file/anilistcdn/character/large/b27-Z5O02kQUydpT.jpg",
     "anime_id": 11061,
-    "show": "Hunter x Hunter (2011)"
+    "show": "Hunter x Hunter (2011)",
+    "show_native": "HUNTER×HUNTER (2011)",
+    "banner": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/11061-8WkkTZ6duKpq.jpg"
   },
   {
     "id": 28,
     "name": "Kurapika",
+    "native": "クラピカ",
+    "role": "main",
     "image": "https://s4.anilist.co/file/anilistcdn/character/large/b28-ivA7UGnfE40a.png",
     "anime_id": 11061,
-    "show": "Hunter x Hunter (2011)"
+    "show": "Hunter x Hunter (2011)",
+    "show_native": "HUNTER×HUNTER (2011)",
+    "banner": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/11061-8WkkTZ6duKpq.jpg"
   },
   {
     "id": 73935,
     "name": "Saitama",
+    "native": "サイタマ",
+    "role": "main",
     "image": "https://s4.anilist.co/file/anilistcdn/character/large/b73935-ON5d0mAcrItd.jpg",
     "anime_id": 21087,
-    "show": "One-Punch Man"
+    "show": "One-Punch Man",
+    "show_native": "ワンパンマン",
+    "banner": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/21087-sHb9zUZFsHe1.jpg"
   },
   {
     "id": 73979,
     "name": "Genos",
+    "native": "ジェノス",
+    "role": "main",
     "image": "https://s4.anilist.co/file/anilistcdn/character/large/b73979-tVi9maPID881.jpg",
     "anime_id": 21087,
-    "show": "One-Punch Man"
+    "show": "One-Punch Man",
+    "show_native": "ワンパンマン",
+    "banner": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/21087-sHb9zUZFsHe1.jpg"
   },
   {
     "id": 40,
     "name": "Luffy Monkey",
+    "native": "モンキー・D・ルフィ",
+    "role": "main",
     "image": "https://s4.anilist.co/file/anilistcdn/character/large/b40-MNypXsxSRb1R.png",
     "anime_id": 21,
-    "show": "ONE PIECE"
+    "show": "ONE PIECE",
+    "show_native": "ONE PIECE",
+    "banner": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/21-wf37VakJmZqs.jpg"
   },
   {
     "id": 62,
     "name": "Zoro Roronoa",
+    "native": "ロロノア・ゾロ",
+    "role": "main",
     "image": "https://s4.anilist.co/file/anilistcdn/character/large/b62-S7oAeA9WInjV.png",
     "anime_id": 21,
-    "show": "ONE PIECE"
+    "show": "ONE PIECE",
+    "show_native": "ONE PIECE",
+    "banner": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/21-wf37VakJmZqs.jpg"
   },
   {
     "id": 87275,
     "name": "Ken Kaneki",
+    "native": "金木研",
+    "role": "main",
     "image": "https://s4.anilist.co/file/anilistcdn/character/large/b87275-mb13EWZBdbh3.png",
     "anime_id": 20605,
-    "show": "Tokyo Ghoul"
+    "show": "Tokyo Ghoul",
+    "show_native": "東京喰種 トーキョーグール",
+    "banner": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/20605-RCJ7M71zLmrh.jpg"
   },
   {
     "id": 87277,
     "name": "Touka Kirishima",
+    "native": "霧嶋董香",
+    "role": "main",
     "image": "https://s4.anilist.co/file/anilistcdn/character/large/b87277-oUaqrI1iBzu6.png",
     "anime_id": 20605,
-    "show": "Tokyo Ghoul"
+    "show": "Tokyo Ghoul",
+    "show_native": "東京喰種 トーキョーグール",
+    "banner": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/20605-RCJ7M71zLmrh.jpg"
   },
   {
     "id": 11,
     "name": "Edward Elric",
+    "native": "エドワード・エルリック",
+    "role": "main",
     "image": "https://s4.anilist.co/file/anilistcdn/character/large/b11-TA5Nuk7EDUZG.jpg",
     "anime_id": 5114,
-    "show": "Fullmetal Alchemist: Brotherhood"
+    "show": "Fullmetal Alchemist: Brotherhood",
+    "show_native": "鋼の錬金術師 FULLMETAL ALCHEMIST",
+    "banner": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/5114-q0V5URebphSG.jpg"
   },
   {
     "id": 12,
     "name": "Alphonse Elric",
+    "native": "アルフォンス・エルリック",
+    "role": "main",
     "image": "https://s4.anilist.co/file/anilistcdn/character/large/b12-tCKu8yK5kFL5.jpg",
     "anime_id": 5114,
-    "show": "Fullmetal Alchemist: Brotherhood"
+    "show": "Fullmetal Alchemist: Brotherhood",
+    "show_native": "鋼の錬金術師 FULLMETAL ALCHEMIST",
+    "banner": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/5114-q0V5URebphSG.jpg"
   },
   {
     "id": 85,
     "name": "Kakashi Hatake",
+    "native": "はたけカカシ",
+    "role": "main",
     "image": "https://s4.anilist.co/file/anilistcdn/character/large/b85-mkVBh2yjxjmx.png",
     "anime_id": 20,
-    "show": "Naruto"
+    "show": "Naruto",
+    "show_native": "NARUTO -ナルト-",
+    "banner": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/20-HHxhPj5JD13a.jpg"
   },
   {
     "id": 17,
     "name": "Naruto Uzumaki",
+    "native": "うずまきナルト",
+    "role": "main",
     "image": "https://s4.anilist.co/file/anilistcdn/character/large/b17-phjcWCkRuIhu.png",
     "anime_id": 20,
-    "show": "Naruto"
+    "show": "Naruto",
+    "show_native": "NARUTO -ナルト-",
+    "banner": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/20-HHxhPj5JD13a.jpg"
   },
   {
     "id": 80243,
     "name": "Shouko Nishimiya",
+    "native": "西宮硝子",
+    "role": "main",
     "image": "https://s4.anilist.co/file/anilistcdn/character/large/b80243-RzxE51iUU5eq.png",
     "anime_id": 20954,
-    "show": "A Silent Voice"
+    "show": "A Silent Voice",
+    "show_native": "聲の形",
+    "banner": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/20954-f30bHMXa5Qoe.jpg"
   },
   {
     "id": 80491,
     "name": "Shouya Ishida",
+    "native": "石田将也",
+    "role": "main",
     "image": "https://s4.anilist.co/file/anilistcdn/character/large/b80491-NK6pxb6oH61P.png",
     "anime_id": 20954,
-    "show": "A Silent Voice"
+    "show": "A Silent Voice",
+    "show_native": "聲の形",
+    "banner": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/20954-f30bHMXa5Qoe.jpg"
   },
   {
     "id": 36828,
     "name": "Asuna Yuuki",
+    "native": "結城明日奈",
+    "role": "main",
     "image": "https://s4.anilist.co/file/anilistcdn/character/large/b36828-j5ib0adAzGMx.png",
     "anime_id": 11757,
-    "show": "Sword Art Online"
+    "show": "Sword Art Online",
+    "show_native": "ソードアート・オンライン",
+    "banner": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/11757-TlEEV9weG4Ag.jpg"
   },
   {
     "id": 36765,
     "name": "Kazuto Kirigaya",
+    "native": "桐ヶ谷和人",
+    "role": "main",
     "image": "https://s4.anilist.co/file/anilistcdn/character/large/b36765-BnLbXg0Tzzh9.png",
     "anime_id": 11757,
-    "show": "Sword Art Online"
+    "show": "Sword Art Online",
+    "show_native": "ソードアート・オンライン",
+    "banner": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/11757-TlEEV9weG4Ag.jpg"
   },
   {
     "id": 121514,
     "name": "Mitsuha Miyamizu",
+    "native": "宮水三葉",
+    "role": "main",
     "image": "https://s4.anilist.co/file/anilistcdn/character/large/b121514-MGI7JRluscpz.png",
     "anime_id": 21519,
-    "show": "Your Name."
+    "show": "Your Name.",
+    "show_native": "君の名は。",
+    "banner": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/21519-1ayMXgNlmByb.jpg"
   },
   {
     "id": 121516,
     "name": "Taki Tachibana",
+    "native": "立花瀧",
+    "role": "main",
     "image": "https://s4.anilist.co/file/anilistcdn/character/large/b121516-kuPVJLNsH5uE.png",
     "anime_id": 21519,
-    "show": "Your Name."
+    "show": "Your Name.",
+    "show_native": "君の名は。",
+    "banner": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/21519-1ayMXgNlmByb.jpg"
   },
   {
     "id": 137080,
     "name": "Makima",
+    "native": "マキマ",
+    "role": "main",
     "image": "https://s4.anilist.co/file/anilistcdn/character/large/b137080-UHcynYNjb5ZU.png",
     "anime_id": 127230,
-    "show": "Chainsaw Man"
+    "show": "Chainsaw Man",
+    "show_native": "チェンソーマン",
+    "banner": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/127230-o8IRwCGVr9KW.jpg"
   },
   {
     "id": 130102,
     "name": "Denji",
+    "native": "デンジ",
+    "role": "main",
     "image": "https://s4.anilist.co/file/anilistcdn/character/large/b130102-FO1VHNnEnLlB.png",
     "anime_id": 127230,
-    "show": "Chainsaw Man"
+    "show": "Chainsaw Man",
+    "show_native": "チェンソーマン",
+    "banner": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/127230-o8IRwCGVr9KW.jpg"
   },
   {
     "id": 121724,
     "name": "Ray",
+    "native": "レイ",
+    "role": "main",
     "image": "https://s4.anilist.co/file/anilistcdn/character/large/b121724-SJTdODjeO7e6.jpg",
     "anime_id": 101759,
-    "show": "The Promised Neverland"
+    "show": "The Promised Neverland",
+    "show_native": "約束のネバーランド",
+    "banner": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/101759-MhlCoeqnODso.jpg"
   },
   {
     "id": 121700,
     "name": "Norman",
+    "native": "ノーマン",
+    "role": "main",
     "image": "https://s4.anilist.co/file/anilistcdn/character/large/b121700-CRwKIlcBcjbv.jpg",
     "anime_id": 101759,
-    "show": "The Promised Neverland"
+    "show": "The Promised Neverland",
+    "show_native": "約束のネバーランド",
+    "banner": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/101759-MhlCoeqnODso.jpg"
   }
 ]

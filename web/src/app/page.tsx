@@ -5,7 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import type { DrawerTarget } from "@/components/AnimeDrawer";
 import { AnimeDrawer } from "@/components/AnimeDrawer";
-import { CharacterParade } from "@/components/CharacterParade";
+import { MangaShowcase } from "@/components/MangaShowcase";
 import { FilterBar } from "@/components/FilterBar";
 import { ForYou } from "@/components/ForYou";
 import { Mascot } from "@/components/Mascot";
@@ -203,7 +203,7 @@ function Kagami() {
           </AnimatePresence>
         </motion.section>
       )}
-      {hero && <CharacterParade onPick={pickCharacter} />}
+      {hero && <MangaShowcase onPick={pickCharacter} />}
       {hero && <ForYou likes={likes} onOpen={openAnime} isLiked={isLiked} refresh={refresh} paused={open !== null} />}
 
       {!hero && result?.count === 0 && !busy && (
