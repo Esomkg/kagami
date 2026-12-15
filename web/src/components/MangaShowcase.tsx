@@ -67,12 +67,17 @@ export function MangaShowcase({ onPick }: { onPick: (animeId: number) => void })
               {c.native && (
                 <motion.p
                   lang="ja"
-                  className="manga-vertical absolute left-5 top-14 max-h-[50%] font-jp text-4xl font-black leading-none text-moon sm:left-8 sm:top-16 sm:max-h-[52%] sm:text-5xl"
+                  className="manga-vertical absolute left-5 top-14 max-h-[50%] font-jp text-4xl font-black leading-none text-moon sm:left-8 sm:top-16 sm:max-h-[56%] sm:text-[44px]"
                   initial={{ y: -40, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
                   transition={{ delay: 0.35, type: "spring", stiffness: 180, damping: 16 }}
                 >
-                  {c.native}
+                  {/* one column per name part, like a manga name card */}
+                  {c.native.split(/[・=＝\s]+/).map((part, k) => (
+                    <span key={k} className="block">
+                      {part}
+                    </span>
+                  ))}
                 </motion.p>
               )}
 
