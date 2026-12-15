@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FEATURED, SFX } from "@/lib/showcase";
 
 const INTERVAL = 6000;
@@ -13,6 +13,7 @@ export function MangaShowcase({ onPick }: { onPick: (animeId: number) => void })
   const [paused, setPaused] = useState(false);
   const [hold, setHold] = useState(false);
   const reduce = useReducedMotion();
+  const main = useRef<HTMLButtonElement>(null);
   const running = !paused && !hold && !reduce;
 
   useEffect(() => {
@@ -36,6 +37,7 @@ export function MangaShowcase({ onPick }: { onPick: (animeId: number) => void })
     >
       <div className="grid gap-3 sm:grid-cols-[1fr_210px]">
         <button
+          ref={main}
           onClick={() => onPick(c.anime_id)}
           aria-label={`${c.name} from ${c.show}: open the show`}
           className="manga-panel group relative h-72 overflow-hidden text-left sm:h-[400px]"
@@ -138,7 +140,10 @@ export function MangaShowcase({ onPick }: { onPick: (animeId: number) => void })
             return (
               <button
                 key={u.id}
-                onClick={() => setI(k)}
+                onClick={() => {
+                  setI(k);
+                  main.current?.focus(); // the clicked preview unmounts; keep keyboard focus on the new main panel
+                }}
                 aria-label={`Show ${u.name} from ${u.show}`}
                 className={`manga-panel group relative h-28 overflow-hidden sm:h-auto ${j === 1 ? "sm:-rotate-1" : "sm:rotate-1"}`}
               >
