@@ -18,7 +18,8 @@ export function MangaShowcase({ onPick }: { onPick: (animeId: number) => void })
   const hydrated = useSyncExternalStore(noop, () => true, () => false);
   const reduce = useReducedMotion() && hydrated;
   const main = useRef<HTMLButtonElement>(null);
-  const running = !paused && !hovered && !focused && !reduce;
+  // the static HTML ships the bar paused; it only starts once React is listening for its animationend
+  const running = hydrated && !paused && !hovered && !focused && !reduce;
 
   const c = FEATURED[i];
   const upcoming = [1, 2, 3].map((k) => (i + k) % n);
