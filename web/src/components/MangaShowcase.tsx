@@ -1,25 +1,39 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { FEATURED, SFX } from "@/lib/showcase";
 
 const INTERVAL = 6000;
 const n = FEATURED.length;
+const noop = () => () => {};
 
 /** Manga-page hero: one featured character per panel, slash-wiping to the next every few seconds. */
 export function MangaShowcase({ onPick }: { onPick: (animeId: number) => void }) {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [hold, setHold] = useState(false);
-  const reduce = useReducedMotion();
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  // false during SSR and hydration, so the static HTML always matches the first client render
+  const hydrated = useSyncExternalStore(noop, () => true, () => false);
+  const reduce = useReducedMotion() && hydrated;
   const main = useRef<HTMLButtonElement>(null);
-  const running = !paused && !hold && !reduce;
+  const left = useRef(INTERVAL);
+  const running = !paused && !hovered && !focused && !reduce;
 
   useEffect(() => {
+    left.current = INTERVAL;
+  }, [i]);
+
+  // resumes with the time left on the slide, in step with the paused CSS progress bar
+  useEffect(() => {
     if (!running) return;
-    const t = setTimeout(() => setI((k) => (k + 1) % n), INTERVAL);
-    return () => clearTimeout(t);
+    const start = Date.now();
+    const t = setTimeout(() => setI((k) => (k + 1) % n), left.current);
+    return () => {
+      clearTimeout(t);
+      left.current -= Date.now() - start;
+    };
   }, [i, running]);
 
   const c = FEATURED[i];
@@ -30,10 +44,10 @@ export function MangaShowcase({ onPick }: { onPick: (animeId: number) => void })
       aria-roledescription="carousel"
       aria-label="Featured characters"
       className="relative mx-auto mt-14 w-full max-w-5xl"
-      onPointerEnter={() => setHold(true)}
-      onPointerLeave={() => setHold(false)}
-      onFocus={() => setHold(true)}
-      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setHold(false)}
+      onPointerEnter={() => setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setFocused(false)}
     >
       <div className="grid gap-3 sm:grid-cols-[1fr_210px]">
         <button
