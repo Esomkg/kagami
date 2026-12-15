@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { FEATURED, SFX } from "@/lib/showcase";
 
 const INTERVAL = 6000;
@@ -18,23 +18,7 @@ export function MangaShowcase({ onPick }: { onPick: (animeId: number) => void })
   const hydrated = useSyncExternalStore(noop, () => true, () => false);
   const reduce = useReducedMotion() && hydrated;
   const main = useRef<HTMLButtonElement>(null);
-  const left = useRef(INTERVAL);
   const running = !paused && !hovered && !focused && !reduce;
-
-  useEffect(() => {
-    left.current = INTERVAL;
-  }, [i]);
-
-  // resumes with the time left on the slide, in step with the paused CSS progress bar
-  useEffect(() => {
-    if (!running) return;
-    const start = Date.now();
-    const t = setTimeout(() => setI((k) => (k + 1) % n), left.current);
-    return () => {
-      clearTimeout(t);
-      left.current -= Date.now() - start;
-    };
-  }, [i, running]);
 
   const c = FEATURED[i];
   const upcoming = [1, 2, 3].map((k) => (i + k) % n);
@@ -188,6 +172,7 @@ export function MangaShowcase({ onPick }: { onPick: (animeId: number) => void })
           {!reduce && (
             <div
               key={i}
+              onAnimationEnd={() => setI((k) => (k + 1) % n)} // the bar is the clock, so slide and bar finish together
               className="manga-progress h-full bg-gradient-to-r from-sakura to-dusk"
               style={{ animationDuration: `${INTERVAL}ms`, animationPlayState: running ? "running" : "paused" }}
             />
