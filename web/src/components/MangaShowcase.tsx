@@ -160,13 +160,15 @@ export function MangaShowcase({ onPick }: { onPick: (animeId: number) => void })
       </div>
 
       <div className="mt-3 flex items-center gap-3 text-xs text-moon/50">
-        <button
-          onClick={() => setPaused((p) => !p)}
-          aria-label={paused ? "Play the character showcase" : "Pause the character showcase"}
-          className="grid h-7 w-7 place-items-center rounded-full border border-white/15 text-moon/70 transition hover:border-sakura hover:text-sakura"
-        >
-          {paused ? "▶" : "❚❚"}
-        </button>
+        {!reduce && (
+          <button
+            onClick={() => setPaused((p) => !p)}
+            aria-label={paused ? "Play the character showcase" : "Pause the character showcase"}
+            className="grid h-7 w-7 place-items-center rounded-full border border-white/15 text-moon/70 transition hover:border-sakura hover:text-sakura"
+          >
+            {paused ? "▶" : "❚❚"}
+          </button>
+        )}
         <div className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/10">
           {!reduce && (
             <div
