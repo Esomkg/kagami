@@ -46,7 +46,7 @@ export function MangaShowcase({ onPick }: { onPick: (animeId: number) => void })
       className="relative mx-auto mt-14 w-full max-w-5xl"
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
-      onFocus={() => setFocused(true)}
+      onFocus={(e) => setFocused(!(e.target as HTMLElement).closest("[data-autoplay-toggle]"))}
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setFocused(false)}
     >
       <div className="grid gap-3 sm:grid-cols-[1fr_210px]">
@@ -176,6 +176,7 @@ export function MangaShowcase({ onPick }: { onPick: (animeId: number) => void })
       <div className="mt-3 flex items-center gap-3 text-xs text-moon/50">
         {!reduce && (
           <button
+            data-autoplay-toggle
             onClick={() => setPaused((p) => !p)}
             aria-label={paused ? "Play the character showcase" : "Pause the character showcase"}
             className="grid h-7 w-7 place-items-center rounded-full border border-white/15 text-moon/70 transition hover:border-sakura hover:text-sakura"
