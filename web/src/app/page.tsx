@@ -131,6 +131,7 @@ function Kagami() {
           layout
           onClick={() => {
             setInput(null);
+            setError(null);
             setResult(null);
           }}
           className="group flex items-baseline gap-3"

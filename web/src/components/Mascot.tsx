@@ -38,9 +38,7 @@ export function Mascot({
             initial={{ opacity: 0, y: 6, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4 }}
-            className={`relative mb-[45%] w-max max-w-44 lg:absolute lg:bottom-full lg:left-[15%] lg:mb-1 lg:rounded-bl-sm lg:rounded-br-2xl ${
-              mood === "idle" ? "max-lg:hidden" : ""
-            } rounded-2xl rounded-br-sm border border-white/10 bg-ink-3/90 px-3 py-1.5 text-xs leading-snug text-moon/80 shadow-lg backdrop-blur`}
+            className={`relative mb-[45%] w-max max-w-44 lg:absolute lg:bottom-full lg:left-[15%] lg:mb-1 lg:rounded-bl-sm lg:rounded-br-2xl max-lg:sr-only rounded-2xl rounded-br-sm border border-white/10 bg-ink-3/90 px-3 py-1.5 text-xs leading-snug text-moon/80 shadow-lg backdrop-blur`}
           >
             {line}
           </motion.p>
