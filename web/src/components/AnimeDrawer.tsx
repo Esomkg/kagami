@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import type { AnimeDetail, AnimeSummary, RecommendResponse } from "@/lib/api";
 import { fansAlsoLiked, getAnime, imageUrl, KIND_LABEL, sceneLink } from "@/lib/api";
+import { useCharacters } from "@/lib/characters";
 import { track } from "@/lib/events";
 import { PosterRow } from "./PosterRow";
 
@@ -25,6 +26,7 @@ export function AnimeDrawer({ target, onClose, onSimilar, onOpenAnime, liked, on
   const [fans, setFans] = useState<RecommendResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const animeId = target?.anime.anime_id;
+  const cast = useCharacters(animeId === undefined ? [] : [animeId]).get(animeId ?? -1) ?? [];
 
   useEffect(() => {
     if (animeId === undefined) return;
@@ -128,6 +130,31 @@ export function AnimeDrawer({ target, onClose, onSimilar, onOpenAnime, liked, on
               {error && <p className="text-sm text-sakura-deep">{error}</p>}
               {!detail && !error && <div className="h-24 animate-pulse rounded-lg bg-white/5" />}
               {a?.synopsis && <p className="line-clamp-[8] whitespace-pre-line text-sm leading-relaxed text-moon/80">{a.synopsis}</p>}
+
+              {cast.length > 0 && (
+                <section>
+                  <h3 className="mb-2 text-xs uppercase tracking-widest text-moon/50">Characters</h3>
+                  <div className="scrollbar-none -mx-6 flex gap-3 overflow-x-auto px-6 pb-1">
+                    {cast.map((c, i) => (
+                      <motion.figure
+                        key={c.id}
+                        initial={{ opacity: 0, y: 16, rotate: -4 }}
+                        animate={{ opacity: 1, y: 0, rotate: 0 }}
+                        transition={{ delay: 0.05 * i, type: "spring", stiffness: 260, damping: 18 }}
+                        whileHover={{ y: -4, rotate: i % 2 ? 2 : -2 }}
+                        className="w-20 shrink-0"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={c.image} alt="" loading="lazy" className="aspect-[3/4] w-full rounded-lg border border-white/10 object-cover object-top" />
+                        <figcaption className="mt-1 text-[11px] leading-tight">
+                          <span className="line-clamp-2 text-moon/80">{c.name}</span>
+                          {c.role && <span className="text-moon/40">{c.role === "MAIN" ? "main" : c.role.toLowerCase()}</span>}
+                        </figcaption>
+                      </motion.figure>
+                    ))}
+                  </div>
+                </section>
+              )}
 
               {detail && detail.scenes.length > 0 && (
                 <section>
